@@ -1,9 +1,10 @@
 import { resolveBasicPoolInterface, resolveOperation } from "@mezo-dev-kit/contracts";
-import { getReceiptLogs, parseSubmissionRecord } from "@mezo-dev-kit/core";
+import { getReceiptLogs, getReceiptExecutionFee, parseSubmissionRecord } from "@mezo-dev-kit/core";
 import type {
   ExecutionClient,
   ExecutionReceipt,
   PreparedTransaction,
+  RpcTransport,
   SimulatedTransaction,
   SubmissionRecord,
 } from "@mezo-dev-kit/core";
@@ -13,6 +14,7 @@ import type { BasicPoolReader } from "@mezo-dev-kit/pools";
 import { decodeTokenTransfers, planApproval } from "@mezo-dev-kit/tokens";
 import type { ApprovalPlan } from "@mezo-dev-kit/tokens";
 import { basicRouteArguments, swapRequire } from "./reader.ts";
+import { checkSwapGasReserve, swapGasAsset } from "./native.ts";
 import type { BasicSwapQuote, BasicSwapQuoteInput, BasicSwapReader } from "./reader.ts";
 
 /**
@@ -20,6 +22,8 @@ import type { BasicSwapQuote, BasicSwapQuoteInput, BasicSwapReader } from "./rea
  * lifecycle.
  */
 export interface BasicSwapBounds {
+  /** Positive BTC base units retained before a route involving BTC; signer owns fees. */
+  readonly sourceGasReserve?: bigint;
   readonly amountOutMinimum: bigint;
   /**
    * Absolute Unix seconds, not a duration.
@@ -45,6 +49,8 @@ export interface PreparedBasicSwap {
  * units.
  */
 export interface BasicSwapOutcome {
+  /** Verified native execution fee, or null when an ERC20-only caller omitted receipt transport. */
+  readonly gasFee: bigint | null;
   readonly amountIn: bigint;
   readonly amountOut: bigint;
   readonly amounts: readonly bigint[];
@@ -114,6 +120,12 @@ function calldata(quote: BasicSwapQuote, bounds: BasicSwapBounds) {
   ]);
 }
 function check(quote: BasicSwapQuote, bounds: BasicSwapBounds) {
+  checkSwapGasReserve({
+    tokens: quote.pools.flatMap((pool) => [pool.token0, pool.token1]),
+    tokenIn: quote.inputToken.target.address,
+    amountIn: quote.amountIn,
+    sourceGasReserve: bounds.sourceGasReserve,
+  });
   parseUint(bounds.amountOutMinimum);
   parseUint(bounds.deadline);
   parseUint(bounds.maxDeadlineSeconds);
@@ -158,6 +170,8 @@ function check(quote: BasicSwapQuote, bounds: BasicSwapBounds) {
  * checks every hop's events, fees, reserves and wallet settlement.
  */
 export function createBasicSwapWriter(config: {
+  /** Required for BTC route settlement; optional for existing ERC20-only callers. */
+  readonly transport?: RpcTransport;
   readonly reader: BasicSwapReader;
   readonly pools: BasicPoolReader;
   readonly execution: ExecutionClient;
@@ -177,6 +191,12 @@ export function createBasicSwapWriter(config: {
       const bounds = Object.freeze(structuredClone(input.bounds)),
         quote = await config.reader.quote(input.quote);
       check(quote, bounds);
+      swapRequire(
+        !quote.pools.some((pool) => [pool.key.token0, pool.key.token1].includes(swapGasAsset())) ||
+          config.transport !== undefined,
+        "InvalidInput",
+        "receipt transport required for BTC swap settlement",
+      );
       const transaction: PreparedTransaction = Object.freeze({
         operationId: input.operationId,
         contractId: "mezo-earn.router",
@@ -432,14 +452,32 @@ export function createBasicSwapWriter(config: {
         const beforeOutput =
             tokenOut === last.before.key.token0 ? last.before.token0 : last.before.token1,
           afterOutput = tokenOut === last.after.key.token0 ? last.after.token0 : last.after.token1;
+        const btc = swapGasAsset();
         swapRequire(
-          beforeInput.balance - afterInput.balance === quote.amountIn &&
-            afterOutput.balance - beforeOutput.balance === amountOut,
+          !quote.pools.some((pool) => [pool.key.token0, pool.key.token1].includes(btc)) ||
+            config.transport !== undefined,
+          "InvalidInput",
+          "receipt transport required for BTC swap settlement",
+        );
+        const gasFee = config.transport
+          ? getReceiptExecutionFee({
+              receipt,
+              raw: await config.transport.getReceipt(receipt.transactionHash),
+              from: call.from,
+              to: call.to,
+            })
+          : null;
+        swapRequire(
+          beforeInput.balance - afterInput.balance ===
+            quote.amountIn + (tokenIn === btc ? gasFee! : 0n) &&
+            afterOutput.balance - beforeOutput.balance ===
+              amountOut - (tokenOut === btc ? gasFee! : 0n),
           "ReconciliationMismatch",
           "swap wallet balances differ from receipt",
         );
         return Object.freeze({
           amountIn: quote.amountIn,
+          gasFee,
           amountOut,
           amounts: Object.freeze(amounts),
           fees: Object.freeze(fees),

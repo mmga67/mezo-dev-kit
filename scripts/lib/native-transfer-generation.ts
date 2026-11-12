@@ -5,12 +5,14 @@ import { loadKnowledgeReference } from "./knowledge-reference.ts";
 import { object, objects, text } from "./json.ts";
 import { validateNativeMinterProbe } from "../../packages/contracts/tools/native-transfer-evidence.ts";
 import { validatePrivateBridgeReview } from "./private-bridge-review.ts";
+import { validateNativeUsdtEvidence } from "../../packages/contracts/tools/native-usdt-evidence.ts";
+import { validateNativeClientCompatibility } from "./native-client-compatibility.ts";
 
 /** Validate retained Native qualification and project its bounded token/client expectations. */
 export async function generateNativeTransferModel(root: string): Promise<{
   digest: string;
   tokens: readonly Record<string, unknown>[];
-  client: { reportedVersionPrefix: string; mintAuthority: string; blockedRecipients: string[] };
+  client: { reportedVersionPrefixes: string[]; mintAuthority: string; blockedRecipients: string[] };
 }> {
   const digest = createHash("sha256");
   async function load(reference: unknown, expected?: unknown) {
@@ -116,7 +118,11 @@ export async function generateNativeTransferModel(root: string): Promise<{
     extraReadAbi: row.tokenAddress === musdc.tokenAddress ? minterAbi : [],
   }));
   assert.equal(tokens.length, 4);
+  const usdt = await validateNativeUsdtEvidence(root);
+  digest.update(usdt.digest);
   const client = object(qualification.client, "client");
+  const compatibility = await validateNativeClientCompatibility(root);
+  digest.update(compatibility.digest);
   const minter = await load(qualification.minterReference);
   const minterEntry = minterAbi[0];
   assert(minterEntry);
@@ -133,9 +139,9 @@ export async function generateNativeTransferModel(root: string): Promise<{
     );
   return {
     digest: digest.digest("hex"),
-    tokens,
+    tokens: [...tokens, ...usdt.tokens],
     client: {
-      reportedVersionPrefix: text(client.reportedVersionPrefix, "client version"),
+      reportedVersionPrefixes: compatibility.reportedVersionPrefixes,
       mintAuthority: text(client.mintAuthority, "mint authority"),
       blockedRecipients: objects(client.blockedRecipients, "blocked recipients").map((r) =>
         text(r.address, "module address"),

@@ -25,6 +25,8 @@ export type SwapQuoteCandidate = Readonly<{
  * writer-compatibility policy.
  */
 export interface SwapQuoteRequest {
+  /** Cancels queued candidate groups and discards results; reader ports own active I/O. */
+  readonly signal?: AbortSignal;
   readonly tokenIn: `0x${string}`;
   readonly tokenOut: `0x${string}`;
   readonly account: `0x${string}`;
@@ -47,6 +49,8 @@ export interface SwapQuoteReaderConfig {
   >;
   readonly basic?: BasicSwapReader;
   readonly concentratedLiquidity?: CLSwapReader;
+  /** Independent candidates per group, from 1 to 16. Default 1 preserves serial custom ports. */
+  readonly maxConcurrentCandidates?: number;
 }
 
 /**
@@ -61,6 +65,7 @@ export interface SwapQuoteFee {
   readonly amount: bigint;
 }
 
+/** A candidate-specific failure; distinguish missing reader, failed quote and malformed result. */
 export interface SwapQuoteIssue {
   readonly code: "ReaderUnavailable" | "QuoteUnavailable" | "InvalidQuote";
   readonly message: string;
@@ -106,6 +111,7 @@ export interface SwapQuoteResult {
   readonly candidates: readonly SwapQuoteCandidateResult[];
   /** Candidate IDs, ordered by output descending, then ASCII ID ascending. */
   readonly ranked: readonly string[];
+  /** Null when a required candidate fails or no eligible quote remains; ranked may be provisional. */
   readonly best: string | null;
   readonly coverage: Readonly<{
     scope: "provided-candidates-only";

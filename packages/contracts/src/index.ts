@@ -27,3 +27,7 @@ export { resolveVotingInterface, resolveVotingRewardInterface } from "./operatio
 export type { VotingDomain, VotingInterface, VotingRewardInterface } from "./operations.ts";
 export { getNativeTokenProfile, getNativeBridgeCalldataAbi } from "./native.ts";
 export type { NativeTokenProfile } from "./native.ts";
+export { getNativeAssetProfile } from "./native-assets.ts";
+export type { NativeAssetProfile } from "./native-assets.ts";
+export { getAtomicSwapRouterProfile } from "./atomic-swap.ts";
+export type { AtomicSwapRouterProfile } from "./atomic-swap.ts";

@@ -5,6 +5,13 @@ operation ID, verified pool key, tick range, token amounts and explicit bounds.
 A position is an NFT identifying liquidity within a price range. Its `tokenId`
 comes from the reconciled result; never guess it from total NFT supply.
 
+[inspectNativePool](native.ts) reads the bounded BTC/MEZO pool and quotes an explicit
+BTC input through public exports. The application supplies the RPC request and
+account; the same provider supplies the native-client assertion. It sends no transaction.
+For native writes, follow the [native pool requirements](../../packages/protocols/pools/REFERENCE.md#native-btc-and-mezo-pools),
+including token authorization, zero value, prepaid BTC gas reserve and exact settlement.
+The other workflows below use their documented default reader configuration.
+
 [manageCLPosition](workflow.ts) composes mint, increase, decrease, collect and
 burn. The application supplies desired token0/token1 amounts in their own base
 units. Its range and slippage policies are illustrative: review them for your

@@ -15,6 +15,8 @@ import {
 import { checkMemory, memoryIndex, readMemory } from "../lib/memory-store.ts";
 import { readContextFile } from "../lib/context-files.ts";
 import { contextImpact } from "../lib/context-impact.ts";
+import { readGeneratorInput, withGeneratorInputs } from "../lib/generator-inputs.ts";
+import { loadKnowledgeModule } from "../lib/knowledge-reference.ts";
 import { object, objects, parseJson } from "../lib/json.ts";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -166,6 +168,45 @@ test("impact follows source digests through indirect consumers and separates pro
   expect(result.networkRequests).toBe(0);
   expect(result.writes).toBe(0);
   expect(await readFile(resolve(root, "docs/manifest"), "utf8")).toBe("Synthetic baseline\n");
+});
+
+test("executed generator reads expose index dependencies and transitive projections", async () => {
+  const root = await fixture();
+  const output = "packages/example/src/model.generated.ts";
+  await put(root, output, {});
+  await withGeneratorInputs(root, "example", output, false, async () => {
+    await loadKnowledgeModule(root, "widgets");
+  });
+  const downstream = "packages/evidence/src/inputs.generated.ts";
+  await put(root, downstream, {});
+  await withGeneratorInputs(root, "evidence", downstream, false, async () => {
+    await readGeneratorInput(resolve(root, output));
+  });
+  const result = await contextImpact(root, { path: "knowledge/widgets/index.json" });
+  expect(result.dependents.map((entry) => entry.path)).toEqual([downstream, output]);
+  expect(
+    result.dependents.flatMap((entry) => entry.reasons).every((r) => r.basis === "generator-input"),
+  ).toBe(true);
+  await expect(
+    withGeneratorInputs(root, "example", output, true, async () => {
+      await loadKnowledgeModule(root, "widgets");
+      await readGeneratorInput(resolve(root, "knowledge/widgets/records/observations.json"));
+    }),
+  ).rejects.toThrow("dependencies drifted");
+  expect(result.coverage.limitations).toContainEqual(
+    expect.stringContaining("uninstrumented imports"),
+  );
+});
+
+test("generator dependency manifests cannot introduce private or missing paths", async () => {
+  const root = await fixture();
+  await put(root, "scripts/generated/input-dependencies/unsafe.json", {
+    output: "knowledge/widgets/index.json",
+    inputs: ["local/private.json"],
+  });
+  await expect(contextImpact(root, { path: "knowledge/widgets/index.json" })).rejects.toThrow(
+    "maintained repository source",
+  );
 });
 
 test("impact exposes unresolved dependencies without claiming an empty graph is complete", async () => {

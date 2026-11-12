@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "private-native-route-profile",
+  "id": "native-usdt-private-route",
+  "owner": "workflows/bridges",
+  "status": "verified",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T17:17:17.813Z",
+  "reviewAfter": null,
+  "scope": {
+    "networkIds": [
+      "ethereum-mainnet",
+      "mezo-mainnet"
+    ],
+    "direction": "inbound-to-mezo"
+  },
+  "routeId": "mezo-native-usdt-ethereum-to-mezo",
+  "sourceContractId": "bridge.native-mezo-bridge",
+  "destinationContractId": "bridge.native-assets-precompile",
+  "tokenProfileReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-usdt-token-profile"
+  },
+  "deliveryReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-usdt-delivery-2026-11-11"
+  },
+  "limitations": [
+    "One historical source/destination join supports this private current-generation observer and its tests; source preparation, simulation and failure behavior remain separately verified.",
+    "The historical Native observer retains its original two routes. This profile uses current admitted generations with explicit current checks.",
+    "No reverse USDT route, automatic retry, governance writer, current liveness guarantee or production release is admitted."
+  ],
+  "deliveryReplayReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-usdt-public-replay-2026-11-11"
+  },
+  "deliveryReplaySha256": "89355dbe806942490eff49a3ef088eae94b5b6d335e04bfd7707e5f46eccdf51",
+  "sourceSimulationReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-usdt-source-simulation-2026-11-11"
+  },
+  "sourceSimulationSha256": "2ebaed4a9a57d5b5e589a9e17463ea9b2cedef3e95f6376d2c5f4a85e4e97859"
+}

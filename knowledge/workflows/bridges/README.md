@@ -30,15 +30,42 @@ send the funds again.
 
 ## Check the route's limits
 
+Mezo's published guidance says direct deposits from Bitcoin wallets closed on
+October 13, 2026. New BTC entry uses Ethereum tBTC; the old Bitcoin deposit
+stages describe legacy deposits and underlying custody. See the
+[dated availability correction](review/economic-routes.md#november-12-product-availability-correction)
+for sources and the accepted review scope. Published product availability does not
+establish current transfer eligibility.
+
+The [Native Bridge generation observation](../../contracts/records/native-bridge-upgrade-2026-11-11.json)
+records two admitted Ethereum successors with exact independent builds and
+preserved activation history. Current SDK workflows select the latest generation
+and verify it against RPC; a finite token minimum alone does not establish a
+working delivery route.
+
+The [USDT delivery candidate](records/native-usdt-delivery-2026-11-11.json)
+joins one post-upgrade Ethereum deposit to its Mezo system tuple, sequence change,
+mUSDT recipient balance increase and consensus block. It is dated evidence awaiting
+qualified route review. The private USDT profile and current observer use this bounded
+evidence without adding production-release support.
+
 The [current asset configuration review](review/gaps.md#native-bridge) records
-the SolvBTC/xSolvBTC wind-down notice and the October 6 deposit restrictions.
+the wind-down notice, historical restrictions and independently confirmed
+November 12 mapping/minimum changes. The bounded observation review does not approve a route.
 Historical mappings do not establish current deposit or withdrawal availability.
 
 A source receipt, attestation, successful system transaction, or stored indexer
 status alone does not prove delivery. A confirmed Native withdrawal with a failed
 recipient payout requires governance recovery; it has no automatic retry.
 
-BSC, Solana, MEZO NTT, Bitcoin delivery, other mappings, and untested directions
+The [private MEZO NTT profile](records/mezo-ntt-private-routes.json) adds Mezo and
+Ethereum using their own admitted identities and interfaces. It retains one
+completed Mezo-to-Ethereum digest join, current two-direction quote captures and
+separate source/recovery tests. Route release remains pending review.
+The [current Native client comparison](records/native-client-v13-0-1-compatibility.json)
+also retains its own bounded, pending-review scope.
+
+BSC, Solana, other MEZO destinations, Bitcoin delivery, other mappings, and untested directions
 remain outside the routes verified by this module. This is a coverage limit,
 not a statement that Mezo lacks these bridges. Use the sourced economic-system
 explanation for the wider published architecture; do not generalize the MUSD

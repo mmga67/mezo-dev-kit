@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-observation-set",
+  "id": "contract-mezo-ntt-admission-2026-11-11",
+  "owner": "contracts-registry",
+  "status": "verified",
+  "supportStatus": "none",
+  "reviewStatus": "accepted",
+  "verifiedAt": "2026-11-11T18:10:36.007Z",
+  "reviewAfter": "2026-12-11T00:00:00.000Z",
+  "scope": {
+    "networkIds": ["mezo-mainnet", "ethereum-mainnet"],
+    "contractIds": ["bridge.mezo-ntt-manager", "bridge.mezo-wormhole-transceiver"],
+    "deploymentIds": [
+      "bridge.mezo-ntt-manager@mezo-mainnet",
+      "bridge.mezo-ntt-manager@ethereum-mainnet",
+      "bridge.mezo-wormhole-transceiver@mezo-mainnet",
+      "bridge.mezo-wormhole-transceiver@ethereum-mainnet"
+    ]
+  },
+  "limitations": [
+    "Qualified maintainer admission on 2026-11-11 covers four MEZO NTT roots and two token-specific full ABIs on Mezo/Ethereum only.",
+    "Executable-only matches retain differing Solidity metadata and original explorer/library provenance labels. No route, delivery, transfer or production-release acceptance."
+  ],
+  "observedFrom": "2026-11-11T16:57:15.349Z",
+  "observedThrough": "2026-11-11T18:10:36.007Z",
+  "methodology": [
+    "Resolve chain identity and one fixed block/hash per network.",
+    "Bind proxy/implementation runtime bytes and ERC-1967 slots to those coordinates.",
+    "Preserve every activation, with bounded upgrade logs and before/at implementation slots.",
+    "Compare independently reproduced creation/runtime bytecode and full generation-specific ABIs; retain metadata limitations.",
+    "Apply the 2026-11-11 maintainer admission only to the specified deployment and ABI identities."
+  ],
+  "networkSnapshots": [
+    {
+      "networkId": "mezo-mainnet",
+      "blockNumber": 13158755,
+      "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+      "evmChainId": 31612,
+      "blockTimestamp": "2026-11-11T16:56:21.000Z",
+      "rpcUrl": "https://mezo-mainnet.boar.network",
+      "explorerApiUrl": "https://api.explorer.mezo.org/api/v2"
+    },
+    {
+      "networkId": "ethereum-mainnet",
+      "blockNumber": 26393019,
+      "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+      "evmChainId": 1,
+      "blockTimestamp": "2026-11-11T16:56:23.000Z",
+      "rpcUrl": "https://mainnet.infura.io",
+      "explorerApiUrl": "https://sourcify.dev/server"
+    }
+  ],
+  "observations": [
+    {
+      "id": "observe-mezo-ntt-manager-mezo-mainnet",
+      "deploymentId": "bridge.mezo-ntt-manager@mezo-mainnet",
+      "networkId": "mezo-mainnet",
+      "observedAt": "2026-11-11T16:57:15.349Z",
+      "observationBlock": {
+        "number": 13158755,
+        "hash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "timestamp": "2026-11-11T16:56:21.000Z"
+      },
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getCode",
+        "eth_getStorageAt",
+        "eth_getLogs",
+        "eth_getTransactionReceipt",
+        "eth_call",
+        "pinned official source and independent container-only executable reproduction"
+      ],
+      "activation": {
+        "blockNumber": 5789440,
+        "transactionHash": "0x9d4efd247c9ce31cefa3f0405fd7b78fe039c82cfb3afd23e59cbb7f7e82c479",
+        "logIndex": 0,
+        "blockHash": "0xe70bae9beaccf075aee72fe1e9377750c1fb92c88b35806ec533fb6f6aba34db",
+        "blockTimestamp": "2026-01-02T15:20:53.000Z"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 13158755,
+        "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "dea01d8a878a89f2c1e89767f9db2b40c24394b60a07b81836aa2454702e0d3a",
+        "implementationSlotValue": "0x00000000000000000000000088bb0769d753295de61d8ff8ad07f2909ac438c3",
+        "adminSlotValue": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0x88bb0769d753295de61d8ff8ad07f2909ac438c3",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0x88bb0769d753295de61d8ff8ad07f2909ac438c3",
+            "effectiveFrom": {
+              "blockNumber": 5789440,
+              "transactionHash": "0x9d4efd247c9ce31cefa3f0405fd7b78fe039c82cfb3afd23e59cbb7f7e82c479",
+              "logIndex": 0,
+              "blockHash": "0xe70bae9beaccf075aee72fe1e9377750c1fb92c88b35806ec533fb6f6aba34db",
+              "blockTimestamp": "2026-01-02T15:20:53.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "explorer": {
+        "sourceVerification": "Original partial/executable verification labels and library limitations remain in the indexed source and build artifacts.",
+        "reproducedAbiMatch": true,
+        "rpcBytecodeMatch": true
+      },
+      "outcome": "passed"
+    },
+    {
+      "id": "observe-mezo-ntt-manager-ethereum-mainnet",
+      "deploymentId": "bridge.mezo-ntt-manager@ethereum-mainnet",
+      "networkId": "ethereum-mainnet",
+      "observedAt": "2026-11-11T16:57:15.349Z",
+      "observationBlock": {
+        "number": 26393019,
+        "hash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "timestamp": "2026-11-11T16:56:23.000Z"
+      },
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getCode",
+        "eth_getStorageAt",
+        "eth_getLogs",
+        "eth_getTransactionReceipt",
+        "eth_call",
+        "pinned official source and independent container-only executable reproduction"
+      ],
+      "activation": {
+        "blockNumber": 24147831,
+        "transactionHash": "0x81826f685e47c07bd5fe32e9e6a98c991d8f3e16f6e498f092ca0d6e817635d6",
+        "logIndex": 493,
+        "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+        "blockTimestamp": "2026-01-02T15:25:23.000Z"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 26393019,
+        "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "86fd43069c50b188aa269c4104379a17c23cf4e1ea6a6d56d37eab709a40ebb1",
+        "implementationSlotValue": "0x000000000000000000000000ce09df3d866af4ab6dc6503b2732221cde85ce32",
+        "adminSlotValue": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0xce09df3d866af4ab6dc6503b2732221cde85ce32",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0xce09df3d866af4ab6dc6503b2732221cde85ce32",
+            "effectiveFrom": {
+              "blockNumber": 24147831,
+              "transactionHash": "0x81826f685e47c07bd5fe32e9e6a98c991d8f3e16f6e498f092ca0d6e817635d6",
+              "logIndex": 493,
+              "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+              "blockTimestamp": "2026-01-02T15:25:23.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "explorer": {
+        "sourceVerification": "Original partial/executable verification labels and library limitations remain in the indexed source and build artifacts.",
+        "reproducedAbiMatch": true,
+        "rpcBytecodeMatch": true
+      },
+      "outcome": "passed"
+    },
+    {
+      "id": "observe-mezo-ntt-transceiver-mezo-mainnet",
+      "deploymentId": "bridge.mezo-wormhole-transceiver@mezo-mainnet",
+      "networkId": "mezo-mainnet",
+      "observedAt": "2026-11-11T16:57:15.349Z",
+      "observationBlock": {
+        "number": 13158755,
+        "hash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "timestamp": "2026-11-11T16:56:21.000Z"
+      },
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getCode",
+        "eth_getStorageAt",
+        "eth_getLogs",
+        "eth_getTransactionReceipt",
+        "eth_call",
+        "pinned official source and independent container-only executable reproduction"
+      ],
+      "activation": {
+        "blockNumber": 5789443,
+        "transactionHash": "0x8562d97e57fb9fb24b20537ebde643a8132e767c33dd923ac7944a4f12f01f94",
+        "logIndex": 4,
+        "blockHash": "0x26def6c160f76c5f10542272974e992e6da24b41f03bc0114e2ba313f75ac97b",
+        "blockTimestamp": "2026-01-02T15:21:04.000Z"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 13158755,
+        "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "aa8f0d792a87c4d1a0fdf05c22397aa15c706c2561de9a3d200114d35ed902a5",
+        "implementationSlotValue": "0x00000000000000000000000022788bc8813fa550096c43736b4f09b15dd983d8",
+        "adminSlotValue": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0x22788bc8813fa550096c43736b4f09b15dd983d8",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0x22788bc8813fa550096c43736b4f09b15dd983d8",
+            "effectiveFrom": {
+              "blockNumber": 5789443,
+              "transactionHash": "0x8562d97e57fb9fb24b20537ebde643a8132e767c33dd923ac7944a4f12f01f94",
+              "logIndex": 4,
+              "blockHash": "0x26def6c160f76c5f10542272974e992e6da24b41f03bc0114e2ba313f75ac97b",
+              "blockTimestamp": "2026-01-02T15:21:04.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "explorer": {
+        "sourceVerification": "Original partial/executable verification labels and library limitations remain in the indexed source and build artifacts.",
+        "reproducedAbiMatch": true,
+        "rpcBytecodeMatch": true
+      },
+      "outcome": "passed"
+    },
+    {
+      "id": "observe-mezo-ntt-transceiver-ethereum-mainnet",
+      "deploymentId": "bridge.mezo-wormhole-transceiver@ethereum-mainnet",
+      "networkId": "ethereum-mainnet",
+      "observedAt": "2026-11-11T16:57:15.349Z",
+      "observationBlock": {
+        "number": 26393019,
+        "hash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "timestamp": "2026-11-11T16:56:23.000Z"
+      },
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getCode",
+        "eth_getStorageAt",
+        "eth_getLogs",
+        "eth_getTransactionReceipt",
+        "eth_call",
+        "pinned official source and independent container-only executable reproduction"
+      ],
+      "activation": {
+        "blockNumber": 24147831,
+        "transactionHash": "0x7d150eaec1847c1d79b7632c7431781d2e291e9fd855c5838f26717a80e5abda",
+        "logIndex": 542,
+        "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+        "blockTimestamp": "2026-01-02T15:25:23.000Z"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 26393019,
+        "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "906fa3adc87fe1d25c5ddbfd01170ad705a1da336df17e736c0fa61bd44323ac",
+        "implementationSlotValue": "0x000000000000000000000000eff1ef9f43baa6b73a8aff77961f02900a005a06",
+        "adminSlotValue": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0xeff1ef9f43baa6b73a8aff77961f02900a005a06",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0xeff1ef9f43baa6b73a8aff77961f02900a005a06",
+            "effectiveFrom": {
+              "blockNumber": 24147831,
+              "transactionHash": "0x7d150eaec1847c1d79b7632c7431781d2e291e9fd855c5838f26717a80e5abda",
+              "logIndex": 542,
+              "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+              "blockTimestamp": "2026-01-02T15:25:23.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "explorer": {
+        "sourceVerification": "Original partial/executable verification labels and library limitations remain in the indexed source and build artifacts.",
+        "reproducedAbiMatch": true,
+        "rpcBytecodeMatch": true
+      },
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "reference": { "moduleId": "contracts", "resourceId": "mezo-ntt-source-2026-11-11" },
+      "sha256": "10e9cf212085df66993304c7ac963a4c15e4975ea67fed55986ef6e409bce5e1"
+    },
+    {
+      "reference": { "moduleId": "contracts", "resourceId": "mezo-ntt-runtime-2026-11-11" },
+      "sha256": "8d6fa57cf7b11562f250f04697187782035f6917d04647a4c423c998839e5d77"
+    },
+    {
+      "reference": { "moduleId": "contracts", "resourceId": "mezo-ntt-history-2026-11-11" },
+      "sha256": "0b4d1c6e53d551d686edf5db6ea599ae8689158d3b1e4b73f76021f954589366"
+    },
+    {
+      "reference": { "moduleId": "contracts", "resourceId": "mezo-ntt-builds-2026-11-11" },
+      "sha256": "2242f545b4ddd948ede7faf338753af14977fb6a80567d93801ff26e32d73718"
+    }
+  ]
+}

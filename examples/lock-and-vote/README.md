@@ -25,5 +25,9 @@ They are separate accounting paths. Keep reward-token order beside minimum
 amounts and retain bounded epoch/cursor coverage; one claim may not cover all
 history. Each transaction requests consent and returns a reconciled outcome.
 
+[read-distribution.ts](read-distribution.ts) inspects a selected permissionless MEZO
+splitter without a signer. Readiness and minter backlog are separate from actual
+distribution; the current balance does not predict upstream funding or user rewards.
+
 See the [Incentives reference](../../packages/protocols/incentives/REFERENCE.md)
 for exact units, action requirements and private release scope.

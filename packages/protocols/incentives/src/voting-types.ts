@@ -34,6 +34,7 @@ export interface VotingTarget {
  * bounded coverage.
  */
 export interface VotingSnapshot {
+  /** Selects the independent voter state; never combine weights across domains. */
   readonly domain: VotingDomain;
   readonly contract: Readonly<ResolvedContract>;
   readonly escrow: Readonly<LockSnapshot>;

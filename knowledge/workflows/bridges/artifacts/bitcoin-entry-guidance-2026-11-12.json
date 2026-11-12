@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "official-documentation-snapshot",
+  "scope": "Published Mezo application deposit availability; bounded excerpts only",
+  "reviewStatus": "pending-qualified-review",
+  "docs": [
+    {
+      "url": "https://mezo.org/docs/users/mainnet/bridges/",
+      "excerpt": "As of October 13, 2026, the Native BTC Bridge-in is closed",
+      "retrievedAt": "2026-11-12T12:40:27.841Z",
+      "responseBodySha256": "3b0b94adfc48a4493fad70bf025fec04a0a1b11a8c59ef4c484438822dfa940e",
+      "excerptSha256": "41c66c646dd93924b4666ce40267b34b5e0f0438d561327d31d81d27a11dfc06"
+    },
+    {
+      "url": "https://mezo.org/docs/users/mainnet/track-your-native-bitcoin-deposit/",
+      "excerpt": "The Native BTC Bridge-in closed on October 13, 2026",
+      "retrievedAt": "2026-11-12T12:40:28.402Z",
+      "responseBodySha256": "e41ede268c916fb08ccfeefe7ef87265829f4366eee8b16783c75b3497236f9e",
+      "excerptSha256": "6ea5591bfd4086c7fcb97dffc9418fd9d3b50e418128c7e4b94360e9dd133d34"
+    }
+  ],
+  "observation": "The official pages state that direct deposits from Bitcoin wallets closed on October 13, 2026. The overview directs new BTC entry through Ethereum tBTC; the tracking page concerns legacy deposits.",
+  "limitations": [
+    "Published product guidance does not prove deployed liveness, custody reserves, or a supported SDK route.",
+    "Response hashes identify retrieved HTML; only the bounded claim excerpts are retained here.",
+    "No inference about the cause of closure or the separate Threshold service incident is made."
+  ]
+}

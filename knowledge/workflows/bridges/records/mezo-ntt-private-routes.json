@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "private-ntt-route-profile",
+  "id": "mezo-ntt-private-routes",
+  "owner": "workflows/bridges",
+  "status": "verified",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T18:10:36.007Z",
+  "reviewAfter": null,
+  "scope": {
+    "networkIds": [
+      "mezo-mainnet",
+      "ethereum-mainnet"
+    ],
+    "assetId": "mezo",
+    "nttVersion": "1.3.1"
+  },
+  "deploymentEvidenceReference": {
+    "moduleId": "contracts",
+    "resourceId": "contract-mezo-ntt-admission-2026-11-11"
+  },
+  "configurationReference": {
+    "moduleId": "contracts",
+    "resourceId": "mezo-ntt-runtime-2026-11-11"
+  },
+  "endpoints": [
+    {
+      "networkId": "mezo-mainnet",
+      "managerId": "bridge.mezo-ntt-manager",
+      "transceiverId": "bridge.mezo-wormhole-transceiver"
+    },
+    {
+      "networkId": "ethereum-mainnet",
+      "managerId": "bridge.mezo-ntt-manager",
+      "transceiverId": "bridge.mezo-wormhole-transceiver"
+    }
+  ],
+  "routes": [
+    {
+      "id": "wormhole-ntt-mezo-mezo-to-ethereum",
+      "sourceNetworkId": "mezo-mainnet",
+      "destinationNetworkId": "ethereum-mainnet"
+    },
+    {
+      "id": "wormhole-ntt-mezo-ethereum-to-mezo",
+      "sourceNetworkId": "ethereum-mainnet",
+      "destinationNetworkId": "mezo-mainnet"
+    }
+  ],
+  "limitations": [
+    "Private preparation and bounded observation/recovery profile. Admitted deployment/ABI identities do not qualify this route for production release.",
+    "Both directions use explicit manual-relaying instructions; source confirmation is not delivery. No relayer service or automatic retry is provided.",
+    "Current preparation verifies the two runtimes, peers, precision, permissions, pause/capacity, balance, allowance and exact source call. Other MEZO destinations are outside this profile.",
+    "One historical Mezo-to-Ethereum transfer is joined by its exact NTT digest through public SDK observation. It does not establish opposite-direction delivery, current liveness, arbitrary payloads or production release."
+  ],
+  "deliveryReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "mezo-ntt-delivery-2026-11-11"
+  },
+  "deliverySha256": "af9bd445deb2133d8bf81f681b6bf0095039b354791a65114139dff017c53629"
+}

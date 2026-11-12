@@ -97,10 +97,21 @@ export async function generateVotingInterfaces(
         field.type !== "t_mapping(t_uint256,t_array(t_address)dyn_storage)"
       )
         throw new Error("voter target layout differs");
+      const rewardToken = objects(layout.storage, "storage").find(
+        (row) => row.label === "rewardToken",
+      );
+      if (
+        rewardToken?.type !== "t_address" ||
+        rewardToken.offset !== 0 ||
+        typeof rewardToken.slot !== "string" ||
+        !/^(0|[1-9][0-9]*)$/.test(rewardToken.slot)
+      )
+        throw new Error("voter reward token layout differs");
       voters[text(record.id, "domain")] = {
         contractId: record.contractId,
         listGetter: record.listGetter,
         targetListSlot: record.targetListSlot,
+        rewardTokenSlot: rewardToken.slot,
       };
     }
   }

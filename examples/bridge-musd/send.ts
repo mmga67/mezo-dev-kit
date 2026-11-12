@@ -5,7 +5,7 @@ import {
   createNttTransferWriter,
   createNttTokenTargetResolver,
 } from "@mezo-dev-kit/bridges";
-import type { NttTransferQuoteInput } from "@mezo-dev-kit/bridges";
+import type { NttRouteId, NttTransferQuoteInput } from "@mezo-dev-kit/bridges";
 import { createTokenReader, planApproval } from "@mezo-dev-kit/tokens";
 import { parseHash32 } from "@mezo-dev-kit/evm";
 import type { Connection } from "../setup.ts";
@@ -15,11 +15,12 @@ import { confirmationPolicy } from "../runtime/confirmation-policy.ts";
 import { invariant } from "../runtime/validation.ts";
 import type { BridgeCheckpoint } from "./checkpoint.ts";
 
-/** Send MUSD from Mezo to Ethereum and persist source identity for independent delivery observation. */
-export async function sendMusd(
+/** Send on an explicit NTT route and persist source identity for separate delivery observation. */
+export async function sendNtt(
   { network, registry, transport, signer, store, account, review }: Connection,
   destinationTransport: RpcTransport,
   input: {
+    readonly routeId: NttRouteId;
     readonly operationId: string;
     /** Precision used to convert the user's amount before preparing this transfer. */
     readonly expectedSourceDecimals: number;
@@ -28,7 +29,7 @@ export async function sendMusd(
   persist: (checkpoint: BridgeCheckpoint) => Promise<void>,
   polling = confirmationPolicy,
 ): Promise<BridgeCheckpoint> {
-  const routeId = "wormhole-ntt-musd-mezo-to-ethereum";
+  const routeId = input.routeId;
   // Each chain has its own RPC and block coordinate; destination access here is read-only.
   const reader = createNttTransferReader({
     routeId,
@@ -58,7 +59,7 @@ export async function sendMusd(
     // Derive the approval from verified NTT endpoints, including token precision and spender.
     const token = await createTokenReader({ transport }).read({
       target: {
-        contractId: "bridge.musd-ntt-manager",
+        contractId: prepared.transaction.contractId,
         address: prepared.approval.token,
         targetRole: "ntt-source-token",
       },
@@ -96,4 +97,21 @@ export async function sendMusd(
   // If this write fails, recover the source hash from the submission store before doing anything else.
   await persist(checkpoint);
   return checkpoint;
+}
+
+/** Existing MUSD convenience recipe; the generic recipe also accepts MEZO route IDs. */
+export function sendMusd(
+  connection: Connection,
+  destinationTransport: RpcTransport,
+  input: Omit<Parameters<typeof sendNtt>[2], "routeId">,
+  persist: (checkpoint: BridgeCheckpoint) => Promise<void>,
+  polling = confirmationPolicy,
+): Promise<BridgeCheckpoint> {
+  return sendNtt(
+    connection,
+    destinationTransport,
+    { ...input, routeId: "wormhole-ntt-musd-mezo-to-ethereum" },
+    persist,
+    polling,
+  );
 }

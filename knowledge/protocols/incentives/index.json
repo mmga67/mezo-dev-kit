@@ -8,8 +8,8 @@
   "status": "verified",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet"
@@ -27,6 +27,12 @@
     "Qualified review accepted the third-party voting model and September 15 evidence on 2026-09-15. Earlier module verification coordinates apply to their original resources; inspect each resource's lifecycle and scope. Remote delivery remains unverified."
   ],
   "resources": [
+    {
+      "id": "incentives-reverification-observations-2026-11-12",
+      "role": "artifact",
+      "kind": "maintenance-reverification-capture",
+      "path": "artifacts/incentives-reverification-observations-2026-11-12.json"
+    },
     {
       "id": "incentives-contract-roles",
       "role": "canonical-record",
@@ -623,12 +629,12 @@
       "fresh writer precondition and exact-call verification for any future supported operation"
     ],
     "reverification": {
-      "previousVerifiedAt": "2026-08-24T21:59:22.983Z",
-      "previousReviewAfter": "2026-09-22T00:00:00Z",
-      "basis": "Unchanged accepted versioned models/source and deterministic fixtures, indexed September 27 lock/vote/allocation replay and accepted corrections, October 6 emissions/gauge supplement and current configuration; no remote settlement or writer support.",
+      "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+      "previousReviewAfter": "2026-11-05T00:00:00Z",
+      "basis": "Unchanged versioned models and deterministic fixtures, retained accepted historical lock/vote/allocation evidence, November 12 source/runtime continuity, fifty historical emission/gauge checks with exact historical ABI bindings, current configuration and separately bounded metadata reads. Evolving state is not configuration drift. No remote settlement or writer release.",
       "evidenceReference": {
         "moduleId": "protocols/incentives",
-        "resourceId": "incentives-maintenance-reverification-2026-10-06"
+        "resourceId": "incentives-reverification-observations-2026-11-12"
       }
     }
   }

@@ -4,13 +4,13 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
-  compilerDockerfile,
+  compilerDockerfileFor,
   compilerRunArguments,
-  evidenceCompiler,
   sha256,
   validateCompiler,
   validateCompilerInput,
   validateCompilerOutput,
+  validateCompilerVersion,
 } from "../lib/solc-container.ts";
 
 async function docker(args: readonly string[], input?: string): Promise<string> {
@@ -48,7 +48,8 @@ async function main(): Promise<void> {
       "Usage: node scripts/evidence/compile-solidity-container.ts <solc-binary> <input.json> <new-output-directory>",
     );
   const binary = await readFile(resolve(binaryPath));
-  validateCompiler(binary);
+  const compiler = validateCompiler(binary);
+  const dockerfile = compilerDockerfileFor(compiler);
   const input = await readFile(resolve(inputPath), "utf8");
   validateCompilerInput(input);
   // mkdir without recursive deliberately refuses any existing output directory.
@@ -65,7 +66,7 @@ async function main(): Promise<void> {
   process.on("SIGTERM", interrupt);
   try {
     await writeFile(join(directory, "solc"), binary);
-    await writeFile(join(directory, "Dockerfile"), compilerDockerfile);
+    await writeFile(join(directory, "Dockerfile"), dockerfile);
     const serverVersion = (await docker(["version", "--format", "{{.Server.Version}}"])).trim();
     await docker([
       "build",
@@ -79,8 +80,7 @@ async function main(): Promise<void> {
     const args = compilerRunArguments(image, name);
     cancellation.signal.throwIfAborted();
     const version = (await docker([...args, "--version"])).trim();
-    if (!version.endsWith(`Version: ${evidenceCompiler.version}.Linux.g++`))
-      throw new Error("Container compiler reports an unexpected version");
+    validateCompilerVersion(compiler, version);
     cancellation.signal.throwIfAborted();
     const compiled = await docker([...args, "--standard-json"], input);
     await writeFile(output("input.json"), input, { flag: "wx" });
@@ -98,11 +98,12 @@ async function main(): Promise<void> {
         {
           observedAt: new Date().toISOString(),
           disposition,
-          compiler: evidenceCompiler,
+          compiler,
           reportedVersion: version,
           image,
           dockerServer: serverVersion,
-          dockerfileSha256: sha256(compilerDockerfile),
+          dockerfile,
+          dockerfileSha256: sha256(dockerfile),
           inputSha256: sha256(input),
           outputSha256: sha256(compiled),
           runtimeArguments: [...args, "--standard-json"],

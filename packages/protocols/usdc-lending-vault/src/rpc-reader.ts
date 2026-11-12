@@ -11,7 +11,10 @@ import { VaultReadError } from "./errors.ts";
  *
  * @param config - Mainnet identity, registry and application-owned RpcTransport.
  * @returns A VaultReader with the same availability and accounting contract as the
- * lower-level factory; no endpoint or wallet is selected.
+ * lower-level factory. Construction performs local configuration checks without
+ * RPC; no endpoint or wallet is selected. Each read needs explicit account,
+ * price-age and preview quantities. Composed Lending configuration errors retain
+ * their owning error type.
  */
 export function createVaultRpcReader(config: {
   readonly networkId: VaultReaderConfig["networkId"];

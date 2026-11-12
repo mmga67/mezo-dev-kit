@@ -19,6 +19,15 @@ The package imports no Node modules or filesystem. The CLI owns durable local
 files; applications own their UI and persistence. New recipes need their own
 reviewed domain scope and authoritative evidence.
 
+For a separate project, install the matching artifacts using the
+[private kit guide](../../docs/guides/MDK_CLI.md), then import from
+`@mezo-dev-kit/evidence`. Start with `evidenceCapabilities()` and validate input
+with `parseEvidenceRequest`. Inject a bounded request function and a Unix-second
+clock into `refreshEvidence`; `createEvidenceHttpRequest` supplies the request
+adapter for an explicit URL and fetch implementation. No wallet or MDK checkout
+is needed. The [capture example](../../examples/evidence/refresh.ts) returns both
+the typed report and JSON for application-owned persistence.
+
 From the repository root, use `pnpm --filter @mezo-dev-kit/evidence check`.
 Regenerate inputs with `node scripts/generate/generate-evidence-package.ts`
 after their canonical package generators and `pnpm --filter @mezo-dev-kit/contracts... build`. `pnpm generate:check` checks drift.

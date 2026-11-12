@@ -1,6 +1,34 @@
 import { expect, test } from "vitest";
+import { getNativeAssetProfile } from "@mezo-dev-kit/contracts";
 import { forecastBasicLiquidity, sortBasicPoolKey } from "../src/index.ts";
 import { snapshot, bounds } from "./fixtures.ts";
+test("BTC liquidity reserves gas against desired maxima, and withdrawals require prepaid gas", () => {
+  const base = snapshot(),
+    btc = getNativeAssetProfile({ networkId: "mezo-mainnet", asset: "btc" }).tokenAddress;
+  const state = {
+    ...base,
+    key: { ...base.key, token0: btc },
+    token0: { ...base.token0, target: { ...base.token0.target, address: btc }, balance: 600n },
+  };
+  const add = { kind: "add", amount0Desired: 500n, amount1Desired: 1000n } as const;
+  expect(forecastBasicLiquidity(state, add, { ...bounds, sourceGasReserve: 100n })).toMatchObject({
+    amount0: 500n,
+  });
+  for (const sourceGasReserve of [undefined, 0n, 101n])
+    expect(() =>
+      forecastBasicLiquidity(state, add, {
+        ...bounds,
+        ...(sourceGasReserve === undefined ? {} : { sourceGasReserve }),
+      }),
+    ).toThrow();
+  expect(() =>
+    forecastBasicLiquidity(
+      { ...state, token0: { ...state.token0, balance: 0n } },
+      { kind: "remove", liquidity: 1n },
+      { ...bounds, minLiquidity: 0n, sourceGasReserve: 1n },
+    ),
+  ).toThrow(expect.objectContaining({ code: "BoundExceeded" }));
+});
 test("existing-pool deposits select the limiting desired amount and floor LP shares", () => {
   expect(
     forecastBasicLiquidity(

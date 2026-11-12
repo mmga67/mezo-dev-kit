@@ -98,3 +98,7 @@ node scripts/generate/generate-knowledge-authoring-example.ts --check
 
 Use `--module-root <path>` to target a separate synthetic module. Its companion
 validator is `scripts/checks/validate-knowledge-authoring-example.ts`.
+
+## Input dependency discovery
+
+Lending, Vault, Bridges and Evidence emit drift-checked manifests under `scripts/generated/input-dependencies/` from their actual resolver/input reads. Edit the owning generator, never the manifest. [Context impact](../agents/CONTEXT.md#trace-change-impact) consumes them; imports, uninstrumented generators and unexecuted branches remain outside coverage.

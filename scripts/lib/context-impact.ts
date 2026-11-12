@@ -2,14 +2,15 @@ import { readdir } from "node:fs/promises";
 import { dirname, extname, relative, resolve, sep } from "node:path";
 import { contextCatalog, readContext } from "./context-retrieval.ts";
 import { readContextFile } from "./context-files.ts";
-import { object, parseJson } from "./json.ts";
+import { object, parseJson, text, values } from "./json.ts";
 import { isLocalSourcePath } from "./source-boundary.ts";
 import { loadKnowledgeModule, type KnowledgeReference } from "./knowledge-reference.ts";
 
 interface Dependency {
   readonly consumer: string;
   readonly input: string;
-  readonly basis: "logical-reference" | "generated-from" | "local-source-digest";
+  readonly basis:
+    "logical-reference" | "generated-from" | "local-source-digest" | "generator-input";
 }
 
 export interface ContextImpact {
@@ -119,6 +120,26 @@ export async function contextImpact(
     }
     return path;
   };
+  // These declarations are emitted and checked by the generators' executed reads.
+  const inputDirectory = "scripts/generated/input-dependencies";
+  const manifests = await readdir(resolve(root, inputDirectory)).catch((error: unknown) => {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+    throw error;
+  });
+  for (const name of manifests.sort()) {
+    if (!name.endsWith(".json")) continue;
+    const manifestPath = `${inputDirectory}/${name}`;
+    const raw = await readContextFile(root, manifestPath);
+    if (raw === undefined) throw new Error(`Missing generator inputs: ${manifestPath}`);
+    const manifest = object(parseJson(raw, manifestPath), "generator inputs");
+    const consumer = localPath(root, text(manifest.output, "generator output"));
+    await readContextFile(root, consumer);
+    for (const value of values(manifest.inputs, "generator inputs")) {
+      const input = localPath(root, text(value, "generator input"));
+      await readContextFile(root, input);
+      add(consumer, input, "generator-input");
+    }
+  }
   for (const entry of catalog) {
     const consumer = localPath(root, entry.path);
     visit(entry.resource.generatedFrom, (ref) => {
@@ -238,7 +259,8 @@ export async function contextImpact(
         "resource/file; record and field targets conservatively affect their entire resource",
       allDeclaredReferencesResolved: unresolved.size === 0,
       limitations: [
-        "Only indexed logical references, generatedFrom declarations and explicitly local source-catalog digests form transitive dependencies; upstream source paths are not local paths.",
+        "Indexed logical references, generatedFrom declarations, explicitly local source-catalog digests and generated input manifests form transitive dependencies; upstream source paths are not local paths.",
+        "Generator manifests cover executed instrumented reads in Lending, Vault, Bridges and Evidence at the last generation. Run generation checks after changes; uninstrumented imports, other generators and unexecuted branches require manual review.",
         "Prose path/ID/owning-module/link matches in maintained guidance and indexed reviews are direct review candidates; navigation links do not propagate semantic impact.",
         "Unmentioned assumptions, source imports, runtime behavior, raw artifacts, external applications and unindexed files require manual review.",
         "No source was fetched, claim verified, review deadline renewed or consumer installation updated.",

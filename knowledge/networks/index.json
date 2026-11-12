@@ -8,8 +8,8 @@
   "status": "verified",
   "supportStatus": "supported",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-09-27T16:22:49.738Z",
-  "reviewAfter": "2026-10-27T16:22:49.738Z",
+  "verifiedAt": "2026-11-12T14:10:52.848Z",
+  "reviewAfter": "2026-12-12T14:10:52.848Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet",
@@ -96,7 +96,9 @@
         "official-base-connecting-to-base",
         "official-base-chain-metadata",
         "bridge-musd-ntt-network-snapshots",
-        "network-reverification-2026-09-27"
+        "network-reverification-2026-09-27",
+        "official-base-connection-2026-11-12",
+        "network-reverification-2026-11-12"
       ],
       "recordCollectionPointer": "/sources"
     },
@@ -130,7 +132,19 @@
         "mezo-mainnet-drpc-https-2026-09-27",
         "mezo-mainnet-drpc-wss-2026-09-27",
         "ethereum-mainnet-identity-2026-09-27",
-        "base-mainnet-identity-2026-09-27"
+        "base-mainnet-identity-2026-09-27",
+        "mezo-testnet-official-https-2026-11-12",
+        "mezo-testnet-official-wss-2026-11-12",
+        "mezo-mainnet-boar-https-2026-11-12",
+        "mezo-mainnet-boar-wss-2026-11-12",
+        "mezo-mainnet-imperator-https-2026-11-12",
+        "mezo-mainnet-imperator-wss-2026-11-12",
+        "mezo-mainnet-validation-cloud-https-2026-11-12",
+        "mezo-mainnet-validation-cloud-wss-2026-11-12",
+        "mezo-mainnet-drpc-https-2026-11-12",
+        "mezo-mainnet-drpc-wss-2026-11-12",
+        "ethereum-mainnet-identity-2026-11-12",
+        "base-mainnet-identity-2026-11-12"
       ],
       "recordCollectionPointer": "/observations"
     },
@@ -207,6 +221,12 @@
       "role": "artifact",
       "kind": "network-reverification-capture",
       "path": "artifacts/reverification-2026-09-27.json"
+    },
+    {
+      "id": "network-reverification-2026-11-12",
+      "role": "artifact",
+      "kind": "network-reverification-capture",
+      "path": "artifacts/reverification-2026-11-12.json"
     }
   ],
   "checks": [

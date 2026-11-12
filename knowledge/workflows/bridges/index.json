@@ -8,8 +8,8 @@
   "status": "verified",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "canonicalNetworkIds": [
       "mezo-mainnet",
@@ -28,6 +28,12 @@
     "Fees, capacities, pause state, peer state, mappings, implementations, and relayer behavior are volatile."
   ],
   "resources": [
+    {
+      "id": "bridge-reverification-observations-2026-11-12",
+      "role": "artifact",
+      "kind": "maintenance-reverification-capture",
+      "path": "artifacts/bridge-reverification-observations-2026-11-12.json"
+    },
     {
       "id": "ntt-transfer-qualification-2026-09-13",
       "role": "evidence",
@@ -308,6 +314,72 @@
       "role": "review",
       "kind": "economic-route-review",
       "path": "review/economic-routes.md"
+    },
+    {
+      "id": "native-usdt-delivery-2026-11-11",
+      "role": "canonical-record",
+      "kind": "native-usdt-delivery-candidate",
+      "path": "records/native-usdt-delivery-2026-11-11.json"
+    },
+    {
+      "id": "native-usdt-delivery-rpc-2026-11-11",
+      "role": "artifact",
+      "kind": "bounded-native-usdt-observations",
+      "path": "artifacts/native-usdt-delivery-2026-11-11.json"
+    },
+    {
+      "id": "mezo-ntt-private-routes",
+      "role": "canonical-record",
+      "kind": "private-ntt-route-profile",
+      "path": "records/mezo-ntt-private-routes.json"
+    },
+    {
+      "id": "native-usdt-private-route",
+      "role": "canonical-record",
+      "kind": "private-native-route-profile",
+      "path": "records/native-usdt-private-route.json"
+    },
+    {
+      "id": "native-client-v13-0-1-source",
+      "role": "artifact",
+      "kind": "official-client-source-bundle",
+      "path": "artifacts/native-client-v13-0-1-source.json"
+    },
+    {
+      "id": "native-client-v13-0-1-compatibility",
+      "role": "canonical-record",
+      "kind": "private-native-client-compatibility",
+      "path": "records/native-client-v13-0-1-compatibility.json"
+    },
+    {
+      "id": "native-usdt-public-replay-2026-11-11",
+      "role": "artifact",
+      "kind": "private-sdk-delivery-replay",
+      "path": "artifacts/native-usdt-public-replay-2026-11-11.json"
+    },
+    {
+      "id": "mezo-ntt-delivery-2026-11-11",
+      "role": "artifact",
+      "kind": "private-ntt-delivery-replay",
+      "path": "artifacts/mezo-ntt-delivery-2026-11-11.json"
+    },
+    {
+      "id": "bridge-current-read-capture-2026-11-11",
+      "role": "artifact",
+      "kind": "private-sdk-current-bridge-reads",
+      "path": "artifacts/bridge-current-read-capture-2026-11-11.json"
+    },
+    {
+      "id": "native-usdt-source-simulation-2026-11-11",
+      "role": "artifact",
+      "kind": "historical-exact-call-simulation",
+      "path": "artifacts/native-usdt-source-simulation-2026-11-11.json"
+    },
+    {
+      "id": "bridge-bitcoin-entry-guidance-2026-11-12",
+      "role": "artifact",
+      "kind": "official-documentation-snapshot",
+      "path": "artifacts/bitcoin-entry-guidance-2026-11-12.json"
     }
   ],
   "checks": [
@@ -367,12 +439,12 @@
       "resourceId": "contract-bridge-v13-probes-2026-08-24"
     },
     "reverification": {
-      "previousVerifiedAt": "2026-08-24T13:39:35.987Z",
-      "previousReviewAfter": "2026-09-23T13:39:35.987Z",
-      "basis": "Six indexed historical transfer replays, pinned lifecycle/keeper source continuity, current reciprocal NTT and Native configuration, token-minimum history and maintained proxy provenance. Original historical values and route/writer exclusions retained.",
+      "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+      "previousReviewAfter": "2026-11-05T00:00:00Z",
+      "basis": "Retained accepted six-transfer historical evidence and original coordinates; thirteen pinned lifecycle paths reproduce October's source digests/differences; November 12 MUSD NTT peer/runtime/configuration matches and current Native configuration confirmed by independent providers. Four Native mappings are now absent, and DAI/FBTC have maximum minima; current guidance records these changes without inventing activation dates. Existing catalog route/support exclusions, native-engine and separate implementation review limits remain intact.",
       "evidenceReference": {
         "moduleId": "workflows/bridges",
-        "resourceId": "bridge-maintenance-reverification-2026-10-06"
+        "resourceId": "bridge-reverification-observations-2026-11-12"
       }
     }
   }

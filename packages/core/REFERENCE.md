@@ -10,7 +10,13 @@ transaction's identity so an application can resume tracking after a restart. **
 checks that the confirmed transaction produced the expected protocol outcome.
 
 The application supplies RPC policy, signing and durable storage where needed. See
+[standalone application setup](../../docs/guides/MDK_CLI.md#guided-setup),
 [workspace setup](../../docs/reference/sdk.md) and [package scope](README.md).
+
+For an ordinary RPC integration, construct `createRpcTransport` from your application's
+request function, then pass it to a domain reader or `createCoreReadClient`. Neither
+construction step requires a wallet. Supply custom `CoreReadTransport` ports only
+when replacing the standard adapter.
 
 On this page:
 
@@ -25,13 +31,56 @@ On this page:
 
 ## Functions and client methods
 
+### `createRpcTransport`
+
+Adapt an application-owned JSON-RPC connection to Core's read and execution
+ports. Construction performs no request and does not connect a wallet.
+
+**Input:** `{ id: string, request: RpcRequest, maxConcurrentRequests?: number, signal?: AbortSignal }`.
+Use a nonempty diagnostic ID. Concurrency is a positive safe integer, default 8.
+`request({ method, params })` resolves the RPC result itself, not the JSON-RPC
+envelope; provider failures reject. The application owns endpoint selection,
+credentials, timeouts, cancellation and retry policy.
+
+```ts
+import { createRpcTransport } from "@mezo-dev-kit/core";
+import type { RpcRequest, RpcTransport } from "@mezo-dev-kit/core";
+
+// Supply an initialized HTTP or provider adapter from the application.
+export function readTransport(request: RpcRequest): Readonly<RpcTransport> {
+  return createRpcTransport({ id: "application-read", request });
+}
+```
+
+**Result:** a readonly `RpcTransport` for coherent reads, native balances,
+timestamps, code/storage, simulation, pending nonces, transactions and receipts.
+Pass it directly to a protocol RPC reader or use the
+[generic read example](#example-use-an-injected-transport-and-encoded-call).
+
+**Failures and limits:** invalid configuration throws `TypeError`; request-time
+validation, provider failures and coordinate mismatches reject. A successful
+guarded read performs a block-hash check, the requested RPC, then another
+block-hash check. Preserve those guards when adapting or measuring requests.
+See [RPC policy](#rpc-requests-and-application-policy) for concurrency and
+cancellation responsibilities.
+
 ### `createCoreReadClient`
 
-Validate configuration; network calls happen through client methods.
+Configure generic contract reads when a domain reader does not already express
+the operation. Construction validates configuration; network calls happen
+through client methods.
 
 **Call:** `createCoreReadClient(config)`
 
-**Input → result:** `CoreReadClientConfig → Readonly<CoreReadClient>`
+**Input → result:** `CoreReadClientConfig` requires `network`, `registry` and
+`transport`, with optional positive integer `maxConcurrentReads` (default 8);
+returns `Readonly<CoreReadClient>`. A standard RPC transport works
+without a signer. The [complete read example](#example-use-an-injected-transport-and-encoded-call)
+shows construction and result handling.
+
+Invalid configuration rejects before reads. During use, handle the
+[typed failures](#results-and-errors) and decode returned values through the
+owning ABI/domain boundary.
 
 ### `client.assertChain`
 
@@ -41,6 +90,11 @@ Read and compare exact bigint chain IDs.
 
 **Input → result:** none → promise of `{ expectedChainId, transportChainId }`
 
+Use `await client.assertChain()` when checking the connection independently.
+`ChainMismatch` means the configured network and endpoint differ; correct the
+connection before continuing. Provider or malformed-response failures do not
+establish a chain identity.
+
 ### `client.resolveContract`
 
 Assert chain, obtain a block/hash coordinate, and resolve via Contracts.
@@ -49,13 +103,28 @@ Assert chain, obtain a block/hash coordinate, and resolve via Contracts.
 
 **Input → result:** `{ contractId, blockNumber? }` → promise of `ResolvedContract`
 
+For example, `await client.resolveContract({ contractId: "musd.token" })`
+resolves the token at a head selected for that operation. Inspect the returned
+deployment before using its ABI. This lookup does not check deployed runtime
+bytecode or authorize a writer; Contracts resolution failures retain their
+own class.
+
 ### `client.readCoherent`
 
 Send all calls at one network/block/hash coordinate.
 
 **Call:** `client.readCoherent(input)`
 
-**Input → result:** `{ calls, blockNumber? }` → promise of `CoherentReadResult`
+**Input → result:** `{ calls, blockNumber?, signal? }` → promise of `CoherentReadResult`
+
+Each call needs a unique `id`, a supported `contractId` and encoded `data`.
+`required` defaults to true. The [read example](#example-use-an-injected-transport-and-encoded-call)
+shows how to preserve the coordinate and narrow each result. Required transport
+failure rejects the batch; an optional transport failure produces `unavailable`.
+Invalid input and deployment resolution failures are not optional results.
+Calls run in bounded groups, retaining input order. A required failure or abort
+prevents the next group from starting. Cancellation rejects rather than becoming
+an optional unavailable entry; the transport owns cancellation of active I/O.
 
 ### `serializeCoreReadError`
 
@@ -65,9 +134,16 @@ Serialize the owned error fields without its raw cause.
 
 **Input → result:** `CoreReadError → SerializedCoreReadError`
 
+The [example's catch branch](#example-use-an-injected-transport-and-encoded-call)
+narrows the error class before calling this helper. It preserves owned fields,
+including message and context, and omits raw cause and stack. It does not
+recursively redact context or convert bigint values for `JSON.stringify`;
+choose an application-safe diagnostic projection before logging or sending it.
+
 ### `error.toJSON`
 
-Same serialization for a `CoreReadError` instance.
+Same serialization contract for a `CoreReadError` instance; use it after
+narrowing the error class, as `serializeCoreReadError` does.
 
 **Call:** `error.toJSON()`
 
@@ -190,13 +266,6 @@ private execution surface is `createExecutionClient`, described under
 The execution API is a private implementation pending qualified release review. Use a protocol
 writer for domain-specific preparation and outcome checks.
 
-### `createRpcTransport`
-
-`RpcTransport`: raw coherent reads, timestamps, code/storage, pending nonce, simulation, transaction
-and receipt ports.
-
-**Call:** `createRpcTransport({ id, request })`
-
 ### `createRpcSigner`
 
 `ExecutionSigner` bound to an explicit EOA; verifies wallet account availability.
@@ -261,7 +330,24 @@ Atomic session/test storage; does not survive restart.
 
 `RpcRequest` accepts `{ method, params }` and resolves the raw JSON-RPC result, not its envelope;
 provider errors reject. Applications own URLs, HTTP/wallet requests, credentials, timeout,
-cancellation and concurrency. The adapter checks block hashes before and after number-pinned reads.
+cancellation and rate limits. The adapter caps active requests at `maxConcurrentRequests`
+and checks block hashes before and after number-pinned reads.
+Identical block lookups may share a provider call only while still queued. A lookup
+requested after dispatch always uses a new call: no in-flight or completed block
+response is cached, and no state, nonce, simulation or receipt request is merged.
+An optional transport `signal` rejects queued work and discards active results on
+abort; supply that same cancellation scope to the request implementation to stop
+active I/O. There is no scheduling or deduplication of signer submission calls.
+`RpcRequest` has no per-call signal parameter: a supplied request function may
+capture the application's cancellation scope. There is no implicit polling or
+retry loop. A read retry and recovery of an uncertain submission are different
+decisions; follow [durable recovery](#durable-storage-and-uncertain-submissions)
+for the latter.
+
+`CoreReadBlock.timestamp` is optional untrusted Unix seconds from the same block
+response. The standard RPC adapter supplies it; consumers validate it before use.
+Custom transports can omit it. Lending/Vault then retain their checked timestamp
+fallback; normal metadata reuse does not skip their final chain/block checks.
 
 ### Prepared and simulated transactions
 

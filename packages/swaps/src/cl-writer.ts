@@ -1,4 +1,5 @@
 import { resolveOperation } from "@mezo-dev-kit/contracts";
+import { checkSwapGasReserve } from "./native.ts";
 import { getReceiptExecutionFee, parseSubmissionRecord } from "@mezo-dev-kit/core";
 import type {
   ExecutionClient,
@@ -21,6 +22,8 @@ import type { CLSwapQuote, CLSwapQuoteInput, CLSwapReader } from "./cl-types.ts"
  * Output-token minimum, deadline and block-age bounds for exact-input CL execution.
  */
 export interface CLSwapBounds {
+  /** Positive BTC base units retained before a route involving BTC, including an intermediate hop. Signer owns fees. */
+  readonly sourceGasReserve?: bigint;
   readonly minAmountOut: bigint;
   /**
    * Absolute Unix seconds, not a duration.
@@ -158,6 +161,12 @@ function checkBounds(bounds: CLSwapBounds) {
 }
 function eligible(q: CLSwapQuote, b: CLSwapBounds) {
   checkBounds(b);
+  checkSwapGasReserve({
+    tokens: q.pools.flatMap((row) => [row.snapshot.token0, row.snapshot.token1]),
+    tokenIn: q.inputToken.target.address,
+    amountIn: q.amountIn,
+    sourceGasReserve: b.sourceGasReserve,
+  });
   swapRequire(
     q.writeCompatible && q.routerNativeBalance === 0n,
     "UnavailableRoute",

@@ -114,9 +114,13 @@ interface RuntimeAbi extends Omit<GeneratedAbiData, "contractId" | "readAbi"> {
  * @remarks
  * Call resolve with an explicit network and block. Resolution uses retained evidence;
  * callers still verify actual runtime and topology through their domain reader.
+ * Catalog review dates are returned as metadata; this resolver does not read a clock
+ * or refresh evidence.
  */
 export function createContractRegistry(): Readonly<ContractRegistry> {
-  return createContractRegistryFromData(GENERATED_CONTRACTS_DATA);
+  // Each caller gets its own handle; methods close over one private immutable
+  // catalog. Custom data still takes the independent validation/copy path below.
+  return Object.freeze({ ...canonicalRegistry() });
 }
 
 export function createContractRegistryFromData(
@@ -246,17 +250,23 @@ export function createContractRegistryFromData(
   return Object.freeze({ resolve, listContractIds });
 }
 
-const defaultRegistry = createContractRegistry();
+// ID-only imports must not normalize or retain the deployment/ABI catalog.
+// Initialize once on first explicit construction or resolution, never on import.
+let defaultRegistry: Readonly<ContractRegistry> | undefined;
+function canonicalRegistry(): Readonly<ContractRegistry> {
+  return (defaultRegistry ??= createContractRegistryFromData(GENERATED_CONTRACTS_DATA));
+}
 
 /**
  * Resolve one contract deployment and read ABI at an explicit network/block.
  *
  * @param input - Stable contract/network IDs and a nonnegative bigint block number.
  * @throws ContractRegistryError - Invalid input, unavailable generation or unsupported ABI.
+ * @throws ChainRegistryError - Network identity or its recorded lifecycle cannot be resolved.
  * @returns Retained deployment evidence; this function performs no on-chain reads.
  */
 export function resolveContract(input: ContractResolutionInput): Readonly<ResolvedContract> {
-  return defaultRegistry.resolve(input);
+  return canonicalRegistry().resolve(input);
 }
 
 /**
@@ -267,7 +277,7 @@ export function resolveContract(input: ContractResolutionInput): Readonly<Resolv
  * before using an address or ABI.
  */
 export function listContractIds(): readonly ContractId[] {
-  return defaultRegistry.listContractIds();
+  return Object.freeze([...GENERATED_CONTRACT_IDS]);
 }
 
 /**

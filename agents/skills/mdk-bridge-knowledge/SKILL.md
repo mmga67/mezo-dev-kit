@@ -50,6 +50,8 @@ published route explanations, resolve `bridge-economic-routes` and the owning
    encoding. Historical evidence is not a current quote.
 4. Apply `bridge-ntt-lifecycle` only to MUSD NTT. Join source and destination by
    the same NTT digest; a source receipt or message observation is not terminal.
+   For private MEZO work, select `mezo-ntt-private-routes` and its own admitted
+   identities, ABI and retained review limits through the NTT procedure.
 5. Apply `bridge-native-lifecycle` only to Native Bridge. Join the full
    direction-specific sequence tuple. For inbound ERC-20, require mapped-token
    recipient post-state or equivalent delivery proof beyond system execution.

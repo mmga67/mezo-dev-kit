@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "status": "candidate",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T16:21:03.803Z",
+  "reviewAfter": "2026-12-11T00:00:00Z",
+  "scope": {
+    "networkIds": ["mezo-mainnet"]
+  },
+  "limitations": [
+    "Private bounded implementation candidate. This record does not authorize transactions, admit a generic router, renew module freshness or establish qualified release."
+  ],
+  "kind": "bounded-atomic-swap-recipe",
+  "id": "musdc-musd-musdt-atomic",
+  "owner": "workflows/swaps",
+  "routerReference": {
+    "moduleId": "contracts",
+    "resourceId": "atomic-swap-router"
+  },
+  "assets": [
+    {
+      "alias": "musdc",
+      "reference": {
+        "moduleId": "contracts",
+        "resourceId": "musdc-token-runtime"
+      },
+      "field": "tokenAddress"
+    },
+    {
+      "alias": "musd",
+      "reference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-deployments",
+        "recordId": "musd.token@mezo-mainnet"
+      },
+      "field": "address"
+    },
+    {
+      "alias": "musdt",
+      "reference": {
+        "moduleId": "contracts",
+        "resourceId": "musdt-token-runtime"
+      },
+      "field": "tokenAddress"
+    }
+  ],
+  "legs": [
+    {
+      "family": "concentrated",
+      "tokenIn": "musdc",
+      "tokenOut": "musd",
+      "tickSpacing": 10
+    },
+    {
+      "family": "basic",
+      "tokenIn": "musd",
+      "tokenOut": "musdt",
+      "stable": true
+    }
+  ],
+  "commands": "0x0008",
+  "payloadTypes": ["address", "uint256", "uint256", "bytes", "bool", "bool"],
+  "value": "0",
+  "intermediateRecipient": "second-pool",
+  "secondAmount": "0",
+  "payerIsUser": [true, false],
+  "isUni": [false, false],
+  "approvalPolicy": "Require direct router allowance before simulation and submission; never prepare Permit2 grants. The deployed router retains its source-defined fallback, so this is a preflight policy and not an on-chain fallback prohibition.",
+  "custodyPolicy": "Reject pre-existing basic pool donations; require unchanged router token/native balances and no user intermediate-token movement. Reject the source-defined address(2) router recipient sentinel as a caller account.",
+  "sourceReferences": [
+    "contracts/UniversalRouter.sol",
+    "contracts/base/Dispatcher.sol",
+    "contracts/libraries/Commands.sol",
+    "contracts/modules/Permit2Payments.sol",
+    "contracts/modules/uniswap/v2/V2SwapRouter.sol",
+    "contracts/modules/uniswap/v2/V2Path.sol"
+  ],
+  "routerRecipientSentinel": "2"
+}

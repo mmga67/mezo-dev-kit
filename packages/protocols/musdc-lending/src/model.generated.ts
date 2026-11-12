@@ -42,5 +42,5 @@ export const LENDING_MODEL = {
   },
   "verifiedAt": "2026-08-23T20:17:37Z",
   "reviewAfter": "2026-09-23T00:00:00Z",
-  "inputDigest": "570feb2e6939feb3e8e36e87f7c8cef4dd847dfe986e8a47d9daa05147d48056"
+  "inputDigest": "30f42f398fc47bad9daa3bb05d25b5f88d15070893dc1496eb6a03349ced9bdd"
 } as const;

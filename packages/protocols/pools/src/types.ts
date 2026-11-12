@@ -19,6 +19,8 @@ export interface BasicPoolReaderConfig {
   readonly networkId: "mezo-mainnet";
   readonly registry: ContractRegistry;
   readonly transport: RpcTransport;
+  /** Optional provider client assertion for bounded BTC/MEZO pairs. Without it those pools remain read-only. */
+  readonly getMezoClientVersion?: () => Promise<unknown>;
 }
 /**
  * Sorted key and account at an optional explicit block; omitted block selects a head.
@@ -88,6 +90,8 @@ export type BasicLiquidityAction =
  * a simulation check.
  */
 export interface BasicLiquidityBounds {
+  /** BTC base units reserved before any pool payment. Required and positive for BTC pools; signer owns fees. */
+  readonly sourceGasReserve?: bigint;
   readonly minAmount0: bigint;
   readonly minAmount1: bigint;
   readonly minLiquidity: bigint;

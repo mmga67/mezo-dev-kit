@@ -435,7 +435,54 @@ try {
     [
       "--input-type=module",
       "-e",
-      'import { planApproval } from "@mezo-dev-kit/tokens"; if (planApproval({ allowance: 0n, requiredAmount: 12n }).kind !== "approve") throw new Error("Installed SDK planner failed");',
+      `import assert from "node:assert/strict";
+       import { planApproval, createNftApprovalReader, createNftApprovalWriter } from "@mezo-dev-kit/tokens";
+       import { createContractRegistry, getNativeAssetProfile, getAtomicSwapRouterProfile, resolveOperation } from "@mezo-dev-kit/contracts";
+       import { createRpcTransport } from "@mezo-dev-kit/core";
+       import { createAbiCodec } from "@mezo-dev-kit/evm";
+       import { createEmissionDistributionReader, createEmissionDistributionWriter } from "@mezo-dev-kit/incentives";
+       import { createBasicPoolReader, createCLPoolReader, createBasicLiquidityWriter, createBasicPoolFeeWriter, createCLPositionWriter } from "@mezo-dev-kit/pools";
+       import { createBasicSwapReader, createBasicSwapWriter, createCLSwapReader, createCLSwapWriter, createAtomicMixedSwapReader, createAtomicMixedSwapWriter, createAtomicMixedSwapTargetResolver } from "@mezo-dev-kit/swaps";
+       assert.equal(planApproval({ allowance: 0n, requiredAmount: 12n }).kind, "approve");
+       const native = getNativeAssetProfile({ networkId: "mezo-mainnet", asset: "btc" });
+       assert.equal(native.nativeGasAsset, true);
+       assert.equal(getNativeAssetProfile({ networkId: "mezo-mainnet", asset: "mezo" }).nativeGasAsset, false);
+       const unreachable = async () => { throw new Error("Construction must not perform RPC or sign"); };
+       const config = { networkId: "mezo-mainnet", contractId: "mezo-earn.cl-position-manager",
+         registry: createContractRegistry(), transport: createRpcTransport({ id: "offline", request: unreachable }) };
+       assert.equal(typeof createNftApprovalReader(config).read, "function");
+       assert.equal(typeof createNftApprovalWriter({ ...config, execution: { simulate: unreachable, submit: unreachable,
+         observe: unreachable, inspectHash: unreachable, reconcile: unreachable } }).prepare, "function");
+       assert.throws(() => createNftApprovalReader({ ...config, networkId: "ethereum-mainnet" }), { code: "InvalidInput" });
+       const distribution = { networkId: "mezo-mainnet", domain: "chain", registry: config.registry,
+         transport: config.transport, getMezoClientVersion: unreachable };
+       const execution = { simulate: unreachable, submit: unreachable, observe: unreachable,
+         inspectHash: unreachable, reconcile: unreachable };
+       const nativePools = { ...config, getMezoClientVersion: unreachable };
+       const basicPools = createBasicPoolReader(nativePools), clPools = createCLPoolReader(nativePools);
+       assert.equal(typeof createBasicLiquidityWriter({ reader: basicPools, execution, transport: config.transport }).prepare, "function");
+       assert.equal(typeof createBasicPoolFeeWriter({ reader: basicPools, execution, transport: config.transport }).prepare, "function");
+       assert.equal(typeof createCLPositionWriter({ reader: clPools, execution, transport: config.transport }).prepare, "function");
+       const basicQuotes = createBasicSwapReader({ ...config, pools: basicPools }), clQuotes = createCLSwapReader({ ...config, pools: clPools });
+       assert.equal(typeof createBasicSwapWriter({ reader: basicQuotes, pools: basicPools, execution, transport: config.transport }).prepare, "function");
+       assert.equal(typeof createCLSwapWriter({ reader: clQuotes, pools: clPools, execution, transport: config.transport }).prepare, "function");
+       const atomic = createAtomicMixedSwapReader({ ...config, basic: basicQuotes, concentratedLiquidity: clQuotes });
+       assert.equal(getAtomicSwapRouterProfile({ networkId: "mezo-mainnet" }).targetRole, "atomic-mixed-router");
+       assert.equal(typeof createAtomicMixedSwapWriter({ reader: atomic, basic: basicPools, concentratedLiquidity: clPools, execution, transport: config.transport }).prepare, "function");
+       assert.equal(typeof createAtomicMixedSwapTargetResolver({ reader: atomic, input: { recipe: "musdc-musd-musdt-atomic", account: native.tokenAddress, amountIn: 1n, maxAgeBlocks: 2n, budget: { maxSteps: 64, maxBitmapWords: 16, maxCrossedTicks: 16 } } }), "function");
+       assert.equal(typeof createEmissionDistributionReader(distribution).read, "function");
+       assert.equal(typeof createEmissionDistributionWriter({ ...distribution, execution: {
+         simulate: unreachable, submit: unreachable, observe: unreachable, inspectHash: unreachable,
+         reconcile: unreachable } }).prepare, "function");
+       assert.throws(() => createEmissionDistributionReader({ ...distribution, domain: "boost" }), { code: "InvalidInput" });
+       const distributionOperation = resolveOperation({ networkId: "mezo-mainnet",
+         contractId: "incentives.mezo-chain-splitter", blockNumber: native.observedCoordinate.blockNumber,
+         functionName: "updatePeriod" });
+       assert.equal(distributionOperation.functionAbi.name, "updatePeriod");
+       const operation = resolveOperation({ networkId: "mezo-mainnet", contractId: config.contractId,
+         blockNumber: native.observedCoordinate.blockNumber, functionName: "setApprovalForAll", inputTypes: ["address", "bool"] });
+       const codec = createAbiCodec(), args = ["0x0000000000000000000000000000000000000001", false];
+       assert.deepEqual(codec.decodeCalldata(operation.functionAbi, codec.encodeFunction(operation.functionAbi, args)), args);`,
     ],
     { cwd: project },
   );

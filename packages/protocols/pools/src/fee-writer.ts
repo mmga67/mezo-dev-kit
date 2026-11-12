@@ -1,15 +1,17 @@
 import { resolveBasicPoolInterface } from "@mezo-dev-kit/contracts";
-import { getReceiptLogs, parseSubmissionRecord } from "@mezo-dev-kit/core";
+import { getReceiptLogs, getReceiptExecutionFee, parseSubmissionRecord } from "@mezo-dev-kit/core";
 import type {
   ExecutionClient,
   ExecutionReceipt,
   PreparedTransaction,
+  RpcTransport,
   SimulatedTransaction,
   SubmissionRecord,
 } from "@mezo-dev-kit/core";
 import { createAbiCodec, parseUint } from "@mezo-dev-kit/evm";
 import { decodeTokenTransfers } from "@mezo-dev-kit/tokens";
 import { poolAddress, poolEntry, poolRequire } from "./basic.ts";
+import { checkPoolGasReserve, isPoolGasAsset } from "./native.ts";
 import type { BasicPoolKey, BasicPoolReader, BasicPoolSnapshot } from "./types.ts";
 
 /**
@@ -17,6 +19,8 @@ import type { BasicPoolKey, BasicPoolReader, BasicPoolSnapshot } from "./types.t
  * not pool arguments.
  */
 export interface BasicPoolFeeBounds {
+  /** Positive BTC base units held before claiming from a BTC pool. Signer owns fee policy. */
+  readonly sourceGasReserve?: bigint;
   readonly minAmount0: bigint;
   readonly minAmount1: bigint;
   /**
@@ -37,6 +41,8 @@ export interface PreparedBasicPoolFeeClaim {
  * separately.
  */
 export interface BasicPoolFeeOutcome {
+  /** Verified native execution fee, or null when an ERC20-only caller omitted receipt transport. */
+  readonly gasFee: bigint | null;
   readonly amount0: bigint;
   readonly amount1: bigint;
   readonly snapshot: Readonly<BasicPoolSnapshot>;
@@ -102,6 +108,7 @@ function checkAmounts(amount0: bigint, amount1: bigint, bounds: BasicPoolFeeBoun
   );
 }
 function check(snapshot: BasicPoolSnapshot, bounds: BasicPoolFeeBounds) {
+  checkPoolGasReserve([snapshot.token0, snapshot.token1], [], bounds.sourceGasReserve);
   for (const value of [bounds.minAmount0, bounds.minAmount1, bounds.maxBlockAge]) parseUint(value);
   poolRequire(
     snapshot.writeCompatible === true,
@@ -126,6 +133,8 @@ function check(snapshot: BasicPoolSnapshot, bounds: BasicPoolFeeBounds) {
 export function createBasicPoolFeeWriter(config: {
   readonly reader: BasicPoolReader;
   readonly execution: ExecutionClient;
+  /** Required for BTC pool settlement; optional for existing ERC20-only callers. */
+  readonly transport?: RpcTransport;
 }): Readonly<BasicPoolFeeWriter> {
   const owned = new WeakSet<PreparedBasicPoolFeeClaim>(),
     simulations = new WeakMap<SimulatedTransaction, PreparedBasicPoolFeeClaim>();
@@ -145,6 +154,12 @@ export function createBasicPoolFeeWriter(config: {
           account: poolAddress(input.account),
         });
       check(snapshot, bounds);
+      poolRequire(
+        ![snapshot.key.token0, snapshot.key.token1].some(isPoolGasAsset) ||
+          config.transport !== undefined,
+        "InvalidInput",
+        "receipt transport required for BTC fee settlement",
+      );
       const transaction: PreparedTransaction = Object.freeze({
         operationId: input.operationId,
         contractId: "mezo-earn.pool-factory",
@@ -266,6 +281,20 @@ export function createBasicPoolFeeWriter(config: {
           );
         }
         poolRequire(
+          ![after.key.token0, after.key.token1].some(isPoolGasAsset) ||
+            config.transport !== undefined,
+          "InvalidInput",
+          "receipt transport required for BTC fee settlement",
+        );
+        const gasFee = config.transport
+          ? getReceiptExecutionFee({
+              receipt,
+              raw: await config.transport.getReceipt(receipt.transactionHash),
+              from: call.from,
+              to: call.to,
+            })
+          : null;
+        poolRequire(
           before.fees.pending0 === amount0 &&
             before.fees.pending1 === amount1 &&
             after.fees.pending0 === 0n &&
@@ -276,12 +305,14 @@ export function createBasicPoolFeeWriter(config: {
             after.reserve1 === before.reserve1 &&
             after.poolBalance0 === before.poolBalance0 &&
             after.poolBalance1 === before.poolBalance1 &&
-            after.token0.balance === before.token0.balance + amount0 &&
-            after.token1.balance === before.token1.balance + amount1,
+            after.token0.balance ===
+              before.token0.balance + amount0 - (isPoolGasAsset(after.key.token0) ? gasFee! : 0n) &&
+            after.token1.balance ===
+              before.token1.balance + amount1 - (isPoolGasAsset(after.key.token1) ? gasFee! : 0n),
           "ReconciliationMismatch",
           "fee event and block-state changes differ",
         );
-        return Object.freeze({ amount0, amount1, snapshot: after });
+        return Object.freeze({ amount0, amount1, gasFee, snapshot: after });
       });
     },
   } satisfies BasicPoolFeeWriter);

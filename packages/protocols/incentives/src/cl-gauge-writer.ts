@@ -1,4 +1,4 @@
-import { resolveOperation } from "@mezo-dev-kit/contracts";
+import { getNativeAssetProfile, resolveOperation } from "@mezo-dev-kit/contracts";
 import { getReceiptExecutionFee, parseSubmissionRecord } from "@mezo-dev-kit/core";
 import type {
   ExecutionClient,
@@ -124,6 +124,23 @@ function checkBounds(bounds: CLGaugeBounds) {
 }
 function bounded(s: CLGaugeState, action: CLGaugeAction, bounds: CLGaugeBounds) {
   checkBounds(bounds);
+  if (bounds.sourceGasReserve !== undefined) parseUint(bounds.sourceGasReserve);
+  const btc = getNativeAssetProfile({
+    networkId: s.pool.coordinate.networkId,
+    asset: "btc",
+  }).tokenAddress;
+  if ([s.pool.key.token0, s.pool.key.token1].includes(btc)) {
+    incentiveRequire(
+      bounds.sourceGasReserve !== undefined && bounds.sourceGasReserve > 0n,
+      "InvalidInput",
+      "positive sourceGasReserve required for BTC gauge operations",
+    );
+    incentiveRequire(
+      s.pool.nativeBalance >= bounds.sourceGasReserve,
+      "BoundExceeded",
+      "BTC wallet cannot cover gas reserve before gauge payout",
+    );
+  }
   const forecast = forecastCLGauge({ snapshot: s, action });
   incentiveRequire(
     forecast.reward >= bounds.minReward &&

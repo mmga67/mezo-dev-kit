@@ -4,7 +4,15 @@ import type { ContractRegistry } from "@mezo-dev-kit/contracts";
 import { createSavingsReader } from "./reader.ts";
 import type { SavingsReader, SavingsReaderConfig } from "./types.ts";
 
-/** Compose the existing reader with the SDK's explicit RPC and ABI adapters. */
+/**
+ * Create a signer-free Savings reader using Core's RPC transport and the SDK ABI codec.
+ *
+ * @param config - Network, public contract registry and application-owned RPC transport.
+ * @remarks
+ * Construction performs no RPC. Reads retain createSavingsReader's network,
+ * runtime, coordinate and optional-availability checks. Use createSavingsReader
+ * directly when replacing the lower-level transport or codec ports.
+ */
 export function createSavingsRpcReader(config: {
   readonly networkId: SavingsReaderConfig["networkId"];
   readonly registry: ContractRegistry;

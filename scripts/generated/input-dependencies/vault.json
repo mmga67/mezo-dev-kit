@@ -1,0 +1,26 @@
+{
+  "output": "packages/protocols/usdc-lending-vault/src/model.generated.ts",
+  "inputs": [
+    "knowledge/contracts/artifacts/abis/vaults/usdc-lending-market-adapter.json",
+    "knowledge/contracts/artifacts/abis/vaults/usdc-lending-wrapper.json",
+    "knowledge/contracts/artifacts/dynamic-interfaces/vault-morpho-market-adapter-explorer.json",
+    "knowledge/contracts/artifacts/dynamic-interfaces/vault-receipt-wrapper-explorer.json",
+    "knowledge/contracts/artifacts/dynamic-interfaces/vault-vault-gauge-explorer.json",
+    "knowledge/contracts/artifacts/dynamic-interfaces/vault-vault-v2-explorer.json",
+    "knowledge/contracts/index.json",
+    "knowledge/contracts/records/abis.json",
+    "knowledge/contracts/records/deployments.json",
+    "knowledge/contracts/records/vault-dynamic-read-interfaces.json",
+    "knowledge/index.json",
+    "knowledge/networks/index.json",
+    "knowledge/protocols/incentives/index.json",
+    "knowledge/protocols/lending/musdc/evidence/fixed-block-state-2026-08-23.json",
+    "knowledge/protocols/lending/musdc/index.json",
+    "knowledge/protocols/vaults/usdc-lending/evidence/source-reproduction-2026-08-23.json",
+    "knowledge/protocols/vaults/usdc-lending/index.json",
+    "knowledge/protocols/vaults/usdc-lending/records/accounting.json",
+    "knowledge/protocols/vaults/usdc-lending/records/architecture.json",
+    "knowledge/records/modules.json",
+    "knowledge/workflows/bridges/index.json"
+  ]
+}

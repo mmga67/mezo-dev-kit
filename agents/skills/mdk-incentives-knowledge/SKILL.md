@@ -8,7 +8,7 @@ description: Resolve locks, boosts, independent voting domains, revenue, emissio
 ## Select the mode
 
 For explanations, calculations or revenue tracing, use the indexed owners below.
-For lock, vote, stake or claim implementation/preparation, load
+For lock, vote, stake, claim or splitter implementation/preparation, load
 [operation procedures](references/operations.md) and inspect the current
 Incentives package README, reference and exports. Do not load operation details
 for a conceptual flywheel question.
@@ -77,6 +77,12 @@ explanations need scoped evidence; current operations need their live checks.
    historical fields as typed unavailable results rather than synthetic zero.
 6. Treat `incentives-operations` as state-machine knowledge, not an enabled
    writer. Historical writer evidence cannot establish current preconditions.
+   For permissionless splitter upkeep, inspect the current
+   `createEmissionDistributionReader` / `createEmissionDistributionWriter` contract.
+   Keep time-based readiness, upstream catch-up, actual selected-splitter transfers
+   and downstream gauge delivery separate. The retained Contracts emissions sources
+   and bounded observations do not promote the native MEZO candidate or replace
+   exact-call simulation and qualified release review.
 7. Before any proposed write, resolve current identities, implementations,
    ownership/approval, allowance, epoch window, gauge graph, reward tokens, and
    governed state; simulate the exact call and define operation-specific

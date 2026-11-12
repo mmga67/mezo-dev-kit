@@ -6,7 +6,7 @@
   "status": "verified",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-09-27T16:22:49.738Z",
+  "verifiedAt": "2026-11-12T14:10:52.848Z",
   "reviewAfter": null,
   "scope": {
     "moduleId": "networks",
@@ -70,8 +70,8 @@
       "id": "network-probes-2026-08-18",
       "kind": "on-chain-observation",
       "path": "knowledge/networks/evidence/rpc-probes-2026-08-18.json",
-      "sha256": "2df37eb5da42c58803752ecc8671f82996cdc8356461fa883200959eda59bd8d",
-      "retrievedAt": "2026-09-27T16:22:49.738Z",
+      "sha256": "c572852666906caafc4fb3b4e207ec7779be531a3223641ef7e182d8442a13b3",
+      "retrievedAt": "2026-11-12T14:10:52.848Z",
       "note": "Append-only bounded network observation set. The bootstrap resource identity is retained; individual observation dates and endpoint pointers distinguish historical and current results."
     },
     {
@@ -133,7 +133,7 @@
       "id": "bridge-musd-ntt-network-snapshots",
       "kind": "on-chain-observation",
       "path": "knowledge/workflows/bridges/evidence/musd-ntt-mainnet-2026-08-18.json",
-      "sha256": "afaf1ce6065eeba8cf046ea420459168d21821640fc1306ee64fd673a4d5f1b1",
+      "sha256": "600b16cb9942ea5acbed78bb5e8700402a1668f5561018375ad4cd63563d0c4a",
       "retrievedAt": "2026-08-21T00:00:00Z",
       "note": "Existing bounded bridge evidence reused by logical source reference for fixed-block Ethereum and Base eth_chainId observations; it does not select or support either RPC endpoint."
     },
@@ -144,6 +144,22 @@
       "sha256": "4b9f35dbbbd3d61e491b2e618de96e811fbef4ae79496bb0090102ac358e7655",
       "retrievedAt": "2026-09-27T16:22:49.738Z",
       "note": "Periodic unchanged-scope endpoint and Ethereum/Base identity verification, with nine exact source-pin digest checks and raw RPC evidence. No provider or protocol support expansion."
+    },
+    {
+      "id": "official-base-connection-2026-11-12",
+      "kind": "official-docs",
+      "url": "https://docs.base.org/get-started/connect-to-base",
+      "sha256": "5621bdd2c411ea64651c73cac43706a8d60fb60b5399146b6d0a6cfcf7f56426",
+      "retrievedAt": "2026-11-12T14:10:49.655Z",
+      "note": "Current official connection table confirms the unchanged Base Mainnet name, EVM profile, chain ID 8453, ETH, BaseScan and public RPC. Capture identity and bounded interpretation are retained in network-reverification-2026-11-12; this does not reproduce the unavailable historical GitHub revision."
+    },
+    {
+      "id": "network-reverification-2026-11-12",
+      "kind": "on-chain-observation",
+      "path": "knowledge/networks/artifacts/reverification-2026-11-12.json",
+      "sha256": "ebe1621f59632e8e8032ad89ba14edc9e48a20bfc3f717b34376919ac155b971",
+      "retrievedAt": "2026-11-12T14:10:52.848Z",
+      "note": "Periodic unchanged-scope endpoint and Ethereum/Base identity verification, with eight exact source-pin digest checks, an explicit unavailable historical Base source, a current official Base connection-page capture and raw RPC evidence. No provider or protocol support expansion."
     }
   ]
 }

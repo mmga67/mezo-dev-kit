@@ -11,10 +11,20 @@
   "verifiedAt": "2026-08-27T14:24:36.881Z",
   "reviewAfter": "2026-09-03T14:24:36.881Z",
   "scope": {
-    "networkIds": ["mezo-mainnet", "mezo-testnet"],
+    "networkIds": [
+      "mezo-mainnet",
+      "mezo-testnet"
+    ],
     "sourceClasses": 6,
-    "sourceIds": ["source.skip-price-oracle-v1", "source.pyth-core-v1"],
-    "feedIds": ["feed.skip-btc-usd", "feed.pyth-btc-usd", "feed.pyth-musd-usd"]
+    "sourceIds": [
+      "source.skip-price-oracle-v1",
+      "source.pyth-core-v1"
+    ],
+    "feedIds": [
+      "feed.skip-btc-usd",
+      "feed.pyth-btc-usd",
+      "feed.pyth-musd-usd"
+    ]
   },
   "limitations": [
     "oracle re-verification qualified Level 3 review accepted the post-upgrade evidence; feed/current support remains proposed.",
@@ -103,7 +113,8 @@
         "price-fixed-block-capture-mezo-mainnet-2026-09-13",
         "price-fixed-block-capture-mezo-mainnet-2026-09-27",
         "price-fixed-block-capture-mezo-mainnet-2026-10-05-7f60f2fbb1752a5a4f5e8912",
-        "price-fixed-block-capture-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+        "price-fixed-block-capture-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8",
+        "price-fixed-block-capture-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
       ],
       "recordCollectionPointer": "/records"
     },
@@ -203,6 +214,10 @@
         {
           "moduleId": "prices",
           "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+        },
+        {
+          "moduleId": "prices",
+          "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
         }
       ]
     },
@@ -224,7 +239,10 @@
       "role": "evidence",
       "kind": "price-fixed-block-observation-set",
       "path": "evidence/fixed-block-observations-mezo-mainnet-2026-09-06.json",
-      "recordIds": ["observe-skip-mezo-mainnet-2026-09-06", "observe-pyth-mezo-mainnet-2026-09-06"],
+      "recordIds": [
+        "observe-skip-mezo-mainnet-2026-09-06",
+        "observe-pyth-mezo-mainnet-2026-09-06"
+      ],
       "recordCollectionPointer": "/observations"
     },
     {
@@ -250,7 +268,10 @@
       "role": "evidence",
       "kind": "price-fixed-block-observation-set",
       "path": "evidence/fixed-block-observations-mezo-mainnet-2026-09-13.json",
-      "recordIds": ["observe-skip-mezo-mainnet-2026-09-13", "observe-pyth-mezo-mainnet-2026-09-13"],
+      "recordIds": [
+        "observe-skip-mezo-mainnet-2026-09-13",
+        "observe-pyth-mezo-mainnet-2026-09-13"
+      ],
       "recordCollectionPointer": "/observations"
     },
     {
@@ -270,7 +291,10 @@
       "role": "evidence",
       "kind": "price-fixed-block-observation-set",
       "path": "evidence/fixed-block-observations-mezo-mainnet-2026-09-27.json",
-      "recordIds": ["observe-skip-mezo-mainnet-2026-09-27", "observe-pyth-mezo-mainnet-2026-09-27"],
+      "recordIds": [
+        "observe-skip-mezo-mainnet-2026-09-27",
+        "observe-pyth-mezo-mainnet-2026-09-27"
+      ],
       "recordCollectionPointer": "/observations"
     },
     {
@@ -312,6 +336,29 @@
         "observe-pyth-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
       ],
       "recordCollectionPointer": "/observations"
+    },
+    {
+      "id": "price-current-state-mezo-mainnet-2026-11-12",
+      "role": "artifact",
+      "kind": "current-price-state-capture",
+      "path": "artifacts/current-state/current-state-mezo-mainnet-2026-11-12.json"
+    },
+    {
+      "id": "price-current-state-mezo-testnet-2026-11-12",
+      "role": "artifact",
+      "kind": "current-price-state-capture",
+      "path": "artifacts/current-state/current-state-mezo-testnet-2026-11-12.json"
+    },
+    {
+      "id": "price-fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+      "role": "evidence",
+      "kind": "price-fixed-block-observation-set",
+      "path": "evidence/fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25.json",
+      "recordIds": [
+        "observe-skip-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+        "observe-pyth-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
+      ],
+      "recordCollectionPointer": "/observations"
     }
   ],
   "checks": [
@@ -335,8 +382,15 @@
     "projectBaseline": "docs/manifest#price-meaning",
     "writerSupport": "none",
     "publicReaderSupport": "none",
-    "dependencies": ["networks", "contracts"],
-    "consumerReferences": ["protocols/musd", "protocols/pools", "workflows/transactions"],
+    "dependencies": [
+      "networks",
+      "contracts"
+    ],
+    "consumerReferences": [
+      "protocols/musd",
+      "protocols/pools",
+      "workflows/transactions"
+    ],
     "ownershipBoundary": "Prices owns provider-neutral source/feed identity and datum, scaling, confidence, freshness, disagreement, and fallback-result semantics. Protocol consumption, pool math, routing, analytics, Contracts, Networks, and transaction lifecycle remain with their accepted owners.",
     "blockers": [
       "separate release review for private readers and operation review before any updater"
@@ -350,7 +404,7 @@
     "currentEvidenceByNetwork": {
       "mezo-mainnet": {
         "moduleId": "prices",
-        "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+        "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
       },
       "mezo-testnet": {
         "moduleId": "prices",
@@ -360,11 +414,11 @@
     "currentStateEvidenceByNetwork": {
       "mezo-mainnet": {
         "moduleId": "prices",
-        "resourceId": "price-current-state-mezo-mainnet-2026-10-06"
+        "resourceId": "price-current-state-mezo-mainnet-2026-11-12"
       },
       "mezo-testnet": {
         "moduleId": "prices",
-        "resourceId": "price-current-state-mezo-testnet-2026-09-27"
+        "resourceId": "price-current-state-mezo-testnet-2026-11-12"
       }
     }
   }

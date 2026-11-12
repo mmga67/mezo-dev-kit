@@ -38,7 +38,7 @@ flowchart TB
         tBTC["tBTC on Ethereum<br/>including existing holders"]
         ERC20["Ethereum assets<br/>USDC, USDT, DAI, cbBTC, FBTC, T<br/>other mappings subject to restrictions"]
         Native["Mezo Native Bridge"]
-        Bitcoin -->|Bitcoin deposit| Custody
+        Bitcoin -->|Underlying tBTC custody| Custody
         Custody -->|backing for minted tBTC| tBTC
         tBTC -->|deposit tBTC| Native
         ERC20 -->|deposit eligible tokens| Native
@@ -112,7 +112,9 @@ flowchart TB
     end
 ```
 
-The Bitcoin entry arrows show the deposit direction. Returning to Ethereum
+The Bitcoin arrows show the underlying custody path. Mezo's direct
+Bitcoin-wallet deposit entry closed on October 13, 2026; published guidance
+now starts new BTC entry with tBTC on Ethereum, as explained below. Returning to Ethereum
 releases tBTC; returning to Bitcoin additionally uses tBTC redemption to pay
 BTC to a Bitcoin address. A borrowing position, a liquidity position, and a
 veBTC lock are separate allocations of capital. The diagram does not put the
@@ -182,13 +184,15 @@ The standard bridge path has two distinct custody layers:
    [recorded BTC/tBTC asset relationship](../../knowledge/workflows/bridges/records/assets.json)
    distinguishes native BTC on Mezo from the ERC-20 tBTC released on Ethereum.
 
-A user can start with **BTC in a Bitcoin wallet**: the deposit flow handles the
-tBTC and Mezo bridge legs. Or a user can start with **tBTC already on Ethereum**
-and enter through the Native Bridge. “Deposit directly from Bitcoin” describes
-the user's entry point; the underlying path still uses tBTC. The
-[official deposit guide](https://mezo.org/docs/users/getting-started/deposit-assets)
-and [bridge overview](https://mezo.org/docs/users/mainnet/bridges/)
-describe these entry and exit paths.
+Mezo's [bridge overview](https://mezo.org/docs/users/mainnet/bridges/)
+states that direct deposits from Bitcoin wallets closed on October 13, 2026.
+New BTC entry uses **tBTC on Ethereum** through the Native Bridge. The
+[legacy deposit guide](https://mezo.org/docs/users/mainnet/track-your-native-bitcoin-deposit/)
+describes deposits started before the closure. The two custody stages above
+still explain the asset relationship; they do not establish that the old Mezo
+deposit entry remains available. The [dated availability review](../../knowledge/workflows/bridges/review/economic-routes.md#november-12-product-availability-correction)
+retains the source evidence and accepted review scope. Published availability
+does not establish current transfer eligibility or SDK route support.
 
 Thus, Mezo's native BTC is backed through tBTC, while Mezo contracts operate on
 a native chain balance. It is not a Bitcoin UTXO held directly inside the MUSD

@@ -8,6 +8,24 @@ commit `ddbca2cd013092a4c637be69356695945e20bf8b`, with per-file hashes, and a
 dated, hashed Threshold description. `economic-relationships` references this
 review and the applicable lifecycle owners.
 
+## November 12 product availability correction
+
+The [November 12 source capture](../artifacts/bitcoin-entry-guidance-2026-11-12.json)
+records the official overview and legacy deposit guide stating that Mezo's
+direct Bitcoin-wallet deposit entry closed on October 13, 2026. The published
+entry for new BTC deposits is Ethereum tBTC. The Bitcoin-to-tBTC stage below
+remains a custody description and an explanation of legacy deposits; it is not
+an available direct Mezo deposit instruction.
+
+Human review accepted this correction and its relationship limitations on
+November 12, 2026. Acceptance covers the published product availability and the
+distinction between historical custody and the current documented entry path.
+The October 9 acceptance above applies to the earlier source scope. The source
+capture retains its original pending-review metadata as an immutable observation;
+this review and the relationship collection record the subsequent decision.
+No current bridge liveness, Threshold incident cause, new supported route,
+withdrawal qualification or module freshness renewal is established.
+
 ## Stages and completion boundaries
 
 | Stage                   | Asset and custody / supply action                                                                                              | Authority and completion boundary                                                                                                                       | Evidence disposition                                                                                         |

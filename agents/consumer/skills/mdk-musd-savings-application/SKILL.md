@@ -21,6 +21,9 @@ matching local corpus for only the knowledge needed by the task.
 2. Keep principal receipts, pending yield, paid yield and gauge custody in separate application fields. Count a receipt once even when its beneficial owner differs from its custodian.
 3. Use SDK calculations for index updates and rounding. Preserve the reader coordinate and missing optional inputs; do not fold savings into borrower debt totals.
 4. Inspect the actual installed public exports and required application ports.
+   For signer-free reads with Core's RPC transport, start with
+   `createSavingsRpcReader`; use `createSavingsReader` when supplying custom
+   transport/codec ports. Narrow optional results by `status` before using values.
    Keep app transport, wallet, storage and policy explicit. Preserve the
    reference's implementation and release limitations.
 5. For an authorized transaction workflow, follow the owning API's preparation,

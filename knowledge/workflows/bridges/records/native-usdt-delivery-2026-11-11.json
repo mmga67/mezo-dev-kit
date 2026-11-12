@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "native-usdt-delivery-candidate",
+  "id": "native-usdt-delivery-2026-11-11",
+  "owner": "workflows/bridges",
+  "status": "candidate",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T18:29:02.724Z",
+  "reviewAfter": null,
+  "scope": {
+    "networkIds": ["ethereum-mainnet", "mezo-mainnet"],
+    "direction": "ethereum-usdt-to-mezo-musdt",
+    "sourceBlockNumber": "26321024",
+    "destinationBlockNumber": "12926683"
+  },
+  "evidenceReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-usdt-delivery-rpc-2026-11-11"
+  },
+  "evidenceSha256": "808bc77d795acd232f1b356f201e11b4fa41b4fbeefe098819dbbfff82ab1824",
+  "ethereumGenerationReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-bridge-upgrade-2026-11-11"
+  },
+  "mappedTokenReference": {
+    "moduleId": "contracts",
+    "resourceId": "musdt-token-runtime"
+  },
+  "nativeClientReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-transfer-qualification-2026-09-15"
+  },
+  "sourceScan": {
+    "fromBlock": "26147871",
+    "toBlock": "26393092",
+    "anchorHash": "0x5fc54be74de2cdbf598833a99bff4dba40ec892abea9a66e36b0f3080284206d",
+    "matchingDeposits": 5
+  },
+  "source": {
+    "transactionHash": "0xe3a28de367af6cc4e94a322f48ace2b7b1d39d82e6f8e25f4295c752dafb65e9",
+    "blockHash": "0x2fc9ce4addd4eb6e5321931da51e225962a72123d743f81db5109873a61415e0"
+  },
+  "destination": {
+    "transactionHash": "0x1362e3ab58f295dd40e0252213002784f8a355b2fdb84e7e5102eaeb1ed1a80a",
+    "blockHash": "0x2dcd5955fe3f795d84f306498bcf59003b789a9028fc3c247af3e8d56eac422c"
+  },
+  "tuple": {
+    "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+    "mappedToken": "0xeb5a5d39de4ea42c2aa6a57eca2894376683bb8e",
+    "sequence": "35786",
+    "recipient": "0x4405a93240aa5d60dfec5246c74146b14c64534a",
+    "amount": "10476780"
+  },
+  "checks": {
+    "exactSourceCalldataAndEvent": true,
+    "exactSourceTokenCustodyTransfer": true,
+    "exactSystemTuple": true,
+    "zeroSenderGasAndIndex": true,
+    "singleEntryBatch": true,
+    "exactSequenceTransition": true,
+    "unchangedMappingsAndMinter": true,
+    "nativeAndMappedTokenRuntimeContinuity": true,
+    "exactRecipientBalanceIncrease": true,
+    "consensusChainAndBlockIdentity": true,
+    "singleConsensusTransaction": true
+  },
+  "limitations": [
+    "One dated post-upgrade inbound USDT transfer has matching source custody, system payload, sequence transition, mUSDT balance delta and consensus coverage. It does not establish current or continuous route liveness, every recipient, general system batches, or a delivery SLA.",
+    "The wider source scan found five deposits; only the latest has the joined destination proof here. The earlier 5,001-block scan returning no events remains correct for its narrower range.",
+    "The destination ERC20 mint-log scan returned no event. Delivery attribution uses the Native sequence, system call, mapped-token post-state and single-transaction consensus block; absence of that log is not treated as failed delivery.",
+    "The mint authority is the Native client module account, distinct from the assets precompile address. Runtime/client evidence remains owned by the linked resources.",
+    "The Ethereum successor and mUSDT route are not admitted by this candidate. Source/writer simulation, reset/approval and recovery testing, qualified review and package integration remain required. Existing runtime gates and evidence review deadlines are unchanged.",
+    "Read-only observations only; no mainnet transaction was signed or submitted. The consensus endpoint is a retained evidence provider, not a supported/default public Cosmos endpoint selected by MDK."
+  ]
+}

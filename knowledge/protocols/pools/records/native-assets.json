@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "mezo-native-pool-writer-profile",
+  "id": "pools-native-asset-workflows",
+  "owner": "protocols/pools",
+  "status": "candidate",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T15:35:13.679Z",
+  "reviewAfter": "2026-12-11T00:00:00Z",
+  "scope": {
+    "networkIds": [
+      "mezo-mainnet"
+    ],
+    "sourceGeneration": "tigris-0a3b5e840ac8e187cc705fbeddcf00f88b09247e"
+  },
+  "limitations": [
+    "Fixed-block observations and independent eth_call simulations only; no live writes, persisted position lifecycle or native engine fork qualification.",
+    "Pool keys are bounded private implementation candidates; existing module freshness and qualified-release gates are unchanged."
+  ],
+  "assetReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-asset-runtime"
+  },
+  "observationReference": {
+    "moduleId": "protocols/pools",
+    "resourceId": "pools-native-observation"
+  },
+  "observationSha256": "17ba803884ae39e6e3b735ad8bef9c682a872d7e861655a1ebdead3d003c49fb",
+  "sourceReference": {
+    "moduleId": "protocols/pools",
+    "resourceId": "pools-basic-router-source"
+  },
+  "sourceSha256": "50bcdffe1ca260459e7babf6168fc8bfbf91c111c7192d21ced70e1e0cfcbc05",
+  "pairs": [
+    {
+      "family": "basic",
+      "assets": [
+        "btc",
+        "musd"
+      ],
+      "stable": false
+    },
+    {
+      "family": "concentrated",
+      "assets": [
+        "btc",
+        "musd"
+      ],
+      "tickSpacing": 200
+    },
+    {
+      "family": "concentrated",
+      "assets": [
+        "mezo",
+        "musd"
+      ],
+      "tickSpacing": 200
+    },
+    {
+      "family": "concentrated",
+      "assets": [
+        "btc",
+        "mezo"
+      ],
+      "tickSpacing": 2000
+    }
+  ],
+  "execution": {
+    "value": "0",
+    "funding": "explicit native-token authorization; no payable native-value funding",
+    "gas": "BTC token balance is also the wallet gas balance. Require application-selected positive sourceGasReserve before spending; receipt gas is separate from principal.",
+    "clManagerCustody": "Require empty manager native balance for mint/increase so existing native custody cannot replace the authorized payer.",
+    "settlement": "Match exact transfer sources and destinations, receipt gas, pool/NFT/LP accounting and wallet deltas. When MEZO is also the gauge reward, combine physical token movements while retaining separate outcomes.",
+    "sourceReferences": [
+      {
+        "moduleId": "contracts",
+        "resourceId": "source.mezo-earn.cl-position-manager"
+      },
+      {
+        "moduleId": "contracts",
+        "resourceId": "source.mezo-earn.cl-swap-router"
+      }
+    ]
+  }
+}

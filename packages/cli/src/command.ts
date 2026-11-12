@@ -17,11 +17,15 @@ import { evidenceCommand } from "./evidence.ts";
 import type { EvidenceProgressHandler } from "./evidence.ts";
 
 export interface CommandContext {
+  /** Cancellation for evidence capture; not a general filesystem-operation abort. */
   readonly signal?: AbortSignal;
   readonly environment?: Readonly<Record<string, string | undefined>>;
   readonly onEvidenceProgress?: EvidenceProgressHandler;
+  /** Explicit application working directory. */
   readonly cwd: string;
+  /** Generated reference-bundle assets, not the contributor source checkout. */
   readonly sourceRoot?: string;
+  /** Fixed inspection time; evidence capture converts this Date to Unix seconds. */
   readonly now?: Date;
   readonly fetch?: typeof globalThis.fetch;
   readonly runPnpm?: RunPnpm;
@@ -55,6 +59,7 @@ Common: --project <directory>, --bundle <asset-directory>, --json, --offline
 Mutations: --dry-run. No global installation or signer is required.
 `;
 
+/** Noninteractive Node orchestration. Check exitCode as well as thrown failures. */
 export async function runCommand(
   args: readonly string[],
   context: CommandContext,

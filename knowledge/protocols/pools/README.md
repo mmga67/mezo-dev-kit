@@ -52,6 +52,12 @@ as price observations.
 
 ## Quick links
 
+The [native pool profile](records/native-assets.json) records bounded private BTC/MEZO
+keys and their retained source/read-only evidence. Contracts retains the asset identities.
+These observations do not renew the module's older review window or grant release approval;
+the [SDK reference](../../../packages/protocols/pools/REFERENCE.md#native-btc-and-mezo-pools)
+owns current configuration and execution behavior.
+
 | Link                                                                  | What you will find                                                   |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [Pool reference](generated/reference.md)                              | Pool types, ownership, formulas and observed contract relationships. |

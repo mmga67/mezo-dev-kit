@@ -4,7 +4,10 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the institutional debt walkthrough](../../../examples/institutional-debt/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup).
+Contributors can use the [workspace setup guide](../../../docs/guides/SDK_DEVELOPMENT.md).
+Then follow [the institutional debt walkthrough](../../../examples/institutional-debt/README.md).
+The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
 
 ## Read a bounded snapshot
 

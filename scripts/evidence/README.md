@@ -24,6 +24,13 @@ capture before passing it to an importer, review all written files, regenerate
 affected projections, then run the owning module's declared checks. A capture
 does not automatically update knowledge or establish support.
 
+## Bounded refresh recipes
+
+Use [bounded refresh recipes](REFRESH_RECIPES.md) for generation-aware read replay,
+explicit provider retries and Native membership/minimum comparisons. The tool
+produces local review packets with input hashes and a freshness check; qualified
+review and canonical import remain separate.
+
 ## Captures
 
 The scripts below use live network reads. Paths in angle brackets are supplied
@@ -120,10 +127,11 @@ The bridge-record importer takes:
 ## Source inspection and build comparison
 
 The optional [compiler container](compile-solidity-container.ts) runs the reviewed
-static Linux amd64 solc 0.8.29+commit.ab55807c without installing a host compiler.
+Linux amd64 solc 0.8.19, 0.8.24 or 0.8.29 binaries without installing a host
+compiler. The exact checksum selects the version; no arbitrary version is accepted.
 Download the binary only with the dependency approval required by
 [CONTRIBUTING](../../CONTRIBUTING.md#dependencies). The exact official URL and
-SHA-256 are pinned in [the compiler definition](../lib/solc-container.ts); the
+SHA-256 values are pinned in [the compiler definitions](../lib/solc-container.ts); the
 runner refuses other bytes before invoking Docker. It does not download tools.
 
 ```sh
@@ -139,8 +147,15 @@ filesystem, and has bounded time, memory, CPU and process counts. Docker must
 support Linux amd64 containers. The temporary build context and run containers
 are cleaned up; the local image/build cache remains available for reuse.
 
+The older 0.8.19/0.8.24 binaries require glibc. Their final `scratch` image adds
+only the loader and four runtime libraries from the repository's existing
+[digest-pinned Ubuntu image](../lib/browser-container.ts). It includes no browser,
+shell or package manager. The 0.8.29 image remains compiler-only. The runner
+records the complete Dockerfile and its hash with the compiler receipt.
+
 `input.json`, `output.json` and `receipt.json` retain source bytes, compiler
-diagnostics, compiler/image identities and input/output hashes. Compilation
+diagnostics, the selected compiler/image identities and input/output hashes. The
+in-container version report must match the checksum-selected compiler. Compilation
 errors fail the command even when solc exits zero. These receipts establish
 compilation only; compare the result with independently anchored deployment
 evidence. Historical compiler versions are reproduction tools, not a security

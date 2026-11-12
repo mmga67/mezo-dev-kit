@@ -4,7 +4,16 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the vault walkthrough](../../../examples/use-usdc-vault/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup)
+to install the private artifacts. Contributors can use the
+[workspace quickstart](../../../docs/guides/SDK_DEVELOPMENT.md).
+
+Start with the [signer-free read recipe](../../../examples/use-usdc-vault/read.ts).
+`createVaultRpcReader` takes Core's RPC transport, a Contracts registry and the network. Supply an
+account, maximum price age and explicit asset/share preview amounts to `read`; inspect availability
+before using holdings or previews. No custom codec is required. The
+[vault walkthrough](../../../examples/use-usdc-vault/README.md) adds transactions, and the
+[API reference](REFERENCE.md) explains inputs, errors and recovery.
 
 ## What you can do
 
@@ -14,8 +23,9 @@ Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPM
 
 The package composes [Lending](../musdc-lending/README.md) for the adapter
 position. [Incentives](../incentives/README.md) handles direct gauge staking and
-reward claims. The [ports and example](REFERENCE.md#ports-and-example) show the
-required registry, transport, and ABI codec; writers add explicit Core execution.
+reward claims. The [standard reader](REFERENCE.md#createvaultrpcreader--use-core-rpc) supplies the
+ABI adapter; [custom ports](REFERENCE.md#ports-and-example) remain available for other integrations.
+Writers add explicit Core execution.
 
 ## Values and scope
 

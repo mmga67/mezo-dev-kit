@@ -15,17 +15,25 @@ import type { VaultSnapshot } from "./types.ts";
 import { VaultWriteError, vaultRequired } from "./forecast.ts";
 import type { VaultAction, VaultForecast } from "./forecast.ts";
 
+/** Preparation evidence at the snapshot coordinate; not a capacity reservation. */
 export interface VaultWriteState {
+  /** Observed encoded adapter configuration. */
   readonly liquidityData: `0x${string}`;
+  /** Gate identities; preparation also checks the gates required by the action. */
   readonly gates: Readonly<
     Record<"receiveShares" | "sendShares" | "receiveAssets" | "sendAssets", `0x${string}`>
   >;
+  /** Three entries for direct vault actions; empty for wrap-and-stake and unwrap. */
   readonly allocations: readonly Readonly<{
     id: `0x${string}`;
+    /** Current allocation in mUSDC base units. */
     allocation: bigint;
+    /** Absolute allocation limit in mUSDC base units. */
     absoluteCap: bigint;
+    /** Relative allocation limit as a 1e18-scaled fraction. */
     relativeCap: bigint;
   }>[];
+  /** Signed mUSDC-base-unit allocation delta; zero for wrapper-only actions. */
   readonly expectedAllocationChange: bigint;
 }
 export async function readVaultWriteState(

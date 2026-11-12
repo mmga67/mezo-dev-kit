@@ -72,6 +72,9 @@ export function assertPromotionChange(change: PromotionChange): void {
     "knowledge/prices/records/sources-feeds.json",
   ];
   const generated =
+    /^scripts\/generated\/input-dependencies\/(lending|vault|bridges|evidence)\.json$/.test(
+      change.path,
+    ) ||
     /^packages\/(?:[a-z-]+\/)*src\/[a-z-]+\.generated\.ts$/.test(change.path) ||
     /^knowledge\/(contracts|prices)\/generated\/reference\.md$/.test(change.path);
   const immutable =

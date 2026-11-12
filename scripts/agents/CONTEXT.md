@@ -76,7 +76,7 @@ pnpm context impact --module protocols/musd/savings --resource musd-savings-mode
 
 Use either a discovered maintained path or a logical reference. The report
 follows reverse indexed logical references, `generatedFrom` dependencies and
-explicitly local source-catalog digests transitively. It reports direct
+explicitly local source-catalog digests and generated input manifests transitively. It reports direct
 path/ID/owning-module/Markdown-link matches in maintained guidance and indexed
 Markdown reviews as review candidates.
 Navigation links do not make every linked document a semantic dependency.
@@ -87,6 +87,15 @@ and unresolved-reference lists; their totals and `nextOffset` remain explicit.
 Record/field selection is validated, but impact conservatively covers the whole
 resource. Cycles terminate. Missing references are reported as coverage gaps,
 not silently repaired or treated as proof of no impact.
+
+Lending, Vault, Bridges and Evidence emit manifests from their executed knowledge
+and explicit input reads under `scripts/generated/input-dependencies/`. The same
+generators check these manifests with `--check`; no separate path list is authored.
+Run generation checks after editing a generator or changing its selected inputs.
+For example, the Prices index affects Lending directly; Vault depends on its own
+indexed inputs, including Contracts and Bridges. Evidence consumes generated
+Contracts/Prices files. Imports and uninstrumented generators are not inferred,
+so this does not yet connect every canonical input through that projection chain.
 
 The command does not infer unmentioned prose assumptions, TypeScript imports,
 runtime consumers, external installations or new domains. Raw artifacts are

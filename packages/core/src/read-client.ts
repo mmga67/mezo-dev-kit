@@ -23,6 +23,8 @@ type Awaitable<T> = T | Promise<T>;
 export interface CoreReadBlock {
   readonly number: unknown;
   readonly hash: unknown;
+  /** Optional Unix seconds from this same block response; consumers validate before use. */
+  readonly timestamp?: unknown;
 }
 
 /**
@@ -74,6 +76,8 @@ export interface CoreReadClientConfig {
   readonly network: Readonly<Network>;
   readonly registry: Readonly<ContractRegistry>;
   readonly transport: CoreReadTransport;
+  /** Logical reads per group, including custom transports; positive integer, default 8. */
+  readonly maxConcurrentReads?: number;
 }
 
 /**
@@ -157,6 +161,8 @@ export interface CoreReadClient {
   readCoherent(input: {
     readonly calls: readonly Readonly<CoreReadCall>[];
     readonly blockNumber?: bigint;
+    /** Stop scheduling reads and discard results after cancellation. */
+    readonly signal?: AbortSignal;
   }): Promise<Readonly<CoherentReadResult>>;
 }
 
@@ -171,6 +177,9 @@ export interface CoreReadClient {
  */
 export function createCoreReadClient(config: CoreReadClientConfig): Readonly<CoreReadClient> {
   const network = validateConfiguration(config);
+  const concurrency = config.maxConcurrentReads ?? 8;
+  if (!Number.isSafeInteger(concurrency) || concurrency < 1)
+    throw new TypeError("Core read concurrency must be a positive safe integer");
 
   async function assertChain(): Promise<
     Readonly<{ expectedChainId: bigint; transportChainId: bigint }>
@@ -271,7 +280,9 @@ export function createCoreReadClient(config: CoreReadClientConfig): Readonly<Cor
   async function readCoherent(input: {
     readonly calls: readonly Readonly<CoreReadCall>[];
     readonly blockNumber?: bigint;
+    readonly signal?: AbortSignal;
   }): Promise<Readonly<CoherentReadResult>> {
+    input?.signal?.throwIfAborted();
     const calls = validateCalls(input?.calls);
     const pinned = await coordinate(input?.blockNumber);
     const prepared = calls.map((call) =>
@@ -284,51 +295,60 @@ export function createCoreReadClient(config: CoreReadClientConfig): Readonly<Cor
         }),
       }),
     );
-    const settled = await Promise.all(
-      prepared.map(
-        async ({ call, contract }): Promise<readonly [string, Readonly<CoherentReadItem>]> => {
-          try {
-            const value = await config.transport.read({
-              networkId: network.id,
-              chainId: network.evmChainId,
-              blockNumber: pinned.blockNumber,
-              blockHash: pinned.blockHash,
-              contractId: call.contractId,
-              address: contract.address,
-              data: call.data,
-            });
-            return [call.id, Object.freeze({ status: "available", contract, value })];
-          } catch (error) {
-            const readError = normalizeProviderError(error, config.transport, "read", {
+    async function readPrepared({
+      call,
+      contract,
+    }: (typeof prepared)[number]): Promise<readonly [string, Readonly<CoherentReadItem>]> {
+      try {
+        input.signal?.throwIfAborted();
+        const value = await config.transport.read({
+          networkId: network.id,
+          chainId: network.evmChainId,
+          blockNumber: pinned.blockNumber,
+          blockHash: pinned.blockHash,
+          contractId: call.contractId,
+          address: contract.address,
+          data: call.data,
+        });
+        input.signal?.throwIfAborted();
+        return [call.id, Object.freeze({ status: "available", contract, value })];
+      } catch (error) {
+        input.signal?.throwIfAborted();
+        const readError = normalizeProviderError(error, config.transport, "read", {
+          callId: call.id,
+          contractId: call.contractId,
+          blockNumber: pinned.blockNumber.toString(),
+        });
+        if (call.required !== false) {
+          throw new CoreReadError(
+            "PartialReadFailure",
+            `required read '${call.id}' failed`,
+            {
               callId: call.id,
               contractId: call.contractId,
               blockNumber: pinned.blockNumber.toString(),
-            });
-            if (call.required !== false) {
-              throw new CoreReadError(
-                "PartialReadFailure",
-                `required read '${call.id}' failed`,
-                {
-                  callId: call.id,
-                  contractId: call.contractId,
-                  blockNumber: pinned.blockNumber.toString(),
-                  blockHash: pinned.blockHash,
-                },
-                { cause: readError, retryable: readError.retryable, stage: "read" },
-              );
-            }
-            return [
-              call.id,
-              Object.freeze({
-                status: "unavailable",
-                contract,
-                error: readError.toJSON(),
-              }),
-            ];
-          }
-        },
-      ),
-    );
+              blockHash: pinned.blockHash,
+            },
+            { cause: readError, retryable: readError.retryable, stage: "read" },
+          );
+        }
+        return [
+          call.id,
+          Object.freeze({
+            status: "unavailable",
+            contract,
+            error: readError.toJSON(),
+          }),
+        ];
+      }
+    }
+    const settled: (readonly [string, Readonly<CoherentReadItem>])[] = [];
+    for (let offset = 0; offset < prepared.length; offset += concurrency) {
+      input.signal?.throwIfAborted();
+      settled.push(
+        ...(await Promise.all(prepared.slice(offset, offset + concurrency).map(readPrepared))),
+      );
+    }
     return Object.freeze({ coordinate: pinned, reads: Object.freeze(Object.fromEntries(settled)) });
   }
 

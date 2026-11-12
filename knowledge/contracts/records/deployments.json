@@ -5,8 +5,8 @@
   "status": "verified",
   "supportStatus": "supported",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "records": [
     {
       "id": "musd.active-pool@mezo-mainnet",
@@ -4677,11 +4677,11 @@
           "blockTimestamp": "2025-04-29T18:35:35.000Z"
         },
         "currentCodeFrom": {
-          "blockNumber": 25435730,
-          "transactionHash": "0xb2b367b706d88e052af124594a0045b80231a9bf2b0077fc812eb367f26d9961",
-          "logIndex": 97,
-          "blockHash": "0x894a1904a49d46dc3aa976048a56dbef4412b2caa0993662a444cd6ac91032f0",
-          "blockTimestamp": "2026-07-01T05:59:35.000Z"
+          "blockNumber": 26147871,
+          "transactionHash": "0xff9810248c08d57c5526b0a71866219723a4661ea31f2218e23a111cdb70e06e",
+          "logIndex": 809,
+          "blockHash": "0xe3ac61ba1efc1013027f47b07c50987cfdf5dee576d1ec414c2da78d5ad40ee1",
+          "blockTimestamp": "2026-10-08T13:06:23.000Z"
         },
         "effectiveUntilExclusive": null
       },
@@ -4690,7 +4690,7 @@
         "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
         "adminSlot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
         "adminAddress": "0xef619b73f424506b8ada0e05c2935ab36ec096a2",
-        "currentImplementationAddress": "0x1f8ed8193b902185c2bd495fe9b1963dc343ba87",
+        "currentImplementationAddress": "0x58d28da13cb18d1560d3eb0f992d58a1d773a625",
         "implementationHistory": [
           {
             "implementationAddress": "0x3d282cc0d69e27fbd4aa59dfd08d6a72b45ce889",
@@ -4769,6 +4769,40 @@
               "blockHash": "0x894a1904a49d46dc3aa976048a56dbef4412b2caa0993662a444cd6ac91032f0",
               "blockTimestamp": "2026-07-01T05:59:35.000Z"
             },
+            "effectiveUntilExclusive": {
+              "blockNumber": 26147266,
+              "transactionHash": "0x9104624cfc7d8e1e2b0d1971a8edde84ef9acbefe1f0bfd560eb7ca760785b06",
+              "logIndex": 139,
+              "blockHash": "0xd780c1f5929af009e5a1ba3bf303e34099df1f65ddfc10bda0b435671734ccba",
+              "blockTimestamp": "2026-10-08T11:04:47.000Z"
+            }
+          },
+          {
+            "implementationAddress": "0x4a79f89c45d7c69e7b3fb91835d2ca76d64f935b",
+            "effectiveFrom": {
+              "blockNumber": 26147266,
+              "transactionHash": "0x9104624cfc7d8e1e2b0d1971a8edde84ef9acbefe1f0bfd560eb7ca760785b06",
+              "logIndex": 139,
+              "blockHash": "0xd780c1f5929af009e5a1ba3bf303e34099df1f65ddfc10bda0b435671734ccba",
+              "blockTimestamp": "2026-10-08T11:04:47.000Z"
+            },
+            "effectiveUntilExclusive": {
+              "blockNumber": 26147871,
+              "transactionHash": "0xff9810248c08d57c5526b0a71866219723a4661ea31f2218e23a111cdb70e06e",
+              "logIndex": 809,
+              "blockHash": "0xe3ac61ba1efc1013027f47b07c50987cfdf5dee576d1ec414c2da78d5ad40ee1",
+              "blockTimestamp": "2026-10-08T13:06:23.000Z"
+            }
+          },
+          {
+            "implementationAddress": "0x58d28da13cb18d1560d3eb0f992d58a1d773a625",
+            "effectiveFrom": {
+              "blockNumber": 26147871,
+              "transactionHash": "0xff9810248c08d57c5526b0a71866219723a4661ea31f2218e23a111cdb70e06e",
+              "logIndex": 809,
+              "blockHash": "0xe3ac61ba1efc1013027f47b07c50987cfdf5dee576d1ec414c2da78d5ad40ee1",
+              "blockTimestamp": "2026-10-08T13:06:23.000Z"
+            },
             "effectiveUntilExclusive": null
           }
         ]
@@ -4785,27 +4819,25 @@
         "sourceReference": {
           "moduleId": "contracts",
           "resourceId": "contract-sources",
-          "recordId": "native-bridge-etherscan-executable-reproduction"
+          "recordId": "native-bridge-sourcify-reproductions-2026-11-11"
         },
-        "artifactPath": "address/0x1f8ed8193b902185c2bd495fe9b1963dc343ba87#code",
-        "declaredImplementationAddress": "0x1f8ed8193b902185c2bd495fe9b1963dc343ba87"
+        "artifactPath": "artifacts/native-bridge-successor-source-2026-11-11.json",
+        "declaredImplementationAddress": "0x58d28da13cb18d1560d3eb0f992d58a1d773a625"
       },
       "runtime": {
-        "observedAt": "2026-08-24T10:31:19.531Z",
-        "blockNumber": 25824452,
-        "blockHash": "0x86be6eea4103867dccac11e99db8e6931752d8b3782181c5ec37b701e4b06eac",
+        "observedAt": "2026-11-11T17:47:18.422Z",
+        "blockNumber": 26393092,
+        "blockHash": "0x5fc54be74de2cdbf598833a99bff4dba40ec892abea9a66e36b0f3080284206d",
         "addressCodeSha256": "7e57c6c02edf8597091012caeae51452f8074be0207bbb32ba127d6945ca3b9d",
-        "implementationCodeSha256": "784d76e6021efc1ed8a5ea2555f2e860585e81a22958c6b7d7435bacfbdd7440",
+        "implementationCodeSha256": "9c58b44913d2bf1b7831b4d3e59d265ad793ec531b254fc947d33b2b4b77c337",
         "artifactBytecodeComparison": {
           "creationFullExact": true,
           "creationExecutableExact": true,
           "runtimeFullExact": true,
           "runtimeExecutableExact": true,
           "immutableSubstitutions": 0,
-          "creationFullSha256": "f9323db1852f12bb8729c7509a127c699b357be6ed2f51d9830648b0e30b73cf",
-          "creationExecutableSha256": "4e93698dd4c429535afd18f6be260b5fe2327af932ff10b4883c6a24d00edfad",
-          "runtimeFullSha256": "784d76e6021efc1ed8a5ea2555f2e860585e81a22958c6b7d7435bacfbdd7440",
-          "runtimeExecutableSha256": "267fd56d2062d42ebbc6f7b97a587c7f48a5cffe00ab29e7bfe2f4c29d6ca161"
+          "creationFullSha256": "e82ae28e40ca3d4192161fa4bc89e9c462a734141e79880b6b249d8a47f505b0",
+          "runtimeFullSha256": "9c58b44913d2bf1b7831b4d3e59d265ad793ec531b254fc947d33b2b4b77c337"
         }
       },
       "provenanceEvidence": {
@@ -4815,34 +4847,34 @@
             "isFullyVerified": true,
             "isPartiallyVerified": false
           },
-          "sourceBundleSha256": "1dd43a99cea556361fb7bfc6e9774103b7da6458e81af3e362b15fb00d5085f8",
+          "sourceBundleSha256": "5354442a94ccd7d071a30ab57dc7da8cc2e0e790508b7650dc837453dc0ba6d3",
           "compilerVersion": "v0.8.24+commit.e11b9ed9",
-          "compilerSettingsSha256": "659298a6d66cd818d16dd5a5c7b1ec0f311bda7c0d702b1e44042d3a3c85193f",
+          "compilerSettingsSha256": "e423ec65d332ec0650df4c47a6e59a9fb71998d5f40da02458a5c7f0a4f51043",
           "librariesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-          "buildProcedure": "Download the Etherscan Exact Match multi-file source page, extract its synthetic settings.json with scripts/extract-etherscan-standard-json.ts, compile with solc v0.8.24+commit.e11b9ed9 --standard-json, and compare the creation transaction/runtime with scripts/compare-standard-json-build.ts.",
+          "buildProcedure": "Pinned Solidity 0.8.24 in an isolated no-network, read-only container; retained standard JSON, binary/image/input/output digests and exact creation/runtime/ABI comparison are indexed in native-bridge-successor-builds-2026-11-11.",
           "creationExecutableMatch": true,
           "runtimeExecutableMatch": true,
-          "fullBytecodeDifference": "No difference: creation and runtime bytecode, including Solidity metadata, match the exact Etherscan Standard JSON build; the contract has no constructor arguments or immutable substitutions.",
+          "fullBytecodeDifference": "None: complete creation and runtime bytes including metadata match; no immutable or library substitutions.",
           "abiDerivedFromExactBuild": true,
           "activationHistoryReference": {
             "moduleId": "contracts",
-            "resourceId": "contract-bridge-probes-2026-08-24",
-            "recordId": "observe-bridge-native-mezo-bridge-ethereum-mainnet"
+            "resourceId": "contract-native-generations-2026-11-11",
+            "recordId": "observe-native-generations-ethereum-2026-11-11"
           }
         }
       },
       "evidenceReference": {
         "moduleId": "contracts",
-        "resourceId": "contract-bridge-probes-2026-08-24",
-        "recordId": "observe-bridge-native-mezo-bridge-ethereum-mainnet"
+        "resourceId": "contract-native-generations-2026-11-11",
+        "recordId": "observe-native-generations-ethereum-2026-11-11"
       },
       "status": "verified-current",
       "supportStatus": "supported",
       "reviewStatus": "accepted",
       "limitations": [
-        "This current proxy generation received qualified registry acceptance; exact reproduction does not create route or writer support.",
-        "All five Etherscan-disclosed implementation activations are retained; future upgrades require a new range and ABI review.",
-        "Volatile fees, token mappings, validators, thresholds, capacities, and pause/lockdown state remain workflow evidence and must be reread before use."
+        "Qualified maintainer admission covers the two independently reproduced successor generations and full ABIs; it does not establish route or writer support.",
+        "All seven observed implementation activations are retained. Older ABIs remain indexed and bound in the generation evidence; current resolution applies only from the latest activation.",
+        "Fees, token mappings, validators, capacity and pause/lockdown require current operation-specific checks."
       ]
     },
     {
@@ -6169,9 +6201,9 @@
         "declaredImplementationAddress": "0x6e7d74fa7d5c90fef9f0512987605a6d546181bb"
       },
       "runtime": {
-        "observedAt": "2026-10-06T16:59:00.593Z",
-        "blockNumber": 12332042,
-        "blockHash": "0x0ba59b69c326fb35d40d7ba06ab9e855f314dcf5ee658fea7d7b3be60709d0e3",
+        "observedAt": "2026-11-12T12:38:00.048Z",
+        "blockNumber": 13177334,
+        "blockHash": "0x715dac9d3333fb081427bde62937bb6190e7d5f87d3743d170124c7e262e503f",
         "addressCodeSha256": "9b9df08e62991d3efd287ce27a0019ddc0d74d6a5fb1ea70b52b78ea233435bc",
         "implementationCodeSha256": "ae33514b4e9cc89752e90ab83cbd547072196c67e8646f6be2d28699a7165611",
         "version": "1.4.6"
@@ -6184,18 +6216,18 @@
           "deploymentArtifactSha256": "11e9c65b0c75bb919d5f42f07d6b3982e46c75702608914b319ce6cb6ac5b3f1",
           "configurationReference": {
             "moduleId": "prices",
-            "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8",
-            "recordId": "observe-pyth-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+            "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+            "recordId": "observe-pyth-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
           },
           "activationHistoryReference": {
             "moduleId": "contracts",
-            "resourceId": "contract-oracle-probes-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8",
-            "recordId": "observe-oracle-pyth-price-feed-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+            "resourceId": "contract-oracle-probes-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+            "recordId": "observe-oracle-pyth-price-feed-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
           },
           "networkEvidenceReference": {
             "moduleId": "prices",
-            "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8",
-            "recordId": "observe-pyth-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+            "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+            "recordId": "observe-pyth-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
           },
           "providerUpgradeSource": {
             "repository": "https://github.com/pyth-network/pyth-crosschain",
@@ -6207,8 +6239,8 @@
       },
       "evidenceReference": {
         "moduleId": "contracts",
-        "resourceId": "contract-oracle-probes-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8",
-        "recordId": "observe-oracle-pyth-price-feed-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8"
+        "resourceId": "contract-oracle-probes-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+        "recordId": "observe-oracle-pyth-price-feed-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
       },
       "status": "verified-current",
       "supportStatus": "supported",
@@ -9288,6 +9320,462 @@
         "Dynamic gauge and voting-reward children remain point-in-time discovered instances, not static deployment records.",
         "Executable equality does not establish source authorship, audit coverage, writer safety, or future identity."
       ]
+    },
+    {
+      "id": "bridge.mezo-ntt-manager@mezo-mainnet",
+      "contractId": "bridge.mezo-ntt-manager",
+      "contractName": "MEZO NTT Manager",
+      "sourceContractName": "NttManager",
+      "protocol": "wormhole-ntt",
+      "domains": [
+        "bridges",
+        "mezo",
+        "ntt"
+      ],
+      "networkId": "mezo-mainnet",
+      "environment": "mainnet",
+      "address": "0x5e668d912f69db0762cd0fe00647da9fa6b29591",
+      "provenanceClass": "official-deployment-repository-live-configuration",
+      "contractType": "erc1967-proxy",
+      "validity": {
+        "deploymentFrom": {
+          "blockNumber": 5789440,
+          "transactionHash": "0x9d4efd247c9ce31cefa3f0405fd7b78fe039c82cfb3afd23e59cbb7f7e82c479",
+          "logIndex": 0,
+          "blockHash": "0xe70bae9beaccf075aee72fe1e9377750c1fb92c88b35806ec533fb6f6aba34db",
+          "blockTimestamp": "2026-01-02T15:20:53.000Z"
+        },
+        "currentCodeFrom": {
+          "blockNumber": 5789440,
+          "transactionHash": "0x9d4efd247c9ce31cefa3f0405fd7b78fe039c82cfb3afd23e59cbb7f7e82c479",
+          "logIndex": 0,
+          "blockHash": "0xe70bae9beaccf075aee72fe1e9377750c1fb92c88b35806ec533fb6f6aba34db",
+          "blockTimestamp": "2026-01-02T15:20:53.000Z"
+        },
+        "effectiveUntilExclusive": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0x88bb0769d753295de61d8ff8ad07f2909ac438c3",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0x88bb0769d753295de61d8ff8ad07f2909ac438c3",
+            "effectiveFrom": {
+              "blockNumber": 5789440,
+              "transactionHash": "0x9d4efd247c9ce31cefa3f0405fd7b78fe039c82cfb3afd23e59cbb7f7e82c479",
+              "logIndex": 0,
+              "blockHash": "0xe70bae9beaccf075aee72fe1e9377750c1fb92c88b35806ec533fb6f6aba34db",
+              "blockTimestamp": "2026-01-02T15:20:53.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "abi": {
+        "catalogReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-abis",
+          "recordId": "bridge.mezo-ntt-manager"
+        },
+        "appliesTo": "current-implementation-through-proxy"
+      },
+      "source": {
+        "sourceReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-sources",
+          "recordId": "official-ntt-mezo-live-deployment"
+        },
+        "artifactPath": "deployment.json",
+        "declaredImplementationAddress": "0x88bb0769d753295de61d8ff8ad07f2909ac438c3"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 13158755,
+        "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "dea01d8a878a89f2c1e89767f9db2b40c24394b60a07b81836aa2454702e0d3a"
+      },
+      "provenanceEvidence": {
+        "liveConfiguration": {
+          "deploymentRepository": "https://github.com/mezo-org/ntt-bridge-mezo-mainnet",
+          "commit": "493efe15301f3e6f2bd29ca4b091b451667b0d72",
+          "deploymentArtifactPath": "deployment.json",
+          "deploymentArtifactSha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684",
+          "configurationReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          },
+          "activationHistoryReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-history-2026-11-11"
+          },
+          "networkEvidenceReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          }
+        },
+        "executableReproductionReference": {
+          "moduleId": "contracts",
+          "resourceId": "mezo-ntt-builds-2026-11-11"
+        }
+      },
+      "evidenceReference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-mezo-ntt-admission-2026-11-11",
+        "recordId": "observe-mezo-ntt-manager-mezo-mainnet"
+      },
+      "status": "verified-current",
+      "supportStatus": "supported",
+      "reviewStatus": "accepted",
+      "limitations": [
+        "Token-specific NTT 1.3.1 full ABI derived from both independently reproduced deployment builds. It is distinct from MUSD NTT 1.1.0.",
+        "Executable bytecode matches after explicit immutable/library binding; Solidity metadata differs. Admission does not establish routes, relayer availability, transfer or production release."
+      ]
+    },
+    {
+      "id": "bridge.mezo-ntt-manager@ethereum-mainnet",
+      "contractId": "bridge.mezo-ntt-manager",
+      "contractName": "MEZO NTT Manager",
+      "sourceContractName": "NttManager",
+      "protocol": "wormhole-ntt",
+      "domains": [
+        "bridges",
+        "mezo",
+        "ntt"
+      ],
+      "networkId": "ethereum-mainnet",
+      "environment": "mainnet",
+      "address": "0x13916d0dab357dcbaa1600b594d62c641840686a",
+      "provenanceClass": "official-deployment-repository-live-configuration",
+      "contractType": "erc1967-proxy",
+      "validity": {
+        "deploymentFrom": {
+          "blockNumber": 24147831,
+          "transactionHash": "0x81826f685e47c07bd5fe32e9e6a98c991d8f3e16f6e498f092ca0d6e817635d6",
+          "logIndex": 493,
+          "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+          "blockTimestamp": "2026-01-02T15:25:23.000Z"
+        },
+        "currentCodeFrom": {
+          "blockNumber": 24147831,
+          "transactionHash": "0x81826f685e47c07bd5fe32e9e6a98c991d8f3e16f6e498f092ca0d6e817635d6",
+          "logIndex": 493,
+          "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+          "blockTimestamp": "2026-01-02T15:25:23.000Z"
+        },
+        "effectiveUntilExclusive": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0xce09df3d866af4ab6dc6503b2732221cde85ce32",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0xce09df3d866af4ab6dc6503b2732221cde85ce32",
+            "effectiveFrom": {
+              "blockNumber": 24147831,
+              "transactionHash": "0x81826f685e47c07bd5fe32e9e6a98c991d8f3e16f6e498f092ca0d6e817635d6",
+              "logIndex": 493,
+              "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+              "blockTimestamp": "2026-01-02T15:25:23.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "abi": {
+        "catalogReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-abis",
+          "recordId": "bridge.mezo-ntt-manager"
+        },
+        "appliesTo": "current-implementation-through-proxy"
+      },
+      "source": {
+        "sourceReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-sources",
+          "recordId": "official-ntt-mezo-live-deployment"
+        },
+        "artifactPath": "deployment.json",
+        "declaredImplementationAddress": "0xce09df3d866af4ab6dc6503b2732221cde85ce32"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 26393019,
+        "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "86fd43069c50b188aa269c4104379a17c23cf4e1ea6a6d56d37eab709a40ebb1"
+      },
+      "provenanceEvidence": {
+        "liveConfiguration": {
+          "deploymentRepository": "https://github.com/mezo-org/ntt-bridge-mezo-mainnet",
+          "commit": "493efe15301f3e6f2bd29ca4b091b451667b0d72",
+          "deploymentArtifactPath": "deployment.json",
+          "deploymentArtifactSha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684",
+          "configurationReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          },
+          "activationHistoryReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-history-2026-11-11"
+          },
+          "networkEvidenceReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          }
+        },
+        "executableReproductionReference": {
+          "moduleId": "contracts",
+          "resourceId": "mezo-ntt-builds-2026-11-11"
+        }
+      },
+      "evidenceReference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-mezo-ntt-admission-2026-11-11",
+        "recordId": "observe-mezo-ntt-manager-ethereum-mainnet"
+      },
+      "status": "verified-current",
+      "supportStatus": "supported",
+      "reviewStatus": "accepted",
+      "limitations": [
+        "Token-specific NTT 1.3.1 full ABI derived from both independently reproduced deployment builds. It is distinct from MUSD NTT 1.1.0.",
+        "Executable bytecode matches after explicit immutable/library binding; Solidity metadata differs. Admission does not establish routes, relayer availability, transfer or production release."
+      ]
+    },
+    {
+      "id": "bridge.mezo-wormhole-transceiver@mezo-mainnet",
+      "contractId": "bridge.mezo-wormhole-transceiver",
+      "contractName": "MEZO Wormhole Transceiver",
+      "sourceContractName": "WormholeTransceiver",
+      "protocol": "wormhole-ntt",
+      "domains": [
+        "bridges",
+        "mezo",
+        "ntt"
+      ],
+      "networkId": "mezo-mainnet",
+      "environment": "mainnet",
+      "address": "0x528edf2dbbc6ae6978c88e54b260ab86b682d18c",
+      "provenanceClass": "official-deployment-repository-live-configuration",
+      "contractType": "erc1967-proxy",
+      "validity": {
+        "deploymentFrom": {
+          "blockNumber": 5789443,
+          "transactionHash": "0x8562d97e57fb9fb24b20537ebde643a8132e767c33dd923ac7944a4f12f01f94",
+          "logIndex": 4,
+          "blockHash": "0x26def6c160f76c5f10542272974e992e6da24b41f03bc0114e2ba313f75ac97b",
+          "blockTimestamp": "2026-01-02T15:21:04.000Z"
+        },
+        "currentCodeFrom": {
+          "blockNumber": 5789443,
+          "transactionHash": "0x8562d97e57fb9fb24b20537ebde643a8132e767c33dd923ac7944a4f12f01f94",
+          "logIndex": 4,
+          "blockHash": "0x26def6c160f76c5f10542272974e992e6da24b41f03bc0114e2ba313f75ac97b",
+          "blockTimestamp": "2026-01-02T15:21:04.000Z"
+        },
+        "effectiveUntilExclusive": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0x22788bc8813fa550096c43736b4f09b15dd983d8",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0x22788bc8813fa550096c43736b4f09b15dd983d8",
+            "effectiveFrom": {
+              "blockNumber": 5789443,
+              "transactionHash": "0x8562d97e57fb9fb24b20537ebde643a8132e767c33dd923ac7944a4f12f01f94",
+              "logIndex": 4,
+              "blockHash": "0x26def6c160f76c5f10542272974e992e6da24b41f03bc0114e2ba313f75ac97b",
+              "blockTimestamp": "2026-01-02T15:21:04.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "abi": {
+        "catalogReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-abis",
+          "recordId": "bridge.mezo-wormhole-transceiver"
+        },
+        "appliesTo": "current-implementation-through-proxy"
+      },
+      "source": {
+        "sourceReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-sources",
+          "recordId": "official-ntt-mezo-live-deployment"
+        },
+        "artifactPath": "deployment.json",
+        "declaredImplementationAddress": "0x22788bc8813fa550096c43736b4f09b15dd983d8"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 13158755,
+        "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "aa8f0d792a87c4d1a0fdf05c22397aa15c706c2561de9a3d200114d35ed902a5"
+      },
+      "provenanceEvidence": {
+        "liveConfiguration": {
+          "deploymentRepository": "https://github.com/mezo-org/ntt-bridge-mezo-mainnet",
+          "commit": "493efe15301f3e6f2bd29ca4b091b451667b0d72",
+          "deploymentArtifactPath": "deployment.json",
+          "deploymentArtifactSha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684",
+          "configurationReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          },
+          "activationHistoryReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-history-2026-11-11"
+          },
+          "networkEvidenceReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          }
+        },
+        "executableReproductionReference": {
+          "moduleId": "contracts",
+          "resourceId": "mezo-ntt-builds-2026-11-11"
+        }
+      },
+      "evidenceReference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-mezo-ntt-admission-2026-11-11",
+        "recordId": "observe-mezo-ntt-transceiver-mezo-mainnet"
+      },
+      "status": "verified-current",
+      "supportStatus": "supported",
+      "reviewStatus": "accepted",
+      "limitations": [
+        "Token-specific NTT 1.3.1 full ABI derived from both independently reproduced deployment builds. It is distinct from MUSD NTT 1.1.0.",
+        "Executable bytecode matches after explicit immutable/library binding; Solidity metadata differs. Admission does not establish routes, relayer availability, transfer or production release."
+      ]
+    },
+    {
+      "id": "bridge.mezo-wormhole-transceiver@ethereum-mainnet",
+      "contractId": "bridge.mezo-wormhole-transceiver",
+      "contractName": "MEZO Wormhole Transceiver",
+      "sourceContractName": "WormholeTransceiver",
+      "protocol": "wormhole-ntt",
+      "domains": [
+        "bridges",
+        "mezo",
+        "ntt"
+      ],
+      "networkId": "ethereum-mainnet",
+      "environment": "mainnet",
+      "address": "0x920871af2d4106e76d204fea7122fa129c9283b1",
+      "provenanceClass": "official-deployment-repository-live-configuration",
+      "contractType": "erc1967-proxy",
+      "validity": {
+        "deploymentFrom": {
+          "blockNumber": 24147831,
+          "transactionHash": "0x7d150eaec1847c1d79b7632c7431781d2e291e9fd855c5838f26717a80e5abda",
+          "logIndex": 542,
+          "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+          "blockTimestamp": "2026-01-02T15:25:23.000Z"
+        },
+        "currentCodeFrom": {
+          "blockNumber": 24147831,
+          "transactionHash": "0x7d150eaec1847c1d79b7632c7431781d2e291e9fd855c5838f26717a80e5abda",
+          "logIndex": 542,
+          "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+          "blockTimestamp": "2026-01-02T15:25:23.000Z"
+        },
+        "effectiveUntilExclusive": null
+      },
+      "proxy": {
+        "standard": "eip-1967-uups",
+        "implementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+        "adminSlot": null,
+        "adminAddress": null,
+        "currentImplementationAddress": "0xeff1ef9f43baa6b73a8aff77961f02900a005a06",
+        "implementationHistory": [
+          {
+            "implementationAddress": "0xeff1ef9f43baa6b73a8aff77961f02900a005a06",
+            "effectiveFrom": {
+              "blockNumber": 24147831,
+              "transactionHash": "0x7d150eaec1847c1d79b7632c7431781d2e291e9fd855c5838f26717a80e5abda",
+              "logIndex": 542,
+              "blockHash": "0x7d6b5c8e288fabb0ab7f684ac0dbb549986800ed2effe45ecc6b52eba8727af4",
+              "blockTimestamp": "2026-01-02T15:25:23.000Z"
+            },
+            "effectiveUntilExclusive": null
+          }
+        ]
+      },
+      "abi": {
+        "catalogReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-abis",
+          "recordId": "bridge.mezo-wormhole-transceiver"
+        },
+        "appliesTo": "current-implementation-through-proxy"
+      },
+      "source": {
+        "sourceReference": {
+          "moduleId": "contracts",
+          "resourceId": "contract-sources",
+          "recordId": "official-ntt-mezo-live-deployment"
+        },
+        "artifactPath": "deployment.json",
+        "declaredImplementationAddress": "0xeff1ef9f43baa6b73a8aff77961f02900a005a06"
+      },
+      "runtime": {
+        "observedAt": "2026-11-11T16:57:15.349Z",
+        "blockNumber": 26393019,
+        "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "addressCodeSha256": "a0bf534c41a0f5ad4843cad431a61e86f62ab7bac5ec4529b5f8e7f2ce7506bc",
+        "implementationCodeSha256": "906fa3adc87fe1d25c5ddbfd01170ad705a1da336df17e736c0fa61bd44323ac"
+      },
+      "provenanceEvidence": {
+        "liveConfiguration": {
+          "deploymentRepository": "https://github.com/mezo-org/ntt-bridge-mezo-mainnet",
+          "commit": "493efe15301f3e6f2bd29ca4b091b451667b0d72",
+          "deploymentArtifactPath": "deployment.json",
+          "deploymentArtifactSha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684",
+          "configurationReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          },
+          "activationHistoryReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-history-2026-11-11"
+          },
+          "networkEvidenceReference": {
+            "moduleId": "contracts",
+            "resourceId": "mezo-ntt-runtime-2026-11-11"
+          }
+        },
+        "executableReproductionReference": {
+          "moduleId": "contracts",
+          "resourceId": "mezo-ntt-builds-2026-11-11"
+        }
+      },
+      "evidenceReference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-mezo-ntt-admission-2026-11-11",
+        "recordId": "observe-mezo-ntt-transceiver-ethereum-mainnet"
+      },
+      "status": "verified-current",
+      "supportStatus": "supported",
+      "reviewStatus": "accepted",
+      "limitations": [
+        "Token-specific NTT 1.3.1 full ABI derived from both independently reproduced deployment builds. It is distinct from MUSD NTT 1.1.0.",
+        "Executable bytecode matches after explicit immutable/library binding; Solidity metadata differs. Admission does not establish routes, relayer availability, transfer or production release."
+      ]
     }
   ],
   "id": "contract-deployments",
@@ -9348,12 +9836,12 @@
     "The catalog contains 85 supported current deployments and one superseded historical deployment; record-level lifecycle and provenance govern use."
   ],
   "reverification": {
-    "previousVerifiedAt": "2026-08-27T14:24:36.881Z",
-    "previousReviewAfter": "2026-09-22T00:00:00Z",
-    "basis": "Exact source/ABI/runtime continuity, 65 historical observation replays with the PCV supplement, complete bounded mainnet proxy scans and explicit migration correction; historical testnet replay excluded.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "November 12: 66 current mainnet runtime identities, 76 pinned source files, 12 evidence references, 52 explorer source/ABI/compiler identities, 75 historical observations with archive/same-transaction supplements, and complete anchored proxy continuations on three mainnets. No unrecorded selected proxy events. Original observations and historical testnet limits remain intact; no new executable build, writer or release qualification.",
     "evidenceReference": {
       "moduleId": "contracts",
-      "resourceId": "contract-maintenance-reverification-2026-10-06"
+      "resourceId": "contract-reverification-observations-2026-11-12"
     }
   }
 }

@@ -10,7 +10,7 @@ Use this reference to understand route encoding, approvals and settlement for ba
 - Support: `none`
 - Review: `accepted`
 - Evidence block: Mezo Mainnet `11376104` (`0x358c55c8879f9a6711408df6e4dbc75e4b82d3e7f2f0cbab47fd73bfeaf32bc3`)
-- Input digest: `3015bf0f7edc450adfb8eddd87ff4e816e43b8aee9a41e82741d88267038180d`
+- Input digest: `f3522ac1c84dc31424a9a1144d6c80b85a0fe2a0e8cc645c0d83d118b81a9a49`
 
 ## Deployed providers
 
@@ -27,8 +27,8 @@ The basic router's `getAmountsOut` is a block-scoped convenience quote. The CL r
 | --- | --- | --- |
 | `basic-route` | `evidence-verified-not-supported` | ABI array of (address from,address to,bool stable,address factory) |
 | `concentrated-liquidity-route` | `source-verified-not-supported` | exact-input packed bytes: tokenIn(20) \|\| int24 tickSpacing(3) \|\| tokenOut(20), then repeat tickSpacing \|\| tokenOut |
-| `atomic-mixed-route` | `unsupported-no-deployed-composer` | none |
-| `universal-router-command-stream` | `rejected-not-deployed` | none |
+| `atomic-mixed-route` | `unsupported-generic-composition` | none |
+| `universal-router-command-stream` | `rejected-unbounded-command-stream` | none |
 
 ## Execution lifecycle
 

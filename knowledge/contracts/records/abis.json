@@ -5,7 +5,7 @@
   "status": "verified",
   "supportStatus": "supported",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
   "records": [
     {
       "id": "musd.active-pool",
@@ -1013,28 +1013,28 @@
         "moduleId": "contracts",
         "resourceId": "abi.bridge.native-mezo-bridge"
       },
-      "entryCount": 136,
-      "fileSha256": "76c68c329a1ad25d1048e786d77566e654be9ad5b88de396a8d845a44014c490",
-      "abiSha256": "31bb14fe27c5ce3a08bf7e0e3989abe4294d446d43ba198354acbe756b142577",
-      "abiSemanticSha256": "2fb0503c0ed4ac5b2c1b872b8d8cdabd8c0992674d835ad742621b88a0921b66",
+      "entryCount": 144,
+      "fileSha256": "4f8b9e0230634cef77f5aa3454f0f6cc7e4e2b6cf95d5c81a6f9ced416f7a554",
+      "abiSha256": "ada42e217a9c2208f90e595de5a4b5e80b695d8ddca56ef889175701eee2c73a",
+      "abiSemanticSha256": "80eef289f0ddcccca8842b9929bf57809335aa03c538d08d8be39bf44e4176ba",
       "sourceReference": {
         "moduleId": "contracts",
         "resourceId": "contract-sources",
-        "recordId": "native-bridge-etherscan-executable-reproduction"
+        "recordId": "native-bridge-sourcify-reproductions-2026-11-11"
       },
       "sourceArtifacts": [
         {
           "networkId": "ethereum-mainnet",
-          "path": "address/0x1f8ed8193b902185c2bd495fe9b1963dc343ba87#code",
-          "sha256": "c4ea3b70c21df548549b18f14c915f67eb4972340e07546ecef85fd912caac45"
+          "path": "artifacts/native-bridge-successor-source-2026-11-11.json",
+          "sha256": "6e3d8181e1cbe85da75ef924b665629ec1197a5ac99ea6506d143e864da43b15"
         }
       ],
       "status": "verified",
       "supportStatus": "supported",
       "reviewStatus": "accepted",
       "limitations": [
-        "The full ABI is derived from the exact current implementation build whose creation and runtime bytecode match Ethereum Mainnet.",
-        "Etherscan Exact Match and executable equality do not establish Mezo authorship, audit coverage, future proxy identity, or writer support."
+        "Full ABI from independently reproduced Solidity 0.8.24 source, with exact complete creation and runtime bytes.",
+        "Admission covers this implementation generation; it does not approve a route, writer, transaction or production release."
       ]
     },
     {
@@ -2238,11 +2238,109 @@
         "The full ABI is bound to the exact explorer response, reproduced executable, and Mezo Mainnet deployment.",
         "validator evidence review accepted this factory identity for bounded registry use; it creates no dynamic-instance, reader, writer, protocol, validator-operation, or product support."
       ]
+    },
+    {
+      "id": "bridge.mezo-ntt-manager",
+      "contractId": "bridge.mezo-ntt-manager",
+      "provenanceClass": "official-deployment-repository-live-configuration",
+      "intendedNetworkIds": [
+        "mezo-mainnet",
+        "ethereum-mainnet"
+      ],
+      "artifactReference": {
+        "moduleId": "contracts",
+        "resourceId": "abi.bridge.mezo-ntt-manager"
+      },
+      "entryCount": 123,
+      "fileSha256": "d7204dd1ce00d143a407ca98c68ab0356dc9e2cae9192300b1b4e76c7b10d003",
+      "abiSha256": "6fdef4baf8750e684d95d9e660e29a0a0e04e3f6ae8c82bb9ea8e73d0a3e58ee",
+      "abiSemanticSha256": "e189c11b8c404426edaac635da9d435e4c20aefa31c7c954cb8294ebb7409809",
+      "sourceReference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-sources",
+        "recordId": "official-ntt-mezo-live-deployment"
+      },
+      "sourceArtifacts": [
+        {
+          "networkIds": [
+            "mezo-mainnet",
+            "ethereum-mainnet"
+          ],
+          "version": "1.3.1",
+          "path": "evm/src/NttManager/NttManager.sol",
+          "sha256": "b90423e5c66406ff09865e485362dfe296e1c4fbb6b7af92781fb4dbd280c8ed"
+        },
+        {
+          "networkIds": [
+            "mezo-mainnet",
+            "ethereum-mainnet"
+          ],
+          "version": "1.3.1",
+          "path": "deployment.json",
+          "sha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684"
+        }
+      ],
+      "status": "verified",
+      "supportStatus": "supported",
+      "reviewStatus": "accepted",
+      "limitations": [
+        "Token-specific NTT 1.3.1 full ABI derived from both independently reproduced deployment builds. It is distinct from MUSD NTT 1.1.0.",
+        "Executable bytecode matches after explicit immutable/library binding; Solidity metadata differs. Admission does not establish routes, relayer availability, transfer or production release."
+      ]
+    },
+    {
+      "id": "bridge.mezo-wormhole-transceiver",
+      "contractId": "bridge.mezo-wormhole-transceiver",
+      "provenanceClass": "official-deployment-repository-live-configuration",
+      "intendedNetworkIds": [
+        "mezo-mainnet",
+        "ethereum-mainnet"
+      ],
+      "artifactReference": {
+        "moduleId": "contracts",
+        "resourceId": "abi.bridge.mezo-wormhole-transceiver"
+      },
+      "entryCount": 82,
+      "fileSha256": "a99258d7fe70984d5f8ce7348f865ab3f43fdd743ef7092e3f6ac2ea3890d25d",
+      "abiSha256": "1fe7c5169de44054bec89229e6f8c7be069e4cc6010561e00b4f6ed24afd9a2d",
+      "abiSemanticSha256": "7a62c18f7b5c47cb2f4059bb7c006a453e3ba951fbc103d693faf06ddb096743",
+      "sourceReference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-sources",
+        "recordId": "official-ntt-mezo-live-deployment"
+      },
+      "sourceArtifacts": [
+        {
+          "networkIds": [
+            "mezo-mainnet",
+            "ethereum-mainnet"
+          ],
+          "version": "1.3.1",
+          "path": "evm/src/Transceiver/WormholeTransceiver/WormholeTransceiver.sol",
+          "sha256": "e4f6a0da5920c02803111bf404de644dd8a0785bd3d3ff7e30cf809e9aa4feec"
+        },
+        {
+          "networkIds": [
+            "mezo-mainnet",
+            "ethereum-mainnet"
+          ],
+          "version": "1.3.1",
+          "path": "deployment.json",
+          "sha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684"
+        }
+      ],
+      "status": "verified",
+      "supportStatus": "supported",
+      "reviewStatus": "accepted",
+      "limitations": [
+        "Token-specific NTT 1.3.1 full ABI derived from both independently reproduced deployment builds. It is distinct from MUSD NTT 1.1.0.",
+        "Executable bytecode matches after explicit immutable/library binding; Solidity metadata differs. Admission does not establish routes, relayer availability, transfer or production release."
+      ]
     }
   ],
   "id": "contract-abis",
   "registryStatus": "verified-current",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet",
@@ -2299,12 +2397,12 @@
     "The catalog contains 58 supported ABIs; record-level lifecycle and provenance govern use."
   ],
   "reverification": {
-    "previousVerifiedAt": "2026-08-27T14:24:36.881Z",
-    "previousReviewAfter": "2026-09-22T00:00:00Z",
-    "basis": "Exact source/ABI/runtime continuity, 65 historical observation replays with the PCV supplement, complete bounded mainnet proxy scans and explicit migration correction; historical testnet replay excluded.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "November 12: 66 current mainnet runtime identities, 76 pinned source files, 12 evidence references, 52 explorer source/ABI/compiler identities, 75 historical observations with archive/same-transaction supplements, and complete anchored proxy continuations on three mainnets. No unrecorded selected proxy events. Original observations and historical testnet limits remain intact; no new executable build, writer or release qualification.",
     "evidenceReference": {
       "moduleId": "contracts",
-      "resourceId": "contract-maintenance-reverification-2026-10-06"
+      "resourceId": "contract-reverification-observations-2026-11-12"
     }
   }
 }

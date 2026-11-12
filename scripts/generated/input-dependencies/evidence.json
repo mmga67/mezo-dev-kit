@@ -1,0 +1,19 @@
+{
+  "output": "packages/evidence/src/inputs.generated.ts",
+  "inputs": [
+    "knowledge/index.json",
+    "knowledge/protocols/incentives/artifacts/current-configuration-2026-10-06.json",
+    "knowledge/protocols/incentives/evidence/mainnet-topology-2026-08-18.json",
+    "knowledge/protocols/incentives/index.json",
+    "knowledge/protocols/incentives/records/configuration-observations.json",
+    "knowledge/protocols/incentives/records/contracts.json",
+    "knowledge/records/modules.json",
+    "packages/chains/src/data.generated.ts",
+    "packages/contracts/src/data.generated.ts",
+    "packages/contracts/src/native.generated.ts",
+    "packages/contracts/src/ntt.generated.ts",
+    "packages/contracts/src/operations.generated.ts",
+    "packages/contracts/src/protocol-operations.generated.ts",
+    "packages/prices/src/model.generated.ts"
+  ]
+}

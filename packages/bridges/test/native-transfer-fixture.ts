@@ -22,13 +22,13 @@ import {
   parseAddress,
   parseHash32,
   parseHexData,
-  parseRpcQuantity,
   toRpcQuantity,
 } from "@mezo-dev-kit/evm";
 import type { AbiValue, Address, Hash32, HexData } from "@mezo-dev-kit/evm";
 import type { NativeTransferQuoteInput } from "@mezo-dev-kit/bridges";
 import { loadKnowledgeReference } from "../../../scripts/lib/knowledge-reference.ts";
 import { object, objects, text, values } from "../../../scripts/lib/json.ts";
+import { NATIVE_ROUTES } from "../src/model.generated.ts";
 
 const codec = createAbiCodec();
 export function nativeReturn(entry: ContractAbiEntry, result: readonly AbiValue[]): HexData {
@@ -37,17 +37,19 @@ export function nativeReturn(entry: ContractAbiEntry, result: readonly AbiValue[
   );
 }
 /** Real captured runtime/configuration; wallet, receipt and simulation values are explicit SDK models. */
-async function buildNativeTransferFixture(inbound: boolean) {
+async function buildNativeTransferFixture(inbound: boolean, usdt = false) {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   const load = async (moduleId: string, resourceId: string) =>
     object((await loadKnowledgeReference(root, { moduleId, resourceId })).document, resourceId);
-  const capture = await load("contracts", "native-transfer-current-rpc");
+  const capture = await load("workflows/bridges", "bridge-current-read-capture-2026-11-11");
   const qualification = await load("workflows/bridges", "native-transfer-qualification-2026-09-15");
-  const evidence = await load("workflows/bridges", "bridge-native-evidence");
-  const transfer = objects(evidence.completedTransfers, "transfers").find(
-    (t) => t.sourceNetwork === (inbound ? "ethereum-mainnet" : "mezo-mainnet"),
-  );
-  assert(transfer);
+  const routeId = !inbound
+    ? "mezo-native-btc-mezo-to-ethereum"
+    : usdt
+      ? "mezo-native-usdt-ethereum-to-mezo"
+      : "mezo-native-usdc-ethereum-to-mezo";
+  const route = NATIVE_ROUTES.find((r) => r.id === routeId);
+  assert(route);
   const account = parseAddress(`0x${"a".repeat(40)}`),
     recipient = parseAddress(`0x${"b".repeat(40)}`);
   const sourceHash = parseHash32(`0x${"7".repeat(64)}`),
@@ -72,18 +74,15 @@ async function buildNativeTransferFixture(inbound: boolean) {
         networkId === "ethereum-mainnet"
           ? "bridge.native-mezo-bridge"
           : "bridge.native-assets-precompile";
-    const row = objects(capture.records, "records").find(
-      (r) => r.stage === "runtime" && object(r.coordinate, "coordinate").networkId === networkId,
-    );
-    assert(row);
-    const coordinate = object(row.coordinate, "coordinate"),
-      blockNumber = BigInt(text(coordinate.blockNumber, "block")),
-      blockHash = parseHash32(coordinate.blockHash);
+    const coordinate = object(object(capture.anchors, "anchors")[networkId], "anchor"),
+      blockNumber = BigInt(text(coordinate.number, "block")),
+      blockHash = parseHash32(coordinate.hash);
     const contract = resolveContract({ contractId, networkId, blockNumber });
     const profile = getNativeTokenProfile({ networkId, tokenAddress: token });
-    const probes = objects(capture.requests, "requests").filter(
-      (p) => p.networkId === networkId && p.response !== undefined,
-    );
+    const probes = objects(
+      capture[networkId === "mezo-mainnet" ? "mezoRequests" : "ethereumRequests"],
+      "requests",
+    ).filter((p) => p.response !== undefined && object(p.response, "response").error === undefined);
     const state = {
       head: blockNumber,
       reorg: false,
@@ -190,7 +189,7 @@ async function buildNativeTransferFixture(inbound: boolean) {
       const probe = probes.find((p) => {
         if (p.method !== method) return false;
         const expected = values(p.params, "params");
-        if (method === "eth_getBlockByNumber") return parseRpcQuantity(expected[0]) === blockNumber;
+        if (method === "eth_getBlockByNumber") return expected[0] === toRpcQuantity(blockNumber);
         if (method === "eth_getCode") return expected[0] === params[0];
         if (method === "eth_getStorageAt")
           return expected[0] === params[0] && expected[1] === params[1];
@@ -226,27 +225,21 @@ async function buildNativeTransferFixture(inbound: boolean) {
   }
   const source = side(
       inbound ? "ethereum-mainnet" : "mezo-mainnet",
-      transfer.sourceToken,
+      route.source.token,
       sourceHash,
     ),
     destination = side(
       inbound ? "mezo-mainnet" : "ethereum-mainnet",
-      transfer.destinationToken,
+      route.destination.token,
       destinationHash,
     );
-  const mezoRuntime = objects(capture.records, "records").find(
-    (r) => r.stage === "runtime" && object(r.coordinate, "coordinate").networkId === "mezo-mainnet",
-  );
-  assert(mezoRuntime);
-  const client = { version: text(mezoRuntime.clientVersion, "captured Mezo version") };
+  const client = { version: text(capture.client, "captured Mezo version") };
   const config = {
-    routeId: inbound
-      ? ("mezo-native-usdc-ethereum-to-mezo" as const)
-      : ("mezo-native-btc-mezo-to-ethereum" as const),
+    routeId,
     sourceTransport: source.transport,
     destinationTransport: destination.transport,
     getMezoClientVersion: async () => client.version,
-  };
+  } as const;
   const store = createMemorySubmissionStore();
   const execution = createExecutionClient({
     network: getNetwork(source.networkId),
@@ -406,6 +399,7 @@ async function buildNativeTransferFixture(inbound: boolean) {
 }
 export function nativeTransferFixture(
   inbound = true,
+  usdt = false,
 ): ReturnType<typeof buildNativeTransferFixture> {
-  return buildNativeTransferFixture(inbound);
+  return buildNativeTransferFixture(inbound, usdt);
 }

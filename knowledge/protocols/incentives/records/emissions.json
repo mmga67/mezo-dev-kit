@@ -7,8 +7,8 @@
   "protocolStatus": "verified-versioned",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet"
@@ -195,12 +195,12 @@
     "APR, APY, token price, user yield, and governance-outcome predictions are excluded."
   ],
   "reverification": {
-    "previousVerifiedAt": "2026-08-21T18:18:30Z",
-    "previousReviewAfter": "2026-09-21T00:00:00Z",
-    "basis": "Unchanged accepted versioned models/source and deterministic fixtures, indexed September 27 lock/vote/allocation replay and accepted corrections, October 6 emissions/gauge supplement and current configuration; no remote settlement or writer support.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "Unchanged versioned models and deterministic fixtures, retained accepted historical lock/vote/allocation evidence, November 12 source/runtime continuity, fifty historical emission/gauge checks with exact historical ABI bindings, current configuration and separately bounded metadata reads. Evolving state is not configuration drift. No remote settlement or writer release.",
     "evidenceReference": {
       "moduleId": "protocols/incentives",
-      "resourceId": "incentives-maintenance-reverification-2026-10-06"
+      "resourceId": "incentives-reverification-observations-2026-11-12"
     }
   }
 }

@@ -86,7 +86,7 @@ export function votingFixture(domain: VotingDomain = "pools"): VotingSnapshot {
     })),
   };
 }
-/** Static event encoding from the canonical ABI; only address/uint inputs in this fixture. */
+/** Static event encoding from the canonical ABI, including sign extension for CL tick boundaries. */
 export function fixtureLog(
   abi: ContractAbiEntry,
   address: `0x${string}`,
@@ -98,7 +98,13 @@ export function fixtureLog(
   const parameters = abi.inputs.map((input: unknown) => {
     assert(input && typeof input === "object" && !Array.isArray(input));
     const row = input as Record<string, unknown>;
-    assert(row.type === "address" || row.type === "uint256" || row.type === "uint8");
+    assert(
+      row.type === "address" ||
+        row.type === "uint256" ||
+        row.type === "uint8" ||
+        row.type === "uint128" ||
+        row.type === "int24",
+    );
     return { type: row.type, indexed: row.indexed === true };
   });
   assert(typeof abi.name === "string");
@@ -108,10 +114,9 @@ export function fixtureLog(
   parameters.forEach((row, i) => {
     const value = args[i];
     assert(value !== undefined);
-    const word = (typeof value === "bigint" ? value.toString(16) : value.slice(2)).padStart(
-      64,
-      "0",
-    );
+    const word = (
+      typeof value === "bigint" ? BigInt.asUintN(256, value).toString(16) : value.slice(2)
+    ).padStart(64, "0");
     if (row.indexed === true) topics.push(`0x${word}`);
     else data += word;
   });

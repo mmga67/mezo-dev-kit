@@ -17,6 +17,7 @@ import { promisify } from "node:util";
 import { gzipSync } from "node:zlib";
 import { chromium, firefox, webkit } from "playwright";
 import type { BrowserType } from "playwright";
+import { SDK_BUNDLE_BUDGETS } from "../lib/sdk-bundle-budgets.ts";
 import { build, createLogger } from "vite";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
@@ -262,24 +263,14 @@ test.each([
   }
 });
 
-test.each([
-  {
-    name: "savings-calculation",
-    code: 'export { calculateSavingsYield } from "@mezo-dev-kit/musd-savings";',
-    maxBytes: 4096,
-    maxGzip: 1536,
+test.each(SDK_BUNDLE_BUDGETS)(
+  "$name does not retain the contract registry",
+  async ({ name, code, maxBytes, maxGzip }) => {
+    const result = await bundleSource(name, code, "es");
+    expect(Buffer.byteLength(result)).toBeLessThan(maxBytes);
+    expect(gzipSync(result).byteLength).toBeLessThan(maxGzip);
   },
-  {
-    name: "rpc-adapter",
-    code: 'export { createRpcTransport } from "@mezo-dev-kit/core";',
-    maxBytes: 32768,
-    maxGzip: 10240,
-  },
-])("$name does not retain the contract registry", async ({ name, code, maxBytes, maxGzip }) => {
-  const result = await bundleSource(name, code, "es");
-  expect(Buffer.byteLength(result)).toBeLessThan(maxBytes);
-  expect(gzipSync(result).byteLength).toBeLessThan(maxGzip);
-});
+);
 
 test("frontend form validates exact amounts using packed EVM exports", async () => {
   const code = await bundleSource(

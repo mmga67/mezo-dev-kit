@@ -1,5 +1,6 @@
 import { parseUint } from "@mezo-dev-kit/evm";
 import { poolRequire } from "./errors.ts";
+import { checkPoolGasReserve } from "./native.ts";
 import type {
   BasicLiquidityAction,
   BasicLiquidityBounds,
@@ -21,6 +22,11 @@ export function forecastBasicLiquidity(
   const reserve0 = parseUint(snapshot.reserve0),
     reserve1 = parseUint(snapshot.reserve1),
     supply = parseUint(snapshot.totalSupply);
+  checkPoolGasReserve(
+    [snapshot.token0, snapshot.token1],
+    action.kind === "add" ? [action.amount0Desired, action.amount1Desired] : [],
+    bounds.sourceGasReserve,
+  );
   for (const value of [
     bounds.minAmount0,
     bounds.minAmount1,

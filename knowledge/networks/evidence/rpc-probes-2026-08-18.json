@@ -6,8 +6,8 @@
   "status": "verified",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-09-27T16:22:49.738Z",
-  "reviewAfter": "2026-10-27T16:22:49.738Z",
+  "verifiedAt": "2026-11-12T14:10:52.848Z",
+  "reviewAfter": "2026-12-12T14:10:52.848Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet",
@@ -16,20 +16,21 @@
       "base-mainnet"
     ],
     "observedFrom": "2026-08-17T22:18:07Z",
-    "observedThrough": "2026-09-27T16:22:49.738Z"
+    "observedThrough": "2026-11-12T14:10:52.848Z"
   },
   "limitations": [
     "Observations establish only the recorded targets, methods, results, failures, and times.",
     "Point-in-time success or failure is not a provider reliability, retention, or complete compatibility claim."
   ],
   "observedFrom": "2026-08-17T22:18:07Z",
-  "observedThrough": "2026-09-27T16:22:49.738Z",
+  "observedThrough": "2026-11-12T14:10:52.848Z",
   "methodology": [
     "HTTPS endpoints received read-only JSON-RPC requests for eth_chainId, eth_blockNumber, eth_getBlockByNumber(latest,false), web3_clientVersion, and net_version. Provider batch limits required individual requests for dRPC.",
     "WSS endpoints received one read-only eth_chainId request using the platform WebSocket client.",
     "Explorer URLs were followed with HTTPS GET and only final status/content type were retained.",
     "A successful bounded probe establishes only the recorded methods at that time; it is not a reliability, archive, rate-limit, or complete compatibility claim.",
-    "2026-09-27 append-only re-verification: new dated observations supersede endpoint current pointers. Earlier observations and their times are retained unchanged. Raw capture and immutable source-pin checks are indexed as network-reverification-2026-09-27."
+    "2026-09-27 append-only re-verification: new dated observations supersede endpoint current pointers. Earlier observations and their times are retained unchanged. Raw capture and immutable source-pin checks are indexed as network-reverification-2026-09-27.",
+    "2026-11-12 append-only re-verification: new dated observations supersede endpoint current pointers. Earlier observations and their times are retained unchanged. Raw capture and immutable source-pin checks are indexed as network-reverification-2026-11-12."
   ],
   "observations": [
     {
@@ -481,6 +482,220 @@
           "number": 51868378,
           "hash": "0x8522ec3baca70653522d79027f3c7d49ca38e1494b9e90753ab7f121cde26f67",
           "timestamp": "2026-09-27T16:21:43.000Z"
+        }
+      }
+    },
+    {
+      "id": "mezo-testnet-official-https-2026-11-12",
+      "endpointId": "mezo-testnet-official-https",
+      "observedAt": "2026-11-12T14:07:33.354Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "web3_clientVersion",
+        "net_version"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7b",
+        "evmChainId": 31611,
+        "netVersion": "31611",
+        "clientVersion": "Mezod/13.0.1/amd64/go1.26.10",
+        "latestBlock": {
+          "numberHex": "0xff5cf0",
+          "number": 16735472,
+          "hash": "0xb130ae39d78c831fb79c4b290cf6ae5cc26de4210afc2603a309a34bde417933",
+          "timestamp": "2026-11-12T14:07:24.000Z"
+        }
+      }
+    },
+    {
+      "id": "mezo-testnet-official-wss-2026-11-12",
+      "endpointId": "mezo-testnet-official-wss",
+      "observedAt": "2026-11-12T14:07:33.330Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7b",
+        "evmChainId": 31611
+      }
+    },
+    {
+      "id": "mezo-mainnet-boar-https-2026-11-12",
+      "endpointId": "mezo-mainnet-boar-https",
+      "observedAt": "2026-11-12T14:07:34.168Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "web3_clientVersion",
+        "net_version"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7c",
+        "evmChainId": 31612,
+        "netVersion": "31612",
+        "clientVersion": "Mezod/13.0.1/amd64/go1.26.10",
+        "latestBlock": {
+          "numberHex": "0xc91775",
+          "number": 13178741,
+          "hash": "0x7217a3b9f09425f30a439ef848b78daaaae0e5c1856176eaa0a5df72f6a0e713",
+          "timestamp": "2026-11-12T14:07:27.000Z"
+        }
+      }
+    },
+    {
+      "id": "mezo-mainnet-boar-wss-2026-11-12",
+      "endpointId": "mezo-mainnet-boar-wss",
+      "observedAt": "2026-11-12T14:07:35.502Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7c",
+        "evmChainId": 31612
+      }
+    },
+    {
+      "id": "mezo-mainnet-imperator-https-2026-11-12",
+      "endpointId": "mezo-mainnet-imperator-https",
+      "observedAt": "2026-11-12T14:07:35.652Z",
+      "outcome": "failed",
+      "methods": [
+        "eth_chainId"
+      ],
+      "error": {
+        "class": "bounded-rpc-probe-failed",
+        "summary": "Error: HTTP 405"
+      }
+    },
+    {
+      "id": "mezo-mainnet-imperator-wss-2026-11-12",
+      "endpointId": "mezo-mainnet-imperator-wss",
+      "observedAt": "2026-11-12T14:07:35.988Z",
+      "outcome": "failed",
+      "methods": [
+        "eth_chainId"
+      ],
+      "error": {
+        "class": "bounded-rpc-probe-failed",
+        "summary": "Error: WebSocket connection error"
+      }
+    },
+    {
+      "id": "mezo-mainnet-validation-cloud-https-2026-11-12",
+      "endpointId": "mezo-mainnet-validation-cloud-https",
+      "observedAt": "2026-11-12T14:07:36.285Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "web3_clientVersion",
+        "net_version"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7c",
+        "evmChainId": 31612,
+        "netVersion": "31612",
+        "clientVersion": "Mezod/13.0.1/amd64/go1.26.10",
+        "latestBlock": {
+          "numberHex": "0xc91776",
+          "number": 13178742,
+          "hash": "0x84ad43d5e7708cc78d4a21637d256b464b85f04783f62ad03f702a51e0439ecb",
+          "timestamp": "2026-11-12T14:07:31.000Z"
+        }
+      }
+    },
+    {
+      "id": "mezo-mainnet-validation-cloud-wss-2026-11-12",
+      "endpointId": "mezo-mainnet-validation-cloud-wss",
+      "observedAt": "2026-11-12T14:07:36.523Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7c",
+        "evmChainId": 31612
+      }
+    },
+    {
+      "id": "mezo-mainnet-drpc-https-2026-11-12",
+      "endpointId": "mezo-mainnet-drpc-https",
+      "observedAt": "2026-11-12T14:07:37.084Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "web3_clientVersion",
+        "net_version"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7c",
+        "evmChainId": 31612,
+        "netVersion": "31612",
+        "clientVersion": "Geth/v10.0.0/drpc",
+        "latestBlock": {
+          "numberHex": "0xc91776",
+          "number": 13178742,
+          "hash": "0x84ad43d5e7708cc78d4a21637d256b464b85f04783f62ad03f702a51e0439ecb",
+          "timestamp": "2026-11-12T14:07:31.000Z"
+        }
+      }
+    },
+    {
+      "id": "mezo-mainnet-drpc-wss-2026-11-12",
+      "endpointId": "mezo-mainnet-drpc-wss",
+      "observedAt": "2026-11-12T14:07:37.243Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId"
+      ],
+      "result": {
+        "evmChainIdHex": "0x7b7c",
+        "evmChainId": 31612
+      }
+    },
+    {
+      "id": "ethereum-mainnet-identity-2026-11-12",
+      "targetUrl": "https://ethereum-rpc.publicnode.com",
+      "observedAt": "2026-11-12T14:10:49.282Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber"
+      ],
+      "result": {
+        "evmChainId": 1,
+        "latestBlock": {
+          "number": 26399372,
+          "hash": "0xdd5e6551493fd998e67c480d420d3823c4306465e01f234aac659206025abc84",
+          "timestamp": "2026-11-12T14:10:47.000Z"
+        }
+      }
+    },
+    {
+      "id": "base-mainnet-identity-2026-11-12",
+      "targetUrl": "https://mainnet.base.org",
+      "observedAt": "2026-11-12T14:10:49.282Z",
+      "outcome": "passed",
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber"
+      ],
+      "result": {
+        "evmChainId": 8453,
+        "latestBlock": {
+          "number": 56511380,
+          "hash": "0x1ba6411465b5acd3977eff5126b6ccdfd43f630b24602339062f6ce92945f26f",
+          "timestamp": "2026-11-12T14:10:51.000Z"
         }
       }
     }

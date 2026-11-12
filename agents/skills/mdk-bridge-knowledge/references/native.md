@@ -3,6 +3,11 @@
 Inspect the current Bridges package README, reference and exports for the
 selected operation; source preparation and destination observation are separate.
 
+Check Contracts' indexed `native-bridge-upgrade-2026-11-11` observation before
+claiming current Ethereum Native readiness. Its two successor generations now have
+deployment/ABI admission, while route and writer qualification remain separate.
+Preserve all historical ranges and require the selected current runtime to match.
+
 For Native observation, inspect the separate Native API. Resolve historical generations explicitly through Contracts;
 never backdate the current resolver or infer delivery from system success.
 Use the indexed Native qualification for consensus-block attribution limits;

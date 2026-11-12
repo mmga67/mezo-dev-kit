@@ -41,3 +41,18 @@ export type {
   ReconciledCLSwap,
   CLSwapWriter,
 } from "./cl-writer.ts";
+export {
+  createAtomicMixedSwapReader,
+  createAtomicMixedSwapTargetResolver,
+} from "./atomic-reader.ts";
+export { createAtomicMixedSwapWriter } from "./atomic-writer.ts";
+export type {
+  AtomicMixedSwapInput,
+  AtomicMixedSwapQuote,
+  AtomicMixedSwapReader,
+  AtomicMixedSwapBounds,
+  PreparedAtomicMixedSwap,
+  AtomicMixedSwapOutcome,
+  ReconciledAtomicMixedSwap,
+  AtomicMixedSwapWriter,
+} from "./atomic-types.ts";

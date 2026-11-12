@@ -44,6 +44,7 @@ export interface NttReceiptObservation {
 }
 /**
  * Explicit route, per-chain receipt ports and positive confirmation counts; no signer is used.
+ * Each chain has its own coordinate and confirmation policy.
  */
 export interface NttObserverConfig {
   readonly routeId: NttRouteId;

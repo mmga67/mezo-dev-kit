@@ -47,7 +47,8 @@ export function transferAddress(value: unknown): Address {
 export async function checkNativeClient(read: () => Promise<unknown>): Promise<void> {
   const version = await read();
   transferRequire(
-    typeof version === "string" && version.startsWith(NATIVE_CLIENT.reportedVersionPrefix),
+    typeof version === "string" &&
+      NATIVE_CLIENT.reportedVersionPrefixes.some((prefix) => version.startsWith(prefix)),
     "RuntimeMismatch",
     "Mezo reported client version is outside Native qualification",
   );
@@ -181,7 +182,9 @@ export async function transferEndpoint(
     networkId: endpoint.networkId,
     blockNumber: coordinate.blockNumber,
   });
-  await verifyContractRuntime({ contract, transport, coordinate });
-  await transferTokenRuntime(endpoint, transport, coordinate);
+  await Promise.all([
+    verifyContractRuntime({ contract, transport, coordinate }),
+    transferTokenRuntime(endpoint, transport, coordinate),
+  ]);
   return contract;
 }

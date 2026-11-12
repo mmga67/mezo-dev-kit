@@ -4,7 +4,14 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the Savings walkthrough](../../../examples/save-musd/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+Use the [standalone project setup](../../../docs/guides/MDK_CLI.md#guided-setup)
+for a separate application, or the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md)
+when contributing in this checkout.
+
+Start with the [signer-free principal and yield example](REFERENCE.md#example-inspect-principal-and-yield).
+It uses `createSavingsRpcReader` with an application RPC transport and preserves
+optional availability. The [Savings walkthrough](../../../examples/save-musd/README.md)
+then explains the separate deposit, claim, withdrawal and gauge workflows.
 
 ## What you can do
 

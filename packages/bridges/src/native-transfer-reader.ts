@@ -88,7 +88,7 @@ export function checkNativeQuote(quote: NativeTransferQuote): void {
   );
 }
 
-/** Create current two-chain Native inspection for the USDC inbound or BTC outbound route. */
+/** Create current two-chain Native inspection for a bounded inbound token or BTC outbound route. */
 export function createNativeTransferReader(
   config: NativeTransferReaderConfig,
 ): Readonly<NativeTransferReader> {
@@ -109,30 +109,26 @@ export function createNativeTransferReader(
         signal = input.signal;
       signal?.throwIfAborted();
       await checkNativeClient(readClient);
-      const sourceCoordinate = await transferCoordinate(
-        route.source,
-        sourceTransport,
-        input.sourceBlockNumber,
-        maxSourceAgeBlocks,
-        signal,
-      );
-      const destinationCoordinate = await transferCoordinate(
-        route.destination,
-        destinationTransport,
-        input.destinationBlockNumber,
-        maxDestinationAgeBlocks,
-        signal,
-      );
-      const sourceContract = await transferEndpoint(
+      const [sourceCoordinate, destinationCoordinate] = await Promise.all([
+        transferCoordinate(
           route.source,
           sourceTransport,
-          sourceCoordinate,
+          input.sourceBlockNumber,
+          maxSourceAgeBlocks,
+          signal,
         ),
-        destinationContract = await transferEndpoint(
+        transferCoordinate(
           route.destination,
           destinationTransport,
-          destinationCoordinate,
-        );
+          input.destinationBlockNumber,
+          maxDestinationAgeBlocks,
+          signal,
+        ),
+      ]);
+      const [sourceContract, destinationContract] = await Promise.all([
+        transferEndpoint(route.source, sourceTransport, sourceCoordinate),
+        transferEndpoint(route.destination, destinationTransport, destinationCoordinate),
+      ]);
       const sourceToken = parseAddress(route.source.token),
         destinationToken = parseAddress(route.destination.token),
         sourceBridge = parseAddress(sourceContract.address),
@@ -164,13 +160,17 @@ export function createNativeTransferReader(
           args,
           signal,
         );
+      const sourceProfile = getNativeTokenProfile({
+        networkId: route.source.networkId,
+        tokenAddress: sourceToken,
+      });
       const sourceTokenRead = (name: string, args: readonly AbiValue[] = []) =>
         transferRead(
           sourceTransport,
           sourceCoordinate,
           route.source.contractId,
           sourceToken,
-          getTokenInterface(),
+          [...getTokenInterface(), ...sourceProfile.extraReadAbi],
           name,
           args,
           signal,
@@ -190,8 +190,12 @@ export function createNativeTransferReader(
           args,
           signal,
         );
-      const decimals = Number(parseUint((await sourceTokenRead("decimals"))[0], 8)),
-        destinationDecimals = Number(parseUint((await destinationTokenRead("decimals"))[0], 8));
+      const [sourceDecimals, targetDecimals] = await Promise.all([
+        sourceTokenRead("decimals"),
+        destinationTokenRead("decimals"),
+      ]);
+      const decimals = Number(parseUint(sourceDecimals[0], 8)),
+        destinationDecimals = Number(parseUint(targetDecimals[0], 8));
       transferRequire(
         decimals ===
           getNativeTokenProfile({ networkId: route.source.networkId, tokenAddress: sourceToken })
@@ -206,6 +210,19 @@ export function createNativeTransferReader(
         capacityResetBlock: bigint | null = null,
         estimatedDestinationFee = 0n;
       if (route.direction === "inbound-to-mezo") {
+        if (route.sourceTokenBehavior === "usdt-no-return-reset") {
+          transferRequire(
+            (await sourceTokenRead("paused"))[0] === false &&
+              (await sourceTokenRead("deprecated"))[0] === false &&
+              parseAddress((await sourceTokenRead("upgradedAddress"))[0]) === zeroAddress &&
+              parseUint((await sourceTokenRead("basisPointsRate"))[0]) === 0n &&
+              parseUint((await sourceTokenRead("maximumFee"))[0]) === 0n &&
+              (await sourceTokenRead("isBlackListed", [account]))[0] === false &&
+              (await sourceTokenRead("isBlackListed", [sourceBridge]))[0] === false,
+            "InvalidConfiguration",
+            "USDT pause, deprecation, fee or blacklist is outside the bounded route",
+          );
+        }
         sourceMinimum = parseUint((await sourceRead("ERC20Tokens", [sourceToken]))[0]);
         transferRequire(
           sourceMinimum > 0n,
@@ -259,16 +276,25 @@ export function createNativeTransferReader(
           "InvalidConfiguration",
           "invalid Native percentage exemption",
         );
+        const [percent, denominator, flat] = await Promise.all([
+          destinationRead("withdrawalFee"),
+          destinationRead("BASIS_POINTS_DENOMINATOR"),
+          destinationRead("flatWithdrawalFees", [destinationToken]),
+        ]);
         estimatedDestinationFee = nativeWithdrawalFee({
           amount,
-          percent: parseUint((await destinationRead("withdrawalFee"))[0]),
-          denominator: parseUint((await destinationRead("BASIS_POINTS_DENOMINATOR"))[0]),
-          flat: parseUint((await destinationRead("flatWithdrawalFees", [destinationToken]))[0]),
+          percent: parseUint(percent[0]),
+          denominator: parseUint(denominator[0]),
+          flat: parseUint(flat[0]),
           exempt,
           collectorEnabled: collector !== zeroAddress,
         });
-        const validators = parseUint((await destinationRead("bridgeValidatorsCount"))[0]),
-          threshold = parseUint((await destinationRead("attestationThreshold"))[0]);
+        const [validatorValues, thresholdValues] = await Promise.all([
+          destinationRead("bridgeValidatorsCount"),
+          destinationRead("attestationThreshold"),
+        ]);
+        const validators = parseUint(validatorValues[0]),
+          threshold = parseUint(thresholdValues[0]);
         transferRequire(
           threshold > 0n && validators >= threshold,
           "InvalidConfiguration",
@@ -280,9 +306,14 @@ export function createNativeTransferReader(
           "Native destination custody currently lacks the gross amount",
         );
       }
-      const tokenBalance = parseUint((await sourceTokenRead("balanceOf", [account]))[0]),
-        allowance = parseUint((await sourceTokenRead("allowance", [account, sourceBridge]))[0]),
-        nativeBalance = parseUint(await sourceTransport.getBalance(account, sourceCoordinate));
+      const [balanceValues, allowanceValues, nativeValue] = await Promise.all([
+        sourceTokenRead("balanceOf", [account]),
+        sourceTokenRead("allowance", [account, sourceBridge]),
+        sourceTransport.getBalance(account, sourceCoordinate),
+      ]);
+      const tokenBalance = parseUint(balanceValues[0]),
+        allowance = parseUint(allowanceValues[0]),
+        nativeBalance = parseUint(nativeValue);
       const quote: Readonly<NativeTransferQuote> = Object.freeze({
         routeId: route.id,
         account,
@@ -317,8 +348,10 @@ export function createNativeTransferReader(
       });
       checkNativeQuote(quote);
       await checkNativeClient(readClient);
-      await transferAnchor(sourceTransport, sourceCoordinate, signal);
-      await transferAnchor(destinationTransport, destinationCoordinate, signal);
+      await Promise.all([
+        transferAnchor(sourceTransport, sourceCoordinate, signal),
+        transferAnchor(destinationTransport, destinationCoordinate, signal),
+      ]);
       return quote;
     },
   });

@@ -46,13 +46,16 @@ route, or infer transaction authorization.
    spacing at the same block.
 4. Bound routes to the reviewed maximum and explicit intermediate assets.
    Reject missing, zero-liquidity, stale, partial, noncontiguous, unsupported,
-   or mixed atomic candidates.
+   or unverified mixed atomic candidates.
 5. Return a quote as an estimate with provider, network/deployment, block,
    assumptions, freshness, units, route, and caller slippage policy. Never
    label `getAmountsOut` or CL pool math as exact-call simulation or guaranteed
    output.
 6. Compile only allowlisted entrypoints: basic
    `swapExactTokensForTokens`, CL `exactInputSingle`, or CL `exactInput`.
+   The separate private atomic writer permits only the indexed mUSDC → MUSD →
+   mUSDT recipe and exact deadline overload. Inspect its generated recipe and
+   Contracts profile; never expose arbitrary command bytes.
    Require a nonzero caller-authorized minimum, bounded deadline, explicit
    sender/recipient, destination, value, and exact architecture encoding.
 7. Resolve the selected router as spender. Prefer exact-operation allowance;
@@ -89,6 +92,14 @@ unavailable. The subpath has no writers; the package root still exports them.
 
 ## Verification
 
+For native routes, follow the current Swaps reference and the native pool profile
+owned by `protocols/pools:pools-native-asset-workflows`. Reuse the native-aware
+Pools reader instead of widening asset eligibility locally. Keep zero call value,
+explicit grants and prepaid BTC gas reserve, including intermediate BTC. Verify
+each token payment and separate principal from receipt gas; CL router native
+custody must be empty before and after. Native client assertions are not engine
+proof, and the private workflow still needs qualified release review.
+
 Run every check declared by `knowledge/workflows/swaps/index.json`, then the
 pool, Contracts, Networks, transaction, troubleshooting, root-structure,
 catalog, skill-catalog, JSON, Markdown-link, and whitespace checks appropriate
@@ -98,11 +109,16 @@ reconciliation fixtures.
 
 ## Invariants and common failure modes
 
-- The current official surface has separate basic and CL routers, not an
-  evidenced Universal Router.
+- The current official surface has separate basic and CL routers. The retained
+  legacy router candidate has its own source/runtime proof; this does not imply
+  current official endorsement or generic command support.
 - No current official Quoter identity is known.
 - Basic route tuples and CL packed paths are not interchangeable.
-- Atomic mixed basic/CL routing is unsupported.
+- Generic atomic mixed routing is unavailable. The private mUSDC → MUSD → mUSDT
+  recipe has isolated fork success/rollback evidence; qualified release remains
+  gated. Direct router allowance is a preflight policy because the deployed
+  contract retains Permit2 fallback. Reject donated basic balances, preserve
+  router stray custody and reconcile direct pool-to-pool intermediate transfers.
 - Zero minimum outputs, implicit unlimited approvals, unknown commands,
   unsupported fee-on-transfer/balance-sweep variants, and partial required
   results fail closed.

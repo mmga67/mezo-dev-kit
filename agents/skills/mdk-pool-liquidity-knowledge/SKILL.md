@@ -71,6 +71,14 @@ between overloaded claim methods, after checking retained evidence.
 
 ## Verification
 
+For native BTC/MEZO pool work, retrieve `protocols/pools:pools-native-asset-workflows`
+and its evidence pointers. Contracts owns asset identity and native grant behavior;
+Pools owns the bounded family/key admission. Follow the current package reference
+for the optional client assertion, zero-value funding, source gas reserve and
+receipt transport. Check BTC principal versus gas and overlapping MEZO pool fees
+versus gauge rewards. Provider version and a wrapper hash do not prove the native
+engine or grant release qualification.
+
 Run the module checks declared in `knowledge/protocols/pools/index.json`, then
 Contracts, Networks, incentives, transaction, troubleshooting, root structure,
 catalog, JSON, link, and whitespace checks appropriate to the change. Test

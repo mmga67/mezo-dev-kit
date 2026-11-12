@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { getNetwork } from "@mezo-dev-kit/chains";
 import type { NetworkId } from "@mezo-dev-kit/chains";
 import { resolveContract, resolveEvent } from "@mezo-dev-kit/contracts";
+import type { ContractId } from "@mezo-dev-kit/contracts";
 import { createNttDeliveryObserver } from "@mezo-dev-kit/bridges";
 import type {
   NttDeliveryObserver,
@@ -89,11 +90,13 @@ export function event(
   values: readonly AbiValue[],
   tx: Hash32,
   index = 0,
+  selectedContract?: ContractId,
 ): TestLog {
   const contractId =
-    name === "SendTransceiverMessage"
+    selectedContract ??
+    (name === "SendTransceiverMessage"
       ? "bridge.musd-wormhole-transceiver"
-      : "bridge.musd-ntt-manager";
+      : "bridge.musd-ntt-manager");
   const resolved = resolveContract({ contractId, networkId, blockNumber });
   const abi = resolveEvent({ contractId, networkId, blockNumber, eventName: name });
   assert(Array.isArray(abi.inputs));
@@ -167,7 +170,7 @@ export function fixture(routeId: NttRouteId = "wormhole-ntt-musd-mezo-to-ethereu
     destination = transport(route.destination.networkId);
   const manager = (networkId: NetworkId) =>
     parseHash32(
-      `0x${resolveContract({ contractId: "bridge.musd-ntt-manager", networkId, blockNumber }).address.slice(2).padStart(64, "0")}`,
+      `0x${resolveContract({ contractId: route.source.managerId, networkId, blockNumber }).address.slice(2).padStart(64, "0")}`,
     );
   const digest = keccak256(
     `0x${route.source.wormholeChainId.toString(16).padStart(4, "0")}${envelope.slice(2)}`,
@@ -176,8 +179,22 @@ export function fixture(routeId: NttRouteId = "wormhole-ntt-musd-mezo-to-ethereu
     BigInt(route.destination.wormholeChainId),
     [manager(route.source.networkId), manager(route.destination.networkId), payload, "0x"],
   ];
-  const send = event(route.source.networkId, "SendTransceiverMessage", sendValues(), sourceHash);
-  const redeem = event(route.destination.networkId, "TransferRedeemed", [digest], destinationHash);
+  const send = event(
+    route.source.networkId,
+    "SendTransceiverMessage",
+    sendValues(),
+    sourceHash,
+    0,
+    route.source.transceiverId,
+  );
+  const redeem = event(
+    route.destination.networkId,
+    "TransferRedeemed",
+    [digest],
+    destinationHash,
+    0,
+    route.destination.managerId,
+  );
   source.receipts.set(sourceHash, receipt(sourceHash, [send]));
   destination.receipts.set(destinationHash, receipt(destinationHash, [redeem]));
   const config = {

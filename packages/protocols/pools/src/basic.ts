@@ -77,6 +77,8 @@ export function poolEntry(
  * The factory/token/pool graph and deployed runtimes must agree. LP wallet ownership,
  * fee custody and reserves are distinct balances. A readable pool does not necessarily
  * match the narrower writer asset profile; inspect writeCompatible.
+ * Construction checks local configuration/interfaces without RPC. Reads need an
+ * explicit sorted key and nonzero account; no endpoint or wallet is inferred.
  */
 export function createBasicPoolReader(config: BasicPoolReaderConfig): Readonly<BasicPoolReader> {
   poolRequire(
@@ -255,6 +257,10 @@ export function createBasicPoolReader(config: BasicPoolReaderConfig): Readonly<B
         transport,
         coordinate,
         tokens: [token0, token1],
+        poolKey: key,
+        ...(config.getMezoClientVersion
+          ? { getMezoClientVersion: config.getMezoClientVersion }
+          : {}),
       });
       if (writeCompatible) {
         poolRequire(lp.decimals === 18n, "IdentityMismatch", "writer asset precision changed");

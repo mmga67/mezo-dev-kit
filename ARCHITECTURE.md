@@ -149,7 +149,7 @@ coordinates execution while each protocol defines its required outcome.
 | [Incentives](packages/protocols/incentives/README.md)                           | Gauges, locks, voting, rewards, and gauge custody                                        |
 | [Pools](packages/protocols/pools/README.md)                                     | Basic and concentrated-liquidity pool discovery, math, liquidity, fees, and positions    |
 | [Swaps](packages/swaps/README.md)                                               | Quotes, route comparison, execution, and swap outcomes                                   |
-| [Bridges](packages/bridges/README.md)                                           | MUSD NTT preparation/recovery and separate cross-chain delivery observation              |
+| [Bridges](packages/bridges/README.md)                                           | MUSD/MEZO NTT and Native preparation, NTT recovery, and separate delivery observation    |
 
 Each package reference defines implemented operations and qualification limits.
 These ownership rows do not confer support on an operation or deployment.
@@ -478,6 +478,13 @@ preserves existing sequence and queue custody. Applications compose Tokens
 approvals through Core's explicit target resolver without adding a Bridges
 runtime dependency on Tokens. Core's runtime verifier requires only the chain,
 code, and storage methods it uses.
+
+Private MUSD and MEZO NTT preparation use separate admitted profiles. Current
+Native preparation verifies both endpoints, mapped token behavior, client
+identity, bounds and estimated fees before exact source execution. Historical
+Native observation remains a separate evidence boundary. Independent read
+groups may run concurrently, but runtime/topology checks and final chain/block
+verification remain required; source success never establishes delivery.
 
 ### Locks and voting
 

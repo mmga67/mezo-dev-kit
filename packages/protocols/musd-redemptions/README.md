@@ -4,7 +4,11 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the redemption walkthrough](../../../examples/redeem-musd/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup).
+Contributors can use the [workspace setup guide](../../../docs/guides/SDK_DEVELOPMENT.md).
+Start with the [bounded reader and quote](REFERENCE.md#read-state-and-request-a-quote), using
+Core's transport without a signer or trace provider. The
+[redemption walkthrough](../../../examples/redeem-musd/README.md) adds exact-output simulation and execution.
 
 ## Prepare a redemption
 

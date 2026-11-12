@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
+import { getNativeAssetProfile } from "@mezo-dev-kit/contracts";
 import { calculateCLGaugeEarned, forecastCLGauge } from "../src/index.ts";
+import type { CLGaugeState } from "../src/index.ts";
 import { verifyCLGaugeSettlement } from "../src/cl-gauge-settlement.ts";
-import { clGaugeFixture, clGaugeClaimSettlement } from "./cl-gauge-fixture.ts";
+import {
+  clGaugeFixture,
+  clGaugeClaimSettlement,
+  clGaugeNativeWithdrawal,
+} from "./cl-gauge-fixture.ts";
 test("CL earned excludes stored rewards, while claims include and clear them", () => {
   const s = clGaugeFixture();
   expect(calculateCLGaugeEarned(s)).toBe(25n);
@@ -115,6 +121,69 @@ test("CL claim settlement proves stored plus accrued payout and nonzero native g
     fee1: 0n,
   });
 });
+test("BTC/MEZO gauge withdrawal attributes overlapping MEZO fees and rewards independently", () => {
+  const fixture = clGaugeNativeWithdrawal();
+  expect(verifyCLGaugeSettlement(fixture)).toMatchObject({ fee0: 2n, fee1: 3n, reward: 32n });
+  expect(() =>
+    verifyCLGaugeSettlement({
+      ...fixture,
+      receipt: { ...fixture.receipt, logs: fixture.receipt.logs.slice(0, -1) },
+    }),
+  ).toThrow(expect.objectContaining({ code: "ReconciliationMismatch" }));
+  expect(() =>
+    verifyCLGaugeSettlement({
+      ...fixture,
+      after: { ...fixture.after, reward: { ...fixture.after.reward, balance: 132n } },
+    }),
+  ).toThrow(expect.objectContaining({ code: "ReconciliationMismatch" }));
+});
+test.for(["reward-overlap", "native-gas", "both"] as const)(
+  "CL claim reconciles one physical wallet per asset with %s",
+  (kind) => {
+    const fixture = clGaugeClaimSettlement();
+    const btc = getNativeAssetProfile({ networkId: "mezo-mainnet", asset: "btc" }).tokenAddress;
+    const remap = (state: CLGaugeState): CLGaugeState => {
+      let pool = state.pool;
+      if (kind !== "reward-overlap") {
+        pool = {
+          ...pool,
+          key: { ...pool.key, token0: btc },
+          token0: {
+            ...pool.token0,
+            target: { ...pool.token0.target, address: btc },
+            balance: pool.nativeBalance,
+          },
+        };
+      }
+      if (kind !== "native-gas") {
+        const name = kind === "both" ? "token1" : "token0";
+        pool = {
+          ...pool,
+          key: { ...pool.key, [name]: state.reward.target.address },
+          [name]: {
+            ...pool[name],
+            target: { ...pool[name].target, address: state.reward.target.address },
+            balance: state.reward.balance,
+          },
+        };
+      }
+      return { ...state, pool };
+    };
+    fixture.before = remap(fixture.before);
+    fixture.after = remap(fixture.after);
+    expect(verifyCLGaugeSettlement(fixture)).toMatchObject({ reward: 32n, fee0: 0n, fee1: 0n });
+    fixture.after = {
+      ...fixture.after,
+      pool: {
+        ...fixture.after.pool,
+        token0: { ...fixture.after.pool.token0, balance: fixture.after.pool.token0.balance + 1n },
+      },
+    };
+    expect(() => verifyCLGaugeSettlement(fixture)).toThrow(
+      expect.objectContaining({ code: "ReconciliationMismatch" }),
+    );
+  },
+);
 test.for(["reward", "reserve", "cursor", "gas", "stake", "position", "missing-transfer"] as const)(
   "CL %s corruption prevents claim reconciliation",
   (kind) => {

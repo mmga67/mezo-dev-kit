@@ -29,9 +29,13 @@ balance continuation remain unqualified.
 - Current official documentation still supplies no Quoter or Universal Router
   coordinate. The separately qualified legacy candidates do not establish
   official application endorsement or supported targets.
-- Atomic mixed basic/CL routing is unsupported because the current routers are
-  separate transaction destinations with different encodings and custody
-  semantics.
+- Generic atomic mixed routing remains unavailable. The separately indexed
+  [private recipe](../records/atomic-recipe.json) uses the reproduced candidate
+  router for mUSDC → MUSD → mUSDT only. Its [local fork proof](../artifacts/atomic-fork-2026-11-11.json)
+  covers the built SDK lifecycle, second-leg rollback and exact custody. It does
+  not renew older evidence dates or establish qualified release. Direct allowance
+  and donation checks are preflight policies; the deployed contract retains
+  Permit2 fallback and prepaid balance-minus-reserve semantics.
 - CL `exactInput` multi-hop encoding is source-verified but lacks a pinned
   historical execution/reconciliation observation in this bootstrap.
 - Basic fee-on-transfer variants, the unsafe caller-supplied-amount method, CL

@@ -1,7 +1,7 @@
 # Incentives SDK reference
 
 Use `@mezo-dev-kit/incentives` to inspect gauge stakes and rewards, manage ordinary vote-escrow
-locks, prepare votes, and claim supported rewards. Each operation uses the reader and writer for its
+locks, prepare votes, claim supported rewards, and advance eligible emissions periods. Each operation uses the reader and writer for its
 own domain.
 
 A **gauge** holds a stake and accounts for streamed rewards. A **vote-escrow lock** is an NFT
@@ -9,20 +9,21 @@ representing locked tokens and voting power. An **epoch** is the protocol’s vo
 Voting fees, bribes, lock rebases and gauge rewards have separate accounting; a reward in one system
 is not automatically claimable through another.
 
-| Task                                            | Start with                                             |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| Stake Savings or vault receipts                 | `createGaugeReader`, `createGaugeWriter`               |
-| Inspect or change an ordinary veBTC/veMEZO lock | `createLockReader`, `createLockWriter`                 |
-| Vote or reset supported allocations             | `createVotingReader`, `createVotingWriter`             |
-| Claim voting fees or bribes                     | `createVotingRewardReader`, `createVotingRewardWriter` |
-| Inspect or claim a veMEZO rebase                | `createRebaseReader`, `createRebaseWriter`             |
-| Stake a CL NFT or claim its gauge rewards       | `createCLGaugeReader`, `createCLGaugeWriter`           |
+| Task                                            | Start with                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| Stake Savings or vault receipts                 | `createGaugeReader`, `createGaugeWriter`                               |
+| Inspect or change an ordinary veBTC/veMEZO lock | `createLockReader`, `createLockWriter`                                 |
+| Vote or reset supported allocations             | `createVotingReader`, `createVotingWriter`                             |
+| Claim voting fees or bribes                     | `createVotingRewardReader`, `createVotingRewardWriter`                 |
+| Inspect or claim a veMEZO rebase                | `createRebaseReader`, `createRebaseWriter`                             |
+| Stake a CL NFT or claim its gauge rewards       | `createCLGaugeReader`, `createCLGaugeWriter`                           |
+| Inspect or advance an eligible emissions period | `createEmissionDistributionReader`, `createEmissionDistributionWriter` |
 
 Readers use explicit accounts and bounded token/target lists. Writers prepare, simulate, submit and
 reconcile a specific operation; required approvals are separate steps. Amounts are bigint base units
 of the named token, and times are Unix seconds.
 
-See [package scope](README.md), the
+See [standalone application setup](../../../docs/guides/MDK_CLI.md#guided-setup), [package scope](README.md), the
 [lock and vote walkthrough](../../../examples/lock-and-vote/README.md), and
 [Core execution](../../core/REFERENCE.md#transaction-execution). The private writer families retain
 their qualified-review requirements.
@@ -34,7 +35,17 @@ On this page:
 - [Voting and reset](#voting-and-reset)
 - [Voting fees and bribes](#voting-fees-and-bribes)
 - [veMEZO rebases](#vemezo-rebases)
+- [Permissionless emissions distribution](#permissionless-emissions-distribution)
 - [CL gauge positions and rewards](#cl-gauge-positions-and-rewards)
+- [Errors and recovery](#errors-and-recovery)
+- [Canonical inputs](#canonical-inputs)
+
+Reader factories perform local setup without RPC or wallet access. Use
+[Core's `createRpcTransport`](../../core/REFERENCE.md#createrpctransport) with an application-owned
+request function. Most factories take the registry and transport directly; reward readers compose
+an existing voting reader, and CL gauge readers inject a verified position reader. These differences
+reflect their dependencies and do not require a generic incentives client. Each method's selection,
+time and ownership contract is described below.
 
 ## Savings and vault gauges
 
@@ -46,7 +57,11 @@ Choose the Savings or vault gauge role explicitly.
 `savings-gauge` or `vault-gauge`; mainnet is the implemented network. Transport is Core's
 `RpcTransport`. The reader verifies root and PoolsVoter runtime, discovers the gauge, checks its
 exact code and staking-token/voter reverse links, then reads one consistent block.
-`reader.read({ account, blockNumber? })` returns `GaugeSnapshot`:
+
+### `GaugeReader.read` — inspect stake and reward state
+
+`reader.read({ account, blockNumber? })` returns `GaugeSnapshot`. Supply a nonzero account; omitted
+block number selects a head. Required failures reject rather than returning a zero stake:
 
 | Fields                                                                      | Meaning                                                                                                                    |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -72,13 +87,17 @@ Select one action and retain principal and reward amounts separately.
 
 `createGaugeWriter({ reader, execution })` returns `GaugeWriter`:
 
-### `prepare`
+<a id="prepare"></a>
+
+### `gaugeWriter.prepare`
 
 Read current state and build the exact transaction intent, including the action’s checks and bounds.
 
 **Input → result:** `{ operationId, account, action, bounds }` → `PreparedGauge`.
 
-### `simulate`
+<a id="simulate"></a>
+
+### `gaugeWriter.simulate`
 
 Simulate the prepared transaction before requesting submission. Use the preparation created by this
 writer.
@@ -86,7 +105,9 @@ writer.
 **Input → result:** Owned preparation → Core `SimulatedTransaction`; an outstanding approval
 rejects.
 
-### `submit`
+<a id="submit"></a>
+
+### `gaugeWriter.submit`
 
 Submit the matching prepared and simulated operation. Retain the returned record for confirmation
 and recovery.
@@ -94,7 +115,9 @@ and recovery.
 **Input → result:** Preparation and its simulation → Core `SubmissionRecord`, after fresh
 stake/lifecycle/allowance/age checks.
 
-### `reconcile`
+<a id="reconcile"></a>
+
+### `gaugeWriter.reconcile`
 
 Verify the confirmed transaction against the saved intent and protocol outcome.
 
@@ -614,28 +637,36 @@ The caller must own an eligible ordinary NFT.
 NFTs. It excludes grants, managed custody and delegation; independent votes in other voter domains
 are preserved. Its methods are:
 
-### `prepare`
+<a id="prepare-1"></a>
+
+### `votingWriter.prepare`
 
 Read current state and build the exact transaction intent, including the action’s checks and bounds.
 
 **Input → result:** `{operationId, account, tokenId, action, bounds: VotingBounds}` →
 `PreparedVoting`
 
-### `simulate`
+<a id="simulate-1"></a>
+
+### `votingWriter.simulate`
 
 Simulate the prepared transaction before requesting submission. Use the preparation created by this
 writer.
 
 **Input → result:** Owned preparation → Core `SimulatedTransaction`
 
-### `submit`
+<a id="submit-1"></a>
+
+### `votingWriter.submit`
 
 Submit the matching prepared and simulated operation. Retain the returned record for confirmation
 and recovery.
 
 **Input → result:** Preparation and its simulation → Core `SubmissionRecord`
 
-### `reconcile`
+<a id="reconcile-1"></a>
+
+### `votingWriter.reconcile`
 
 Verify the confirmed transaction against the saved intent and protocol outcome.
 
@@ -898,6 +929,91 @@ permanent/active/expired/zero claims, with explicit native-token balances, suppl
 restored distributor allowance as local fixtures. All mutations are confined to localhost and
 snapshot-restored. This qualifies neither native mint authority nor release support.
 
+## Permissionless emissions distribution
+
+### `createEmissionDistributionReader`
+
+`createEmissionDistributionReader(config)` returns `EmissionDistributionReader`.
+`EmissionDistributionReaderConfig` requires `networkId: "mezo-mainnet"`, an explicit
+`EmissionDistributionDomain` (`"chain"` or `"ecosystem"`), `registry`, Core `transport`, and
+`getMezoClientVersion(): Promise<unknown>`. The application supplies the provider's client-version
+response. It is checked against Contracts' pinned native MEZO candidate profile; a reported
+version and wrapper code are not proof of the native execution engine.
+
+`reader.read({ blockNumber? })` returns a coherent `EmissionDistributionSnapshot`; omitted input
+selects the head. It verifies the splitter, upstream and recipient runtimes, forward/reverse
+topology, native MEZO wrapper, and compiler-derived PoolsVoter token storage when needed.
+Required failures reject. The two domains have independent readiness and state.
+
+| Snapshot fields                                                      | Meaning                                                                                               |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `coordinate`, `timestamp`                                            | Block identity and chain Unix seconds                                                                 |
+| `contract`, `upstream`, `token`, `firstRecipient`, `secondRecipient` | Verified selected distribution graph                                                                  |
+| `activePeriod`, `epochStart`, `nextUpdateAt`, `readiness`            | Week-aligned period, current week, earliest next update, and `due` / `already-current`                |
+| `balance`, `needle`                                                  | Current MEZO base units and integer percentage for the first recipient; second receives the remainder |
+| `minter`                                                             | Current minter period, enabled flag, elapsed-week backlog, and per-call catch-up limit                |
+| `reportedClientVersion`                                              | Provider assertion used during the read                                                               |
+
+The current balance is **not a payout forecast**. The splitter calls its upstream first, then
+distributes its full resulting balance. A due splitter can advance with zero transfers. A minter
+backlog larger than its per-call limit is not necessarily cleared by this operation; the splitter
+still advances to the current week. This API neither loops nor enables emissions.
+
+```ts
+import { createEmissionDistributionReader } from "@mezo-dev-kit/incentives";
+import type { EmissionDistributionReaderConfig } from "@mezo-dev-kit/incentives";
+
+export async function inspectDistribution(config: EmissionDistributionReaderConfig) {
+  const snapshot = await createEmissionDistributionReader(config).read();
+  return {
+    readiness: snapshot.readiness,
+    nextUpdateAt: snapshot.nextUpdateAt,
+    pendingMinterEpochs: snapshot.minter.pendingEpochs,
+  };
+}
+```
+
+### `createEmissionDistributionWriter`
+
+`createEmissionDistributionWriter(config)` returns `EmissionDistributionWriter`.
+`EmissionDistributionWriterConfig` adds the application's Core `execution` client to the reader
+configuration. It constructs its own reader and selects no signer, scheduler or persistence.
+
+- `prepare({ operationId, account })` requires a nonempty intent ID and nonzero caller address.
+  `EmissionDistributionPreparation` is either `{ state: "already-current", snapshot }`, without
+  a call, or `PreparedEmissionDistribution`: `{ state: "prepared", snapshot, transaction }`.
+  The exact call is zero-value `updatePeriod()`. The caller pays gas and receives no reward.
+- `simulate(prepared)` requires this writer's original preparation and verifies the exact return
+  period. Required funding or upstream failures propagate; readiness alone does not prove the
+  call can execute.
+- `submit(prepared, simulation)` requires matching original objects, rechecks the period, epoch,
+  governed percentage and graph, then delegates final simulation and submission to Core. If a
+  competitor advanced the period, reprepare to obtain the explicit no-call result. These are
+  client checks: the ABI encodes neither a deadline nor an expected period or payout.
+- `reconcile(prepared, record)` accepts restored intent and Core's persisted record. It checks
+  exact call identity, confirmed canonical receipt, selected `PeriodUpdated` event, MEZO transfer
+  coverage and receipt-block topology/state. `ReconciledEmissionDistribution` contains the record,
+  receipt and `EmissionDistributionOutcome`.
+
+The outcome's `kind` is `distributed`, including a due zero-amount update, or
+`already-distributed` when another caller advanced the period before this call executed.
+`firstAmount` and `secondAmount` are actual MEZO base units sent by the selected splitter;
+upstream funding is excluded. `period` is the actual period and `previousPeriod` is null for a
+no-op. A week boundary can change the mined outcome despite successful preflight checks.
+Receipt-block state that cannot reconcile conservatively causes rejection, even after EVM success.
+
+Chain distribution funds ecosystem/validator recipients; ecosystem distribution funds
+PoolsVoter/third-party recipients. Neither result establishes a gauge payout, vote, user claim,
+or payment to the caller. Preserve independent domain accounting.
+
+`IncentiveError` reports invalid selection, identity drift, ineligible preparation and settlement
+mismatch; transport, Contracts, EVM and Core errors can propagate. Persist uncertain submissions
+and recover the existing intent through Core. Never automatically retry a distribution because
+the send response or reconciliation is unavailable.
+
+This is a private implementation pending operation qualification and qualified release review.
+The [read example](../../../examples/lock-and-vote/read-distribution.ts) uses only public exports.
+
 ## CL gauge positions and rewards
 
 ### `createCLGaugeReader` — compose a verified position reader
@@ -1042,6 +1158,10 @@ requires a positive explicit minimum; an expected zero requires zero. These are 
 forecast/final-preflight bounds, not contract arguments. The exact calls return void; simulation
 proves execution success and rechecks state, without pretending to decode payout amounts.
 
+For a BTC pool, bounds also require positive `sourceGasReserve` in BTC base units already held
+by the account. Expected fees cannot fund prepaid gas. The signer retains fee policy. Supply the
+verified native-aware Pools reader through `positions`; do not replace its `writeCompatible` check.
+
 ### NFT approval and prepared intent
 
 The writer creates individual-NFT approval only.
@@ -1065,6 +1185,10 @@ approval/transfer and stake-set/counts, unchanged principal, tick virtual stake,
 reserve/growth/ cursor/stored balances, fee accounting, actual payments/custody and gas. It uses the
 receipt timestamp to model emission updates. Unrelated same-block activity can prevent exact
 attribution and is not silently accepted.
+
+When MEZO is also a pool asset, pool fees and gauge rewards remain separate outcome fields.
+Reconciliation matches both payment sources and their combined physical wallet change. BTC fee
+payouts and execution gas likewise share one wallet balance but stay separate in the result.
 
 Prepare a CL gauge reward claim with a configured reader and execution client. Supply the account
 and NFT ID:
@@ -1095,3 +1219,43 @@ console.log(prepared.transaction); // Application consent precedes simulation an
 
 This example prepares the exact call only. Its positive reward minimum rejects a zero-reward
 forecast; simulate and submit only after consent, then reconcile actual payments.
+
+## Errors and recovery
+
+`GaugeError` owns Savings/vault gauge failures. `IncentiveError` owns lock, voting, rebase and CL
+gauge failures. Keep those existing classes and their domain-specific codes; upstream EVM,
+Contracts, Tokens, Core and transport failures retain their owners. Neither class defines a JSON
+serializer or a blanket retry policy.
+
+Correct `InvalidInput` before retrying. `LimitExceeded` requires a smaller selection/history budget
+or a separately supported continuation; it never means the missing history is zero.
+`IdentityMismatch` and `UnavailableState` require resolving the missing or inconsistent evidence.
+`IneligibleOperation` preserves the selected lock/ownership/epoch restriction, even when its state
+is readable. `InsufficientBalance` requires valid funding. `ApprovalRequired` requires a separate
+confirmed approval and fresh preparation. For `StaleState` or `BoundExceeded`, reread and reprepare
+under the caller's policy rather than silently widening it. Preserve the submission record on
+`ReconciliationMismatch` and inspect the actual receipt/state before another transaction.
+
+Use Core's durable record and confirmation APIs for uncertain submission. Zero reward is permitted
+only where the specific claim and caller bounds allow it; a required read failure is never a zero
+claim. A successful rebase may advance a cursor or add to a lock without a wallet payout.
+
+## Canonical inputs
+
+`scripts/generate/generate-incentives-package.ts` derives the digested `src/model.generated.ts`
+from indexed locks, boost, voting, formula fixtures, mainnet topology, contract roles and emissions.
+It checks verified/accepted input scope and escrow deployment/duration agreement through Contracts.
+The projection contains lock/boost constants, epoch offsets, escrow identities and the rebase cursor
+limit. Dynamic voters, gauges and reward children are verified through public Contracts interfaces
+and runtime reads; they are not application-maintained address lists.
+
+Contributors check retained input/output agreement with:
+
+```sh
+node scripts/generate/generate-incentives-package.ts --check
+```
+
+The CL position port preserves Pools as the owner of discovery and fee math without adding an
+Incentives dependency on Pools. Applications bind the existing public reader; runtime code never
+reads repository knowledge. Generation does not refresh current ownership, epochs or reward state,
+and does not qualify a writer or remote incentive delivery.

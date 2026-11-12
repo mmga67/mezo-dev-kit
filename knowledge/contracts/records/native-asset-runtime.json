@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "native-asset-runtime-profile-catalog",
+  "id": "native-asset-runtime",
+  "owner": "contracts-registry",
+  "status": "candidate",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": null,
+  "reviewAfter": null,
+  "scope": {
+    "networkIds": ["mezo-mainnet"],
+    "purpose": "Bounded native ERC20-shaped asset qualification for protocol-owned pool/swap eligibility"
+  },
+  "sourceReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-asset-client-v13-0-1"
+  },
+  "sourceSha256": "5adf949e74415a2de8c4bbbb4bd7024f4944c1d93cbfeb6a990246fe980587fe",
+  "observationReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-asset-observation-2026-11-11"
+  },
+  "observationSha256": "2878297063875eb98c328ccceb2eaf824920b01af4c61a584dba29ecb49d9a0d",
+  "reportedClientVersionPrefix": "Mezod/13.0.1/",
+  "records": [
+    {
+      "id": "native-btc",
+      "asset": "btc",
+      "nativeGasAsset": true,
+      "sourceDirectory": "precompile/btctoken",
+      "executionVersions": [0, 1],
+      "runtimeReference": {
+        "moduleId": "contracts",
+        "resourceId": "native-transfer-token-runtime",
+        "pointer": "/records/2"
+      }
+    },
+    {
+      "id": "native-mezo",
+      "asset": "mezo",
+      "nativeGasAsset": false,
+      "sourceDirectory": "precompile/mezotoken",
+      "executionVersions": [1, 2],
+      "runtime": {
+        "networkId": "mezo-mainnet",
+        "tokenAddress": "0x7b7c000000000000000000000000000000000001",
+        "decimals": 18,
+        "addressCodeSha256": "7044b15c742184f42270a7ddcb0a20d3dd3f69b920bc6c8cd74e5c62de30616e",
+        "implementationAddress": null,
+        "implementationSlot": null,
+        "implementationCodeSha256": null
+      }
+    }
+  ],
+  "authorization": {
+    "kind": "cosmos-bank-send-authorization",
+    "positiveApproval": "Sets the total spend limit for this denomination; no required zero reset in the pinned implementation.",
+    "zeroApproval": "Removes this denomination's spend limit, preserving other denomination limits; an absent grant is a no-op.",
+    "zeroSpender": "rejected",
+    "transferFrom": "Owner-as-spender bypasses delegated allowance; delegated positive transfers consume bank authorization. No infinite-allowance exemption.",
+    "expiration": "New grants expire after 100 * 365 days; updates preserve the grant expiration. Existing grants can impose additional native authorization restrictions."
+  },
+  "valueHandling": "The ERC20-shaped calls are nonpayable. BTC transfer additionally journals changes to EVM gas balances. Router native-value and pre-existing-balance custody rules remain operation-owned.",
+  "limitations": [
+    "Candidate qualification only: no writer or route becomes eligible from this catalog.",
+    "BTC runtime identity retains its existing native-transfer-token-runtime owner; the new observation compares that profile with current wrapper bytes.",
+    "Observed coordinate is not an activation boundary. Earlier client releases, arbitrary historical coordinates, minting, permits and native-value router operations are not qualified here.",
+    "Source inspection and read-only wrapper observations do not replace execution-path verification or qualified human review."
+  ]
+}

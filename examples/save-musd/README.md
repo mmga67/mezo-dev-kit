@@ -1,6 +1,12 @@
 # Deposit MUSD and understand Savings receipts
 
-Start with [depositMusd](deposit.ts). Supply a [write connection](../SETUP.md),
+For signer-free inspection, start with [readSavings](read.ts). Supply the
+`transport` returned by [createReadConnection](../setup.ts), an account and an
+optional bigint block number. The result retains the coordinate and separate
+availability for principal and wallet yield. Narrow each `status` before
+accessing its value; required read failures reject instead of returning zero.
+
+For deposits, use [depositMusd](deposit.ts). Supply a [write connection](../SETUP.md),
 a persisted operation ID, an amount in MUSD base units and `SavingsBounds`.
 The function checks the exact approval, prepares again after approval, simulates,
 asks for consent and returns the reconciled deposit.

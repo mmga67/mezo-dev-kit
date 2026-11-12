@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Explicit ERC-20 balance, allowance and approval workflows.",
+  "description": "ERC-20 balances and allowances, plus scoped CL NFT approval and revocation workflows.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

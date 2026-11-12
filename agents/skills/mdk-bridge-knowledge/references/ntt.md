@@ -12,8 +12,11 @@ canonical completion. This API proves a digest join at observed blocks, not
 current configuration, intended recipient/amount, attestation validity or writer
 readiness.
 
-For private MUSD NTT source work, inspect the transfer reader/writer and recovery
-reference separately from the observer. Apply the indexed NTT qualification:
+For private NTT source work, inspect the transfer reader/writer and recovery
+reference separately from the observer. Select the indexed MUSD qualification or
+`mezo-ntt-private-routes` and its separate MEZO deployment/ABI evidence. The MEZO
+profile covers only Mezo and Ethereum; its pending route review does not change
+MUSD's retained review. Apply the token-specific qualification:
 registered transceiver indices matter for instruction/fee construction; amounts
 with trimming dust revert; queued funds are already held or burned. Compose
 Tokens approvals through Core's explicit target role, confirm them and prepare

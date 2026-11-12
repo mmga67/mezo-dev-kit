@@ -1,0 +1,1026 @@
+[
+  { "type": "constructor", "inputs": [], "stateMutability": "nonpayable" },
+  { "name": "AddressZeroEthereumRecipient", "type": "error", "inputs": [] },
+  {
+    "name": "AlreadyConfirmedUnlock",
+    "type": "error",
+    "inputs": [{ "name": "unlockSequenceNumber", "type": "uint256", "internalType": "uint256" }]
+  },
+  { "name": "AmountBelowMinERC20Amount", "type": "error", "inputs": [] },
+  { "name": "AmountBelowMinTBTCAmount", "type": "error", "inputs": [] },
+  { "name": "BTCDepositInitializationAlreadyDisabled", "type": "error", "inputs": [] },
+  { "name": "BTCDepositInitializationAlreadyEnabled", "type": "error", "inputs": [] },
+  { "name": "BTCDepositInitializationIsDisabled", "type": "error", "inputs": [] },
+  { "name": "BTCRecipientIsZeroAddress", "type": "error", "inputs": [] },
+  { "name": "BridgeValidatorRemovalModeActive", "type": "error", "inputs": [] },
+  { "name": "BridgeValidatorRemovalModeNotActive", "type": "error", "inputs": [] },
+  { "name": "ECDSAInvalidSignature", "type": "error", "inputs": [] },
+  {
+    "name": "ECDSAInvalidSignatureLength",
+    "type": "error",
+    "inputs": [{ "name": "length", "type": "uint256", "internalType": "uint256" }]
+  },
+  {
+    "name": "ECDSAInvalidSignatureS",
+    "type": "error",
+    "inputs": [{ "name": "s", "type": "bytes32", "internalType": "bytes32" }]
+  },
+  { "name": "ERC20RecipientIsZeroAddress", "type": "error", "inputs": [] },
+  { "name": "ERC20TokenAlreadyEnabled", "type": "error", "inputs": [] },
+  { "name": "ERC20TokenIsZeroAddress", "type": "error", "inputs": [] },
+  { "name": "ERC20TokenNotEnabled", "type": "error", "inputs": [] },
+  {
+    "name": "InsufficientAmountAfterFees",
+    "type": "error",
+    "inputs": [
+      { "name": "amount", "type": "uint256", "internalType": "uint256" },
+      { "name": "feeAmount", "type": "uint256", "internalType": "uint256" }
+    ]
+  },
+  {
+    "name": "InvalidAmount",
+    "type": "error",
+    "inputs": [{ "name": "amount", "type": "uint256", "internalType": "uint256" }]
+  },
+  { "name": "InvalidBitcoinRecipient", "type": "error", "inputs": [] },
+  {
+    "name": "InvalidChain",
+    "type": "error",
+    "inputs": [{ "name": "chain", "type": "uint8", "internalType": "uint8" }]
+  },
+  { "name": "InvalidEthereumRecipient", "type": "error", "inputs": [] },
+  { "name": "InvalidInitialization", "type": "error", "inputs": [] },
+  { "name": "InvalidRecipient", "type": "error", "inputs": [] },
+  {
+    "name": "InvalidSignaturesCount",
+    "type": "error",
+    "inputs": [{ "name": "signaturesCount", "type": "uint256", "internalType": "uint256" }]
+  },
+  {
+    "name": "InvalidToken",
+    "type": "error",
+    "inputs": [{ "name": "token", "type": "address", "internalType": "address" }]
+  },
+  {
+    "name": "InvalidUnlockSequenceNumber",
+    "type": "error",
+    "inputs": [{ "name": "unlockSequenceNumber", "type": "uint256", "internalType": "uint256" }]
+  },
+  {
+    "name": "InvalidWithdrawalFee",
+    "type": "error",
+    "inputs": [{ "name": "fee", "type": "uint256", "internalType": "uint256" }]
+  },
+  { "name": "MalformedSignaturesVector", "type": "error", "inputs": [] },
+  { "name": "MaxERC20TokensReached", "type": "error", "inputs": [] },
+  { "name": "MaxValidatorsReached", "type": "error", "inputs": [] },
+  { "name": "MinERC20AmountIsZero", "type": "error", "inputs": [] },
+  { "name": "MinTBTCAmountIsZero", "type": "error", "inputs": [] },
+  {
+    "name": "NotBridgeValidator",
+    "type": "error",
+    "inputs": [{ "name": "signer", "type": "address", "internalType": "address" }]
+  },
+  {
+    "name": "NotEnoughBalanceToFinalize",
+    "type": "error",
+    "inputs": [
+      { "name": "balance", "type": "uint256", "internalType": "uint256" },
+      { "name": "tbtcAmount", "type": "uint256", "internalType": "uint256" }
+    ]
+  },
+  { "name": "NotInitializing", "type": "error", "inputs": [] },
+  {
+    "name": "OwnableInvalidOwner",
+    "type": "error",
+    "inputs": [{ "name": "owner", "type": "address", "internalType": "address" }]
+  },
+  {
+    "name": "OwnableUnauthorizedAccount",
+    "type": "error",
+    "inputs": [{ "name": "account", "type": "address", "internalType": "address" }]
+  },
+  { "name": "ReentrancyGuardReentrantCall", "type": "error", "inputs": [] },
+  {
+    "name": "SafeERC20FailedOperation",
+    "type": "error",
+    "inputs": [{ "name": "token", "type": "address", "internalType": "address" }]
+  },
+  { "name": "SurplusAmountIsZero", "type": "error", "inputs": [] },
+  {
+    "name": "SurplusExceedsTBTCBalance",
+    "type": "error",
+    "inputs": [
+      { "name": "balance", "type": "uint256", "internalType": "uint256" },
+      { "name": "amount", "type": "uint256", "internalType": "uint256" }
+    ]
+  },
+  { "name": "TBTCApproveAndCallFailed", "type": "error", "inputs": [] },
+  { "name": "TBTCRedeemerIsZeroAddress", "type": "error", "inputs": [] },
+  { "name": "TBTCTokenIsZeroAddress", "type": "error", "inputs": [] },
+  {
+    "name": "UnexpectedBTCDepositState",
+    "type": "error",
+    "inputs": [
+      {
+        "name": "actualState",
+        "type": "uint8",
+        "internalType": "enum BitcoinBridge.BTCDepositState"
+      },
+      {
+        "name": "expectedState",
+        "type": "uint8",
+        "internalType": "enum BitcoinBridge.BTCDepositState"
+      }
+    ]
+  },
+  {
+    "name": "UnexpectedExtraData",
+    "type": "error",
+    "inputs": [
+      { "name": "actualExtraData", "type": "bytes32", "internalType": "bytes32" },
+      { "name": "expectedExtraData", "type": "bytes32", "internalType": "bytes32" }
+    ]
+  },
+  {
+    "name": "UnknownBTCWithdrawal",
+    "type": "error",
+    "inputs": [{ "name": "assetsUnlockedHash", "type": "bytes32", "internalType": "bytes32" }]
+  },
+  { "name": "UnsortedSigners", "type": "error", "inputs": [] },
+  { "name": "ValidatorAddressZero", "type": "error", "inputs": [] },
+  {
+    "name": "ValidatorAlreadyAttested",
+    "type": "error",
+    "inputs": [
+      { "name": "validator", "type": "address", "internalType": "address" },
+      { "name": "attestationKey", "type": "bytes32", "internalType": "bytes32" }
+    ]
+  },
+  {
+    "name": "ValidatorAlreadyExists",
+    "type": "error",
+    "inputs": [{ "name": "validator", "type": "address", "internalType": "address" }]
+  },
+  {
+    "name": "ValidatorNotExists",
+    "type": "error",
+    "inputs": [{ "name": "validator", "type": "address", "internalType": "address" }]
+  },
+  {
+    "name": "AssetsLocked",
+    "type": "event",
+    "inputs": [
+      { "name": "sequenceNumber", "type": "uint256", "indexed": true, "internalType": "uint256" },
+      { "name": "recipient", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "token", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "amount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "AssetsUnlockAttested",
+    "type": "event",
+    "inputs": [
+      { "name": "validator", "type": "address", "indexed": true, "internalType": "address" },
+      {
+        "name": "unlockSequenceNumber",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      { "name": "recipient", "type": "bytes", "indexed": false, "internalType": "bytes" },
+      { "name": "token", "type": "address", "indexed": false, "internalType": "address" },
+      { "name": "amount", "type": "uint256", "indexed": false, "internalType": "uint256" },
+      { "name": "chain", "type": "uint8", "indexed": false, "internalType": "uint8" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "AssetsUnlockConfirmed",
+    "type": "event",
+    "inputs": [
+      {
+        "name": "unlockSequenceNumber",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      { "name": "recipient", "type": "bytes", "indexed": true, "internalType": "bytes" },
+      { "name": "token", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "amount", "type": "uint256", "indexed": false, "internalType": "uint256" },
+      { "name": "chain", "type": "uint8", "indexed": false, "internalType": "uint8" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "AssetsUnlockConfirmedMetadata",
+    "type": "event",
+    "inputs": [
+      {
+        "name": "unlockSequenceNumber",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      { "name": "recipient", "type": "bytes", "indexed": false, "internalType": "bytes" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "BTCDepositFinalized",
+    "type": "event",
+    "inputs": [
+      { "name": "btcDepositKey", "type": "uint256", "indexed": true, "internalType": "uint256" },
+      { "name": "initialAmount", "type": "uint256", "indexed": false, "internalType": "uint256" },
+      { "name": "tbtcAmount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  { "name": "BTCDepositInitializationDisabled", "type": "event", "inputs": [], "anonymous": false },
+  { "name": "BTCDepositInitializationEnabled", "type": "event", "inputs": [], "anonymous": false },
+  {
+    "name": "BTCDepositInitialized",
+    "type": "event",
+    "inputs": [
+      { "name": "btcDepositKey", "type": "uint256", "indexed": true, "internalType": "uint256" },
+      { "name": "recipient", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "BridgeValidatorAdded",
+    "type": "event",
+    "inputs": [
+      { "name": "validator", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "validatorID", "type": "uint8", "indexed": true, "internalType": "uint8" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "BridgeValidatorRemovalModeDisabled",
+    "type": "event",
+    "inputs": [],
+    "anonymous": false
+  },
+  {
+    "name": "BridgeValidatorRemovalModeEnabled",
+    "type": "event",
+    "inputs": [],
+    "anonymous": false
+  },
+  {
+    "name": "BridgeValidatorRemoved",
+    "type": "event",
+    "inputs": [
+      { "name": "validator", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "validatorID", "type": "uint8", "indexed": true, "internalType": "uint8" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "ERC20TokenDisabled",
+    "type": "event",
+    "inputs": [
+      { "name": "ERC20Token", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "ERC20TokenEnabled",
+    "type": "event",
+    "inputs": [
+      { "name": "ERC20Token", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "minERC20Amount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "FeeCollectorUpdated",
+    "type": "event",
+    "inputs": [
+      { "name": "oldCollector", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "newCollector", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "FlatWithdrawalFeeUpdated",
+    "type": "event",
+    "inputs": [
+      { "name": "token", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "oldFee", "type": "uint256", "indexed": false, "internalType": "uint256" },
+      { "name": "newFee", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "Initialized",
+    "type": "event",
+    "inputs": [{ "name": "version", "type": "uint64", "indexed": false, "internalType": "uint64" }],
+    "anonymous": false
+  },
+  {
+    "name": "MinERC20AmountUpdated",
+    "type": "event",
+    "inputs": [
+      { "name": "ERC20Token", "type": "address", "indexed": true, "internalType": "address" },
+      {
+        "name": "newMinERC20Amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "MinTBTCAmountUpdated",
+    "type": "event",
+    "inputs": [
+      { "name": "minTBTCAmount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "OwnershipTransferStarted",
+    "type": "event",
+    "inputs": [
+      { "name": "previousOwner", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "newOwner", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "OwnershipTransferred",
+    "type": "event",
+    "inputs": [
+      { "name": "previousOwner", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "newOwner", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "PercentWithdrawalFeeExemptAdded",
+    "type": "event",
+    "inputs": [{ "name": "recipient", "type": "bytes", "indexed": false, "internalType": "bytes" }],
+    "anonymous": false
+  },
+  {
+    "name": "PercentWithdrawalFeeExemptRemoved",
+    "type": "event",
+    "inputs": [{ "name": "recipient", "type": "bytes", "indexed": false, "internalType": "bytes" }],
+    "anonymous": false
+  },
+  {
+    "name": "RefundAuthorizationAdded",
+    "type": "event",
+    "inputs": [
+      { "name": "receiver", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "RefundAuthorizationRemoved",
+    "type": "event",
+    "inputs": [
+      { "name": "receiver", "type": "address", "indexed": true, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "ReimbursementPoolUpdated",
+    "type": "event",
+    "inputs": [
+      {
+        "name": "oldReimbursementPool",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newReimbursementPool",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "SurplusRecovered",
+    "type": "event",
+    "inputs": [
+      { "name": "recipient", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "amount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "TBTCRedeemerUpdated",
+    "type": "event",
+    "inputs": [
+      { "name": "tbtcRedeemer", "type": "address", "indexed": false, "internalType": "address" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "WithdrawalFailed",
+    "type": "event",
+    "inputs": [
+      {
+        "name": "unlockSequenceNumber",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      { "name": "token", "type": "address", "indexed": false, "internalType": "address" },
+      { "name": "recipient", "type": "address", "indexed": false, "internalType": "address" },
+      { "name": "amount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "WithdrawalFeeCollected",
+    "type": "event",
+    "inputs": [
+      { "name": "token", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "feeCollector", "type": "address", "indexed": true, "internalType": "address" },
+      { "name": "feeAmount", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "WithdrawalFeeUpdated",
+    "type": "event",
+    "inputs": [
+      { "name": "oldFee", "type": "uint256", "indexed": false, "internalType": "uint256" },
+      { "name": "newFee", "type": "uint256", "indexed": false, "internalType": "uint256" }
+    ],
+    "anonymous": false
+  },
+  {
+    "name": "BASIS_POINTS_DENOMINATOR",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "ERC20Tokens",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "ERC20TokensCount",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "MAX_ERC20_TOKENS",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "SATOSHI_MULTIPLIER",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "SIGNATURE_BYTE_SIZE",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "acceptOwnership",
+    "type": "function",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "addBridgeValidator",
+    "type": "function",
+    "inputs": [{ "name": "validator", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "addPercentWithdrawalFeeExempt",
+    "type": "function",
+    "inputs": [{ "name": "recipient", "type": "bytes", "internalType": "bytes" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "addRefundAuthorization",
+    "type": "function",
+    "inputs": [{ "name": "receiver", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "attestBridgeOut",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "entry",
+        "type": "tuple",
+        "components": [
+          { "name": "unlockSequenceNumber", "type": "uint256", "internalType": "uint256" },
+          { "name": "recipient", "type": "bytes", "internalType": "bytes" },
+          { "name": "token", "type": "address", "internalType": "address" },
+          { "name": "amount", "type": "uint256", "internalType": "uint256" },
+          { "name": "chain", "type": "uint8", "internalType": "uint8" }
+        ],
+        "internalType": "struct MezoBridge.AssetsUnlocked"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "attestBridgeOutWithSignatures",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "entry",
+        "type": "tuple",
+        "components": [
+          { "name": "unlockSequenceNumber", "type": "uint256", "internalType": "uint256" },
+          { "name": "recipient", "type": "bytes", "internalType": "bytes" },
+          { "name": "token", "type": "address", "internalType": "address" },
+          { "name": "amount", "type": "uint256", "internalType": "uint256" },
+          { "name": "chain", "type": "uint8", "internalType": "uint8" }
+        ],
+        "internalType": "struct MezoBridge.AssetsUnlocked"
+      },
+      { "name": "signatures", "type": "bytes", "internalType": "bytes" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "attestationThreshold",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "attestations",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "bytes32", "internalType": "bytes32" }],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "attestationsCount",
+    "type": "function",
+    "inputs": [{ "name": "attestationKey", "type": "bytes32", "internalType": "bytes32" }],
+    "outputs": [{ "name": "", "type": "uint8", "internalType": "uint8" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "bridge",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "contract IBridge" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "bridgeERC20",
+    "type": "function",
+    "inputs": [
+      { "name": "ERC20Token", "type": "address", "internalType": "address" },
+      { "name": "amount", "type": "uint256", "internalType": "uint256" },
+      { "name": "recipient", "type": "address", "internalType": "address" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "bridgeTBTC",
+    "type": "function",
+    "inputs": [
+      { "name": "amount", "type": "uint256", "internalType": "uint256" },
+      { "name": "recipient", "type": "address", "internalType": "address" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "bridgeTBTCWithPermit",
+    "type": "function",
+    "inputs": [
+      { "name": "amount", "type": "uint256", "internalType": "uint256" },
+      { "name": "recipient", "type": "address", "internalType": "address" },
+      { "name": "deadline", "type": "uint256", "internalType": "uint256" },
+      { "name": "v", "type": "uint8", "internalType": "uint8" },
+      { "name": "r", "type": "bytes32", "internalType": "bytes32" },
+      { "name": "s", "type": "bytes32", "internalType": "bytes32" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "bridgeValidatorIDs",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "outputs": [{ "name": "", "type": "uint8", "internalType": "uint8" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "bridgeValidatorRemovalMode",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "bridgeValidators",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "bridgeValidatorsCount",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "btcDepositInitializationDisabled",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "btcDeposits",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "outputs": [
+      { "name": "", "type": "uint8", "internalType": "enum BitcoinBridge.BTCDepositState" }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "name": "confirmedUnlocks",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "disableBTCDepositInitialization",
+    "type": "function",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "disableERC20Token",
+    "type": "function",
+    "inputs": [{ "name": "ERC20Token", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "enableBTCDepositInitialization",
+    "type": "function",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "enableBridgeValidatorRemovalMode",
+    "type": "function",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "enableERC20Token",
+    "type": "function",
+    "inputs": [
+      { "name": "ERC20Token", "type": "address", "internalType": "address" },
+      { "name": "minERC20Amount", "type": "uint256", "internalType": "uint256" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "feeCollector",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "finalizeBTCBridging",
+    "type": "function",
+    "inputs": [
+      { "name": "btcDepositKey", "type": "uint256", "internalType": "uint256" },
+      { "name": "recipient", "type": "address", "internalType": "address" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "flatWithdrawalFees",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "initialize",
+    "type": "function",
+    "inputs": [
+      { "name": "_tbtcBridge", "type": "address", "internalType": "address" },
+      { "name": "_tbtcVault", "type": "address", "internalType": "address" },
+      { "name": "_tbtcToken", "type": "address", "internalType": "address" },
+      { "name": "_initialSequence", "type": "uint256", "internalType": "uint256" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "initializeBTCBridging",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "fundingTx",
+        "type": "tuple",
+        "components": [
+          { "name": "version", "type": "bytes4", "internalType": "bytes4" },
+          { "name": "inputVector", "type": "bytes", "internalType": "bytes" },
+          { "name": "outputVector", "type": "bytes", "internalType": "bytes" },
+          { "name": "locktime", "type": "bytes4", "internalType": "bytes4" }
+        ],
+        "internalType": "struct IBridgeTypes.BitcoinTxInfo"
+      },
+      {
+        "name": "reveal",
+        "type": "tuple",
+        "components": [
+          { "name": "fundingOutputIndex", "type": "uint32", "internalType": "uint32" },
+          { "name": "blindingFactor", "type": "bytes8", "internalType": "bytes8" },
+          { "name": "walletPubKeyHash", "type": "bytes20", "internalType": "bytes20" },
+          { "name": "refundPubKeyHash", "type": "bytes20", "internalType": "bytes20" },
+          { "name": "refundLocktime", "type": "bytes4", "internalType": "bytes4" },
+          { "name": "vault", "type": "address", "internalType": "address" }
+        ],
+        "internalType": "struct IBridgeTypes.DepositRevealInfo"
+      },
+      { "name": "recipient", "type": "address", "internalType": "address" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "minTBTCAmount",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "owner",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "pendingBTCWithdrawals",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "bytes32", "internalType": "bytes32" }],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "pendingOwner",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "percentWithdrawalFeeExempts",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "bytes32", "internalType": "bytes32" }],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "recoverSurplus",
+    "type": "function",
+    "inputs": [{ "name": "amount", "type": "uint256", "internalType": "uint256" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "refundAuthorizations",
+    "type": "function",
+    "inputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "reimbursementPool",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "removeBridgeValidator",
+    "type": "function",
+    "inputs": [{ "name": "validator", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "removePercentWithdrawalFeeExempt",
+    "type": "function",
+    "inputs": [{ "name": "recipient", "type": "bytes", "internalType": "bytes" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "removeRefundAuthorization",
+    "type": "function",
+    "inputs": [{ "name": "receiver", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "renounceOwnership",
+    "type": "function",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "sequence",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "tbtcRedeemer",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "tbtcToken",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "tbtcVault",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "address", "internalType": "contract ITBTCVault" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "transferOwnership",
+    "type": "function",
+    "inputs": [{ "name": "newOwner", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateFeeCollector",
+    "type": "function",
+    "inputs": [{ "name": "_feeCollector", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateFlatWithdrawalFee",
+    "type": "function",
+    "inputs": [
+      { "name": "token", "type": "address", "internalType": "address" },
+      { "name": "flatFee", "type": "uint256", "internalType": "uint256" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateMinERC20Amount",
+    "type": "function",
+    "inputs": [
+      { "name": "ERC20Token", "type": "address", "internalType": "address" },
+      { "name": "newMinERC20Amount", "type": "uint256", "internalType": "uint256" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateMinTBTCAmount",
+    "type": "function",
+    "inputs": [{ "name": "newMinTBTCAmount", "type": "uint256", "internalType": "uint256" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateReimbursementPool",
+    "type": "function",
+    "inputs": [{ "name": "_reimbursementPool", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateTBTCRedeemer",
+    "type": "function",
+    "inputs": [{ "name": "_tbtcRedeemer", "type": "address", "internalType": "address" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "updateWithdrawalFee",
+    "type": "function",
+    "inputs": [{ "name": "_withdrawalFee", "type": "uint256", "internalType": "uint256" }],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "validateAssetsUnlocked",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "entry",
+        "type": "tuple",
+        "components": [
+          { "name": "unlockSequenceNumber", "type": "uint256", "internalType": "uint256" },
+          { "name": "recipient", "type": "bytes", "internalType": "bytes" },
+          { "name": "token", "type": "address", "internalType": "address" },
+          { "name": "amount", "type": "uint256", "internalType": "uint256" },
+          { "name": "chain", "type": "uint8", "internalType": "uint8" }
+        ],
+        "internalType": "struct MezoBridge.AssetsUnlocked"
+      }
+    ],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  },
+  {
+    "name": "withdrawBTC",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "entry",
+        "type": "tuple",
+        "components": [
+          { "name": "unlockSequenceNumber", "type": "uint256", "internalType": "uint256" },
+          { "name": "recipient", "type": "bytes", "internalType": "bytes" },
+          { "name": "token", "type": "address", "internalType": "address" },
+          { "name": "amount", "type": "uint256", "internalType": "uint256" },
+          { "name": "chain", "type": "uint8", "internalType": "uint8" }
+        ],
+        "internalType": "struct MezoBridge.AssetsUnlocked"
+      },
+      { "name": "walletPubKeyHash", "type": "bytes20", "internalType": "bytes20" },
+      {
+        "name": "mainUtxo",
+        "type": "tuple",
+        "components": [
+          { "name": "txHash", "type": "bytes32", "internalType": "bytes32" },
+          { "name": "txOutputIndex", "type": "uint32", "internalType": "uint32" },
+          { "name": "txOutputValue", "type": "uint64", "internalType": "uint64" }
+        ],
+        "internalType": "struct BitcoinTx.UTXO"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "withdrawalFee",
+    "type": "function",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  }
+]

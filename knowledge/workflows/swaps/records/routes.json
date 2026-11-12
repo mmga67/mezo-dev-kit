@@ -48,24 +48,24 @@
     },
     {
       "id": "atomic-mixed-route",
-      "disposition": "unsupported-no-deployed-composer",
+      "disposition": "unsupported-generic-composition",
       "direct": false,
       "multiHop": false,
       "atomic": false,
       "rules": [
         "The basic and CL routers are separate destinations with incompatible route encodings and payer/custody behavior.",
-        "Do not compile a basic+CL candidate as one transaction without an evidenced deployed composer and reviewed command semantics.",
+        "Generic basic+CL composition remains unavailable. The separately indexed musdc-musd-musdt-atomic candidate owns the only private two-command recipe and its evidence; it does not admit arbitrary mixed routes.",
         "A sequential plan is multiple independently bounded transactions; re-quote and re-simulate after each confirmed/reconciled leg."
       ]
     },
     {
       "id": "universal-router-command-stream",
-      "disposition": "rejected-not-deployed",
+      "disposition": "rejected-unbounded-command-stream",
       "direct": false,
       "multiHop": false,
       "atomic": false,
       "rules": [
-        "No official current Mezo Universal Router address or command-byte ABI was established.",
+        "A reproduced candidate router does not establish a generic command API or current official application endorsement. Only the separately scoped private atomic recipe may use its exact deadline overload.",
         "Do not infer upstream command numbers, Permit2 semantics, balance flags, recipient sentinels, or protocol-family support.",
         "Unknown provider, route family, command, or entrypoint fails closed."
       ]

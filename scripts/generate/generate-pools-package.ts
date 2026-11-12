@@ -6,6 +6,7 @@ import { format } from "prettier";
 import { loadKnowledgeReference } from "../lib/knowledge-reference.ts";
 import { object, objects, text } from "../lib/json.ts";
 import { clMathModel } from "../lib/cl-math-model.ts";
+import { nativePoolModel } from "../lib/native-pool-model.ts";
 import { validateMusdtTokenEvidence } from "../../packages/contracts/tools/musdt-token-evidence.ts";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 if (process.argv.slice(2).some((arg) => arg !== "--check"))
@@ -66,7 +67,10 @@ if (
   throw new Error("invalid basic accounting generation");
 const musdt = await validateMusdtTokenEvidence(root);
 digest.update(musdt.digest);
+const native = await nativePoolModel(root);
+digest.update(native.digest);
 const model = {
+  nativePairs: native.pairs,
   cl: await clMathModel(root, await resource("protocols/pools", "pools-math")),
   feeIndexScale: constants.feeIndexScale,
   swapFeeDenominator: constants.swapFeeDenominator,

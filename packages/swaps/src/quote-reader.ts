@@ -216,10 +216,18 @@ function fees(
 /** Compare a bounded candidate set through existing source-verified reader ports. */
 export function createSwapQuoteReader(config: SwapQuoteReaderConfig): Readonly<SwapQuoteReader> {
   swapRequire(config.networkId === "mezo-mainnet", "InvalidInput", "quote sets require mainnet");
+  const concurrency = config.maxConcurrentCandidates ?? 1;
+  swapRequire(
+    Number.isSafeInteger(concurrency) && concurrency >= 1 && concurrency <= 16,
+    "InvalidInput",
+    "candidate concurrency must be an integer from 1 to 16",
+  );
   const { transport, basic, concentratedLiquidity } = config,
     network = getNetwork(config.networkId);
   return Object.freeze({
     async quote(input) {
+      const signal = input?.signal;
+      signal?.throwIfAborted();
       const request = normalize(input);
       const chainId = parseUint(await transport.getChainId()),
         initialHead = parseUint(await transport.getBlockNumber()),
@@ -249,21 +257,19 @@ export function createSwapQuoteReader(config: SwapQuoteReaderConfig): Readonly<S
         timestamp = parseUint(await transport.getBlockTimestamp(coordinate));
       const results: SwapQuoteCandidateResult[] = [];
       let attempted = 0;
-      for (const candidate of request.candidates) {
+      async function evaluate(candidate: SwapQuoteCandidate): Promise<SwapQuoteCandidateResult> {
+        signal?.throwIfAborted();
         const identity = { id: candidate.id, required: candidate.required };
         const reader = candidate.family === "basic" ? basic : concentratedLiquidity;
         if (reader === undefined) {
-          results.push(
-            Object.freeze({
-              ...identity,
-              status: "failed",
-              issue: Object.freeze({
-                code: "ReaderUnavailable",
-                message: "no reader configured for this candidate family",
-              }),
+          return Object.freeze({
+            ...identity,
+            status: "failed",
+            issue: Object.freeze({
+              code: "ReaderUnavailable",
+              message: "no reader configured for this candidate family",
             }),
-          );
-          continue;
+          });
         }
         attempted++;
         let stage: "QuoteUnavailable" | "InvalidQuote" = "QuoteUnavailable";
@@ -289,37 +295,43 @@ export function createSwapQuoteReader(config: SwapQuoteReaderConfig): Readonly<S
                     budget: candidate.budget,
                   }),
                 };
+          signal?.throwIfAborted();
           stage = "InvalidQuote";
           validateQuote(result.quote, candidate, request, coordinate, timestamp);
           const feeList = fees(result.quote, result.family);
-          results.push(
-            Object.freeze({
-              ...identity,
-              ...result,
-              fees: feeList,
-              status:
-                request.eligibility === "writer-compatible" && !result.quote.writeCompatible
-                  ? "ineligible"
-                  : "quoted",
-            }),
-          );
+          return Object.freeze({
+            ...identity,
+            ...result,
+            fees: feeList,
+            status:
+              request.eligibility === "writer-compatible" && !result.quote.writeCompatible
+                ? "ineligible"
+                : "quoted",
+          });
         } catch (cause) {
+          signal?.throwIfAborted();
           if (cause instanceof Error && cause.name === "AbortError") throw cause;
-          results.push(
-            Object.freeze({
-              ...identity,
-              status: "failed",
-              issue: Object.freeze({
-                code: stage,
-                message:
-                  stage === "InvalidQuote"
-                    ? "reader result failed quote-set validation"
-                    : "candidate reader failed",
-                cause,
-              }),
+          return Object.freeze({
+            ...identity,
+            status: "failed",
+            issue: Object.freeze({
+              code: stage,
+              message:
+                stage === "InvalidQuote"
+                  ? "reader result failed quote-set validation"
+                  : "candidate reader failed",
+              cause,
             }),
-          );
+          });
         }
+      }
+      for (let offset = 0; offset < request.candidates.length; offset += concurrency) {
+        signal?.throwIfAborted();
+        results.push(
+          ...(await Promise.all(
+            request.candidates.slice(offset, offset + concurrency).map(evaluate),
+          )),
+        );
       }
       const quoted = results.filter((result) => result.status !== "failed"),
         first = quoted[0]?.quote;
@@ -333,6 +345,7 @@ export function createSwapQuoteReader(config: SwapQuoteReaderConfig): Readonly<S
       const finalHead = parseUint(await transport.getBlockNumber()),
         finalBlock = await transport.getBlock(blockNumber),
         finalChain = parseUint(await transport.getChainId());
+      signal?.throwIfAborted();
       swapRequire(
         finalChain === chainId &&
           finalBlock !== null &&

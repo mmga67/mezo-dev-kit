@@ -1,5 +1,6 @@
 import * as AbiFunction from "ox/AbiFunction";
 import * as AbiEvent from "ox/AbiEvent";
+import * as AbiParameters from "ox/AbiParameters";
 
 import { parseAddress } from "./address.ts";
 import { EvmValueError } from "./errors.ts";
@@ -80,7 +81,8 @@ function scalar(type: string, value: unknown): AbiScalar {
  * This bounded codec rejects unsupported ABI types; use createAbiCodec for the
  * supported array/tuple surface. The ABI's provenance and target identity remain
  * with the caller's contract/domain owner.
- * @throws EvmValueError - InvalidAbi when the entry or arguments cannot be encoded.
+ * @throws EvmValueError - InvalidAbi for unsupported definitions or encoding failures;
+ * argument validation preserves representation codes such as InvalidAddress or InvalidInteger.
  */
 export function encodeFunctionData(entry: unknown, args: readonly AbiScalar[] = []): HexData {
   const abi = definition(entry);
@@ -106,23 +108,11 @@ export function decodeFunctionResult(entry: unknown, data: unknown): readonly Ab
   if (hex.length !== 2 + abi.outputs.length * 64)
     throw new EvmValueError("InvalidAbi", "result length");
   try {
-    const decoded: unknown = AbiFunction.decodeResult(abi, hex);
-    const values: readonly unknown[] =
-      abi.outputs.length === 0
-        ? []
-        : abi.outputs.length === 1
-          ? [decoded]
-          : Array.isArray(decoded)
-            ? decoded
-            : [];
+    const values = AbiParameters.decode(abi.outputs, hex, { checksumAddress: false });
     if (values.length !== abi.outputs.length) throw new EvmValueError("InvalidAbi", "result count");
     const normalized = values.map((value, i) => scalar(abi.outputs[i]?.type ?? "", value));
-    const encoded = AbiFunction.encodeData(
-      { ...abi, name: "validateResult", inputs: abi.outputs, outputs: [] },
-      normalized,
-    );
-    if (encoded.slice(10).toLowerCase() !== hex.slice(2))
-      throw new EvmValueError("InvalidAbi", "noncanonical result");
+    const encoded = AbiParameters.encode(abi.outputs, normalized);
+    if (encoded.toLowerCase() !== hex) throw new EvmValueError("InvalidAbi", "noncanonical result");
     return Object.freeze(normalized);
   } catch (cause) {
     if (cause instanceof EvmValueError) throw cause;

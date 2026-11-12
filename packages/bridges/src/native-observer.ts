@@ -497,6 +497,12 @@ function nativeObserver(
 ): Readonly<NativeDeliveryObserver> {
   const selected = NATIVE_ROUTES.find((r) => r.id === config.routeId);
   if (!selected) throw new NativeObserverError("UnknownRoute", "route", "unknown Native route");
+  if (!current && !selected.historicalObservation)
+    throw new NativeObserverError(
+      "UnknownRoute",
+      "route",
+      "this route requires the current Native observer",
+    );
   const route: Route = selected;
   requireEvidence(
     parseUint(config.sourceConfirmations) > 0n && parseUint(config.destinationConfirmations) > 0n,

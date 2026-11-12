@@ -15,6 +15,12 @@ explicit intermediate assets and a required output minimum. Basic and CL route
 encodings differ. The private CL reader traverses verified pool state within
 budgets; it does not assume an official Quoter address.
 
+[swapAtomicMixed](atomic.ts) executes the fixed mUSDC → MUSD → mUSDT recipe in
+one transaction. Supply the input in mUSDC units, the intermediate minimum in
+MUSD units and the final minimum in mUSDT units. Direct approval belongs to the
+atomic router. A reverted second leg rolls back both legs; gas is still spent.
+This private path requires qualified review before release.
+
 ## Continue across two transactions
 
 [mixed.ts](mixed.ts) separates `startMixedSwap` and `continueMixedSwap`.

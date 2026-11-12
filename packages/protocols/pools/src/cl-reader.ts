@@ -73,6 +73,8 @@ export function sortCLPoolKey(input: {
  * At most 16 supplied NFT IDs and 32 supplied ticks are accepted. Custody and
  * beneficial depositor remain distinct; absent membership leaves depositor unknown.
  * Inspect writeCompatible before preparing a writer action.
+ * Construction performs local configuration checks without RPC. Omitted NFT/tick
+ * selections are empty; returned counts do not imply complete position coverage.
  */
 export function createCLPoolReader(config: CLPoolReaderConfig): Readonly<CLPoolReader> {
   poolRequire(config.networkId === "mezo-mainnet", "InvalidInput", "CL pools require mainnet");
@@ -435,6 +437,10 @@ export function createCLPoolReader(config: CLPoolReaderConfig): Readonly<CLPoolR
           transport,
           coordinate,
           tokens: [token0, token1],
+          poolKey: key,
+          ...(config.getMezoClientVersion
+            ? { getMezoClientVersion: config.getMezoClientVersion }
+            : {}),
         }),
         coordinate,
         timestamp,

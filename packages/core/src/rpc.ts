@@ -7,6 +7,7 @@ import {
 } from "@mezo-dev-kit/evm";
 import type { CoreReadTransport, ReadCoordinate } from "./read-client.ts";
 import type { ExactTransaction, ExecutionSigner, ExecutionTransport } from "./execution-types.ts";
+import { scheduleRpcRequests } from "./rpc-scheduler.ts";
 
 /** A wallet/provider request boundary. The application owns URLs, credentials and cancellation. */
 export type RpcRequest = (input: {
@@ -72,10 +73,22 @@ export function transactionRpc(call: ExactTransaction): Readonly<Record<string, 
 export function createRpcTransport(config: {
   readonly id: string;
   readonly request: RpcRequest;
+  /** Maximum simultaneous provider requests for this transport; positive integer, default 8. */
+  readonly maxConcurrentRequests?: number;
+  /** Cancels queued/result work. The injected request still owns active I/O cancellation. */
+  readonly signal?: AbortSignal;
 }): Readonly<RpcTransport> {
-  const { request } = config;
-  if (typeof request !== "function" || typeof config.id !== "string" || config.id.length === 0)
+  if (
+    typeof config.request !== "function" ||
+    typeof config.id !== "string" ||
+    config.id.length === 0
+  )
     throw new TypeError("RPC transport requires id and request");
+  const request = scheduleRpcRequests(
+    config.request,
+    config.maxConcurrentRequests ?? 8,
+    config.signal,
+  );
   async function getBlock(number: bigint) {
     const raw = await request({
       method: "eth_getBlockByNumber",

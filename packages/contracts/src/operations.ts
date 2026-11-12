@@ -24,6 +24,8 @@ export interface VotingInterface {
   readonly contractId: ContractId;
   readonly listGetter: "poolVote" | "gaugeVote";
   readonly targetListSlot: string;
+  /** Compiler-proven, unpacked address slot; verify runtime before reading reward-token identity. */
+  readonly rewardTokenSlot: string;
 }
 /** Compiler storage profile only; verify the registered runtime before using it. */
 export function resolveVotingInterface(input: {
@@ -122,7 +124,11 @@ export interface ResolvedOperation {
   readonly functionAbi: ContractAbiEntry;
 }
 
-/** Curated receipt event, including operation events outside the legacy read projection. */
+/**
+ * Curated receipt event, including operation events outside the legacy read projection.
+ * Requires one exact name match; missing or overloaded names throw AbiUnavailable.
+ * For overloads, select the exact shape from the resolved read ABI instead.
+ */
 export function resolveEvent(
   input: ContractResolutionInput & { readonly eventName: string },
 ): ContractAbiEntry {
@@ -180,7 +186,11 @@ export function resolveRuntimeIdentity(
   return Object.freeze({ ...identity });
 }
 
-/** Curated ABI availability only; execution and protocol checks remain required. */
+/**
+ * Curated ABI availability only; execution and protocol checks remain required.
+ * Optional inputTypes matches the ordered ABI input type fields, not argument values.
+ * Missing or ambiguous signatures throw AbiUnavailable after deployment resolution.
+ */
 export function resolveOperation(
   input: ContractResolutionInput & {
     readonly functionName: string;

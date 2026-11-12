@@ -1,6 +1,17 @@
-# Deposit into the USDC lending vault
+# Read and use the USDC lending vault
 
-Start with [depositIntoVault](deposit.ts). Pass a [write connection](../SETUP.md),
+Start with [readVault](read.ts). Pass a Core RPC transport, an account, a maximum
+price age in seconds, and explicit preview asset/share quantities. Assets use
+mUSDC base units; shares use raw VaultV2 shares. Zero preview quantities are
+allowed, and an optional block number pins the read. No signer is needed.
+
+Inspect availability before using each snapshot group. `beneficialReceipts`
+already includes wallet receipts and account gauge stake; `receiptClaim` and
+`receiptAssets` express that same holding in shares and mUSDC. Direct wallet
+vault shares remain separate. The underlying lending position belongs to the
+adapter, and a conversion preview does not establish transaction capacity.
+
+For a deposit, use [depositIntoVault](deposit.ts). Pass a [write connection](../SETUP.md),
 operation ID, mUSDC asset base units and `VaultBounds`. A deposit exchanges assets
 for vault shares; the return value contains actual reconciled assets and shares.
 Approvals and the deposit each require consent.

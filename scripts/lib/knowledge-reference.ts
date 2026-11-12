@@ -1,4 +1,5 @@
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readGeneratorInput } from "./generator-inputs.ts";
+import { readdir, stat } from "node:fs/promises";
 import { dirname, extname, relative, resolve, sep } from "node:path";
 
 export interface KnowledgeReference {
@@ -153,7 +154,7 @@ export async function loadKnowledgeModule(
   const rootIndexPath = resolve(knowledgeRoot, "index.json");
 
   if (await isFile(rootIndexPath)) {
-    const rootIndex = parseJson(await readFile(rootIndexPath, "utf8"));
+    const rootIndex = parseJson((await readGeneratorInput(rootIndexPath)).toString("utf8"));
     if (
       isRecord(rootIndex) &&
       rootIndex.knowledgeVersion === "0.4" &&
@@ -176,7 +177,7 @@ export async function loadKnowledgeModule(
           !catalogRelation.startsWith(`..${sep}`),
         "root knowledge catalog path escapes knowledge",
       );
-      const catalog = parseJson(await readFile(catalogPath, "utf8"));
+      const catalog = parseJson((await readGeneratorInput(catalogPath)).toString("utf8"));
       assert(
         isRecord(catalog) && Array.isArray(catalog.modules),
         "root knowledge catalog is invalid",
@@ -205,7 +206,7 @@ export async function loadKnowledgeModule(
         `catalog index for '${moduleId}' escapes knowledge`,
       );
       assert(await isFile(indexPath), `catalog index for '${moduleId}' is missing`);
-      const index = parseJson(await readFile(indexPath, "utf8"));
+      const index = parseJson((await readGeneratorInput(indexPath)).toString("utf8"));
       assert(
         isKnowledgeModuleIndex(index, moduleId),
         `catalog index for '${moduleId}' has the wrong identity`,
@@ -217,7 +218,7 @@ export async function loadKnowledgeModule(
   const matches: LoadedKnowledgeModule[] = [];
 
   for (const indexPath of await findIndexes(knowledgeRoot, schemaRoot)) {
-    const index = parseJson(await readFile(indexPath, "utf8"));
+    const index = parseJson((await readGeneratorInput(indexPath)).toString("utf8"));
     if (isKnowledgeModuleIndex(index, moduleId)) {
       matches.push({ index, indexPath, directory: dirname(indexPath) });
     }
@@ -263,7 +264,7 @@ export async function loadKnowledgeReference(
 ): Promise<LoadedKnowledgeReference> {
   const reference = parseKnowledgeReference(referenceInput);
   const resolved = await resolveKnowledgeResource(repositoryRoot, reference);
-  const contents = await readFile(resolved.path, "utf8");
+  const contents = (await readGeneratorInput(resolved.path)).toString("utf8");
   const document = extname(resolved.path) === ".json" ? parseJson(contents) : contents;
   const value = selectKnowledgeValue(document, resolved.resource, reference);
   return { ...resolved, document, value };

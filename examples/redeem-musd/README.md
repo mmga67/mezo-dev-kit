@@ -3,7 +3,7 @@
 Redemption exchanges MUSD against the ordered trove queue; it is different from
 repaying your own borrowing position. Start with [redeemCollateral](redeem.ts).
 Supply a [write connection](../SETUP.md), operation ID, quote inputs, output
-bounds and an explicit `RedemptionSimulator`.
+bounds and an explicit `RedemptionOutputSimulator`.
 
 [redeemMusd](workflow.ts) shows the provided trace adapter. The application supplies
 requested MUSD base units, a maximum redemption rate scaled by 1e18, slippage in

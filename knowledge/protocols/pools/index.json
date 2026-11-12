@@ -212,6 +212,24 @@
         "pool-gauge-fees"
       ],
       "recordCollectionPointer": "/records"
+    },
+    {
+      "id": "pools-native-asset-workflows",
+      "role": "canonical-record",
+      "kind": "mezo-native-pool-writer-profile",
+      "path": "records/native-assets.json"
+    },
+    {
+      "id": "pools-native-observation",
+      "role": "evidence",
+      "kind": "mezo-native-pool-observation",
+      "path": "evidence/native-pools-2026-11-11.json"
+    },
+    {
+      "id": "pools-basic-router-source",
+      "role": "artifact",
+      "kind": "mezo-basic-router-source",
+      "path": "artifacts/basic-router-source.json"
     }
   ],
   "checks": [

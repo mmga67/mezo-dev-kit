@@ -61,7 +61,8 @@ function selector(value: unknown): `0x${string}` {
  *
  * @remarks
  * Methods verify registered roots, authority and discovered instances, and reconcile
- * stored/aggregate debt with bounded supplied or paged identities. A failed optional
+ * stored/aggregate debt with bounded explicitly supplied identities. Construction
+ * performs local network checks without RPC; there is no pagination or discovery. A failed optional
  * price read leaves debt available with health unavailable. The reader does not
  * claim exhaustive history or expose partner transaction writers.
  */

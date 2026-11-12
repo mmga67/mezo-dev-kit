@@ -13,8 +13,9 @@ test.for(NTT_ROUTES.map((r) => r.id))(
   async (routeId) => {
     const f = await nttTransferFixture(routeId),
       quote = await f.reader.quote(f.input);
-    expect(quote.source.transceiverIndex).toBe(1n);
-    expect(quote.instructions).toBe("0x01010101");
+    const mezoToken = routeId.startsWith("wormhole-ntt-mezo-");
+    expect(quote.source.transceiverIndex).toBe(mezoToken ? 0n : 1n);
+    expect(quote.instructions).toBe(mezoToken ? "0x01000101" : "0x01010101");
     expect(quote.nativeFee).toBe(0n);
     expect(quote.destinationAmount).toBe(f.input.amount);
     expect(quote.packedAmount).toBe((100_000_000n << 8n) | 8n);
@@ -236,3 +237,53 @@ test("a paused destination remains visible in quotes but prevents source custody
   });
   expect(f.sent).toHaveLength(0);
 });
+
+test.for(["wormhole-ntt-mezo-mezo-to-ethereum", "wormhole-ntt-mezo-ethereum-to-mezo"] as const)(
+  "MEZO %s prepares its own manager and separate token approval",
+  async (routeId) => {
+    const f = await nttTransferFixture(routeId);
+    const prepared = await f.writer.prepare({ operationId: routeId, quote: f.input });
+    expect(prepared.transaction.contractId).toBe("bridge.mezo-ntt-manager");
+    expect(prepared.transaction.to).toBe(f.source.manager.address);
+    expect(prepared.approval.token).toBe(f.route.source.token);
+    expect(createAbiCodec().decodeCalldata(f.source.transfer, prepared.transaction.data)[0]).toBe(
+      f.input.amount,
+    );
+    const resolver = createNttTokenTargetResolver(f.config);
+    await expect(
+      resolver({
+        contractId: "bridge.mezo-ntt-manager",
+        role: "ntt-source-token",
+        coordinate: prepared.quote.source.coordinate,
+      }),
+    ).resolves.toBe(f.route.source.token);
+    await expect(
+      resolver({
+        contractId: "bridge.musd-ntt-manager",
+        role: "ntt-source-token",
+        coordinate: prepared.quote.source.coordinate,
+      }),
+    ).rejects.toMatchObject({ code: "InvalidInput" });
+    await f.writer.submit(prepared, await f.writer.simulate(prepared));
+    expect(f.sent).toHaveLength(1);
+  },
+);
+
+test.for(["minters", "burners"] as const)(
+  "MEZO refuses lost Ethereum manager %s permission",
+  async (permission) => {
+    const f = await nttTransferFixture("wormhole-ntt-mezo-ethereum-to-mezo");
+    const entry = f.route.source.tokenPermissionAbi.find((e) => e.name === permission);
+    expect(entry).toBeDefined();
+    if (!entry) throw new Error("MEZO permission ABI missing");
+    const data = createAbiCodec().encodeFunction(entry, [f.source.manager.address]);
+    const read = f.source.transport.read.getMockImplementation()!;
+    f.source.transport.read.mockImplementation(async (call) =>
+      call.address === f.route.source.token && call.data === data
+        ? nttReturn(entry, [false])
+        : read(call),
+    );
+    await expect(f.reader.quote(f.input)).rejects.toMatchObject({ code: "InvalidConfiguration" });
+    expect(f.sent).toHaveLength(0);
+  },
+);

@@ -9,7 +9,8 @@ amount. A **base unit** is the smallest unit of an asset: with six decimal place
 `1_250_000n`. Keep these amounts as bigint; format them as strings for display.
 
 See the [representation contract](README.md#representation-contract) for input policy and
-[workspace setup](../../docs/reference/sdk.md) for imports.
+[application setup](../../docs/guides/MDK_CLI.md#guided-setup) for standalone artifacts.
+Contributors can use [workspace setup](../../docs/reference/sdk.md).
 
 On this page:
 
@@ -51,6 +52,12 @@ Validate user input, including ERC-55 when uppercase hex digits occur; return lo
 **Call:** `parseUserAddress(value, field?)`
 
 **Input → result:** `unknown → Address`
+
+For example, `parseUserAddress("0x1111111111111111111111111111111111111111")` returns that
+lowercase address. Both address parsers reject malformed input with `InvalidAddress` and default
+the error field to `"address"`. `parseUserAddress` also throws `InvalidChecksum` for an uppercase
+or mixed-case input that fails its checksum. Ask the user to correct that input; lowercasing it
+first would discard the check. Neither parser rejects the zero address or proves ownership.
 
 #### `formatChecksumAddress`
 
@@ -154,6 +161,17 @@ Convert canonical unsigned decimal text to base units without rounding.
 
 **Input → result:** `unknown, number → bigint`
 
+`decimals` must be an integer from 0 through 255; use the selected asset's verified precision.
+For example, `parseUnitsExact("1.25", 6)` returns `1_250_000n`. Input must be unsigned canonical
+decimal text: no whitespace, sign, leading integer zeros or exponent notation. Zero is allowed.
+The result has no implicit Solidity width bound; apply `parseUint` for a uint256 input and let the
+domain enforce positivity or other financial limits.
+
+Malformed text throws `InvalidAmount`. Too many fractional digits throw `ExcessPrecision`, even
+for `"1.2500000"` at six decimals. Correct the input instead of rounding silently. An invalid
+precision throws `InvalidDecimals` with field `"decimals"`; amount failures use `field`, default
+`"amount"`. See the [boundary example](#examples) for error handling.
+
 #### `formatUnitsExact`
 
 Format exact base units without localization or rounding.
@@ -161,6 +179,12 @@ Format exact base units without localization or rounding.
 **Call:** `formatUnitsExact(value, decimals)`
 
 **Input → result:** `bigint, number → string`
+
+Use the same precision as the parsed amount. For example, `formatUnitsExact(1_250_000n, 6)`
+returns `"1.25"`; trailing fractional zeros are removed. The result is exact decimal text without
+locale separators, abbreviation or exponent notation. Negative or non-bigint values throw
+`InvalidAmount`; invalid precision throws `InvalidDecimals`. Formatting does not validate an
+asset's identity or financial bounds.
 
 Widths are multiples of eight from 8 through 256. Invalid widths throw even for `isUint`. Decimals
 are integer configuration values from 0 through 255. Amounts are never JavaScript numbers. Parsers
@@ -239,18 +263,33 @@ The six-decimal precision is illustrative; obtain real asset precision from its 
 
 ## Errors and types
 
-`EvmValueError(code, field)` extends `Error` and exposes `code` and `field`. Codes:
-`InvalidAddress`, `InvalidChecksum`, `InvalidHash`, `InvalidHexData`, `InvalidRpcQuantity`,
-`InvalidInteger`, `InvalidBitWidth`, `InvalidDecimals`, `InvalidAmount`, `ExcessPrecision`. Raw
-inputs are omitted.
+`EvmValueError(code, field)` extends `Error` and exposes `code` and `field`. Branch on the class
+and code, not message text. Helpers omit raw inputs; use application-controlled field labels.
+
+| Code                                 | Meaning and caller action                                                                                                        |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `InvalidAddress`, `InvalidChecksum`  | Correct the address representation or user checksum; do not normalize away a failed checksum.                                    |
+| `InvalidHash`, `InvalidHexData`      | Require the documented hash length or complete byte pairs; a quantity is not byte data.                                          |
+| `InvalidRpcQuantity`                 | Reject nonminimal or malformed RPC quantity text and inspect the provider response.                                              |
+| `InvalidInteger`                     | Supply a nonnegative integer in the documented input form and within any selected width.                                         |
+| `InvalidBitWidth`, `InvalidDecimals` | Correct the caller's width or precision configuration.                                                                           |
+| `InvalidAmount`, `ExcessPrecision`   | Correct the unsigned decimal input or its precision; conversion never rounds.                                                    |
+| `InvalidAbi`                         | Check the exact ABI entry, argument order/types and canonical encoded payload; unsupported types cannot be coerced into support. |
+| `InvalidProxyCode`                   | The bytecode is not the supported minimal-proxy runtime; use the owning contract's format.                                       |
+
+Predicates return `false` for malformed values; `isUint` still throws `InvalidBitWidth` for invalid
+configuration. Parsers throw the relevant code. ABI helpers can propagate underlying representation
+codes such as `InvalidAddress`, `InvalidInteger`, `InvalidHash` or `InvalidHexData`; callers must
+not assume every decoding failure is `InvalidAbi`.
 
 At an established package boundary, use a predicate to preserve the domain's error or catch only
 `EvmValueError` and translate it. Unexpected errors remain visible; Core's stage/source
 classification and protocol failure codes keep their own owners. Field labels must stay under
 application control.
 
-Public types: `Address`, `Hash32`, `HexData`, `RpcQuantity`, `EvmValueErrorCode`. The first four are
-distinct branded string types.
+Public value types: `Address`, `Hash32`, `HexData`, `RpcQuantity`, `EvmValueErrorCode`. The first four
+are distinct branded string types. ABI types are `AbiScalar`, `AbiValue`, `AbiCodec`,
+`AbiIndexedHash` and `AbiEventValue`; none exposes an Ox implementation type.
 
 The [public export list](src/index.ts) and built declarations (`dist/index.d.ts`) define the exact
 callable surface. The ABI codecs are described below. No wallet, RPC client or writer is exported.
@@ -264,29 +303,45 @@ includes arrays, tuples or bytes. Supply the exact ABI entry from its owning reg
 
 ### `encodeFunctionData`
 
+Encode a scalar function call using one explicit ABI entry, such as a registry's `balanceOf` entry.
+
 **Call:** `encodeFunctionData(entry, args?)`
 
 **Input → result:** Explicit function ABI and `readonly AbiScalar[]` → `HexData`.
 
+Arguments default to `[]` and must match the entry's inputs in order. The result includes the
+function selector. See the [registry-backed call example](#example-encode-a-registry-call).
+
 ### `decodeFunctionResult`
+
+Decode return bytes against that entry's outputs; these are not transaction calldata.
 
 **Call:** `decodeFunctionResult(entry, data)`
 
 **Input → result:** Explicit function ABI and raw result → `readonly AbiScalar[]`, including
 zero/one-output functions.
 
+Inspect values in declared output order; small integers are also bigint. Wrong lengths, padding
+or trailing bytes reject instead of returning a partial result.
+
 ### `decodeEventLog`
+
+Decode a non-anonymous scalar event using its explicit ABI entry and RPC log data/topics.
 
 **Call:** `decodeEventLog(entry, { data, topics })`
 
 **Input → result:** Explicit event ABI and raw log → ordered `readonly AbiScalar[]`, or null for a
 different signature.
 
+Check for `null` before consuming the positional values. Invalid topic shape or a malformed matching
+log throws; it is not evidence of an unrelated event. This validates encoding, not the emitting
+address, block identity or finality; the owning reader must establish those.
+
 `AbiScalar` is bigint, boolean or an address. Supported types are address, bool, intN and uintN
 (8–256, multiples of eight). Small decoded integers become bigint. Tuples, arrays, strings, bytes,
 anonymous events, wrong argument counts, malformed matching logs and noncanonical outputs throw
-`EvmValueError("InvalidAbi", field)`. ABI ownership remains with Contracts; no Ox type crosses the
-public interface.
+`EvmValueError("InvalidAbi", field)` or a specific representation error listed above. ABI ownership
+remains with Contracts; no Ox type crosses the public interface.
 
 ### `createAbiCodec` — arrays, tuples and bytes
 
@@ -297,9 +352,41 @@ methods use positional `AbiValue` tuples/arrays, bigint integers, booleans and h
 extended codec supports address, bool, intN/uintN, bytes/bytesN, and nested fixed/dynamic arrays and
 tuples. The scalar functions above remain compatible. Strings and anonymous events are rejected.
 `decodeEvent` also rejects indexed bytes, arrays and tuples. A different event signature returns
-`null`; malformed matching data throws `InvalidAbi`.
+`null`; malformed matching data throws an `EvmValueError`.
+
+Construction accepts no configuration, performs no I/O and returns a frozen codec. Invalid
+definitions and values fail when a method is called. These methods preserve representation errors
+from their primitive validators as described under [errors and types](#errors-and-types).
+
+### `codec.encodeFunction` — construct calldata
+
+**Call:** `codec.encodeFunction(entry, args?) → HexData`
+
+Supply one explicit function entry and positional `AbiValue[]`; omitted arguments mean `[]`.
+Tuples and arrays remain positional arrays, not objects keyed by ABI names. The result contains
+the selector and canonical argument encoding. Unsupported types, incorrect counts, invalid values
+and the bounds below reject. See the [round-trip example](#example-inspect-encoded-arguments).
+
+### `codec.decodeFunction` — read return values
+
+**Call:** `codec.decodeFunction(entry, data) → readonly AbiValue[]`
+
+Supply the explicit function entry and raw return bytes. The result always follows output order,
+including `[]` for no outputs and an array for a single output. Use `decodeCalldata` for inputs.
+Noncanonical offsets, padding, trailing bytes and values outside the supported bounds reject.
+
+### `codec.decodeEvent` — read event values
+
+**Call:** `codec.decodeEvent(entry, { data, topics }) → readonly AbiValue[] | null`
+
+Supply a non-anonymous event entry and raw RPC log fields. A valid but different signature returns
+`null`; a matching event returns values in input order, combining indexed topics and non-indexed
+data. Missing or malformed topics reject. Indexed bytes, arrays and tuples require
+`decodeEventWithHashes`, because their original values cannot be decoded from the topic.
 
 ### `codec.decodeCalldata` — inspect call arguments
+
+**Call:** `codec.decodeCalldata(entry, data) → readonly AbiValue[]`
 
 `decodeCalldata` returns the declared input arguments, including an empty array for a zero-argument
 call. It verifies the exact function selector, canonical offsets/padding, argument values and
@@ -307,6 +394,8 @@ absence of trailing data. `decodeFunction` continues to decode return data; the 
 interchangeable.
 
 ### `codec.decodeEventWithHashes` — retain indexed hashes
+
+**Call:** `codec.decodeEventWithHashes(entry, { data, topics }) → readonly AbiEventValue[] | null`
 
 `decodeEventWithHashes` returns positional `AbiEventValue` entries. Ordinary fields remain
 `AbiValue`; indexed bytes, arrays and tuples become a frozen `AbiIndexedHash` object
@@ -324,6 +413,12 @@ must have canonical ABI encoding, including padding and trailing data. Field nam
 object keys: tuples always use declared positional order. ABI identity still belongs to Contracts;
 validation does not establish protocol semantics.
 
+Each call revalidates its ABI definition and values; mutable caller definitions are not cached.
+Decoders normalize values once, then verify their canonical encoding. This preserves the same
+size/work bounds and lowercase address results without repeated definition or checksum work.
+
+### Example: inspect encoded arguments
+
 Encode an approval and decode its arguments again. Supply a previously verified spender address;
 this excerpt constructs bytes without submitting them:
 
@@ -333,7 +428,13 @@ import { getTokenInterface } from "@mezo-dev-kit/contracts";
 
 const codec = createAbiCodec();
 
-const approve = getTokenInterface().find((entry) => entry.name === "approve");
+const approve = getTokenInterface().find(
+  (entry) => entry.type === "function" && entry.name === "approve",
+);
+
+if (!approve) {
+  throw new Error("missing canonical approve ABI");
+}
 
 declare const verifiedSpender: `0x${string}`;
 
@@ -346,6 +447,8 @@ console.log(calldata, argumentsFromTransaction);
 
 `argumentsFromTransaction` contains the spender and `12n` in ABI order. Encoding a call does not
 check the spender’s protocol role or grant token permission.
+
+### Example: encode a registry call
 
 Prepare a `balanceOf` call using the registry ABI, then decode a response supplied by your RPC
 integration. The block and address below are illustrative:
@@ -377,6 +480,8 @@ export const [balance] = decodeFunctionResult(abi, resultFromRpc);
 issue the RPC request, and a real read must use the selected deployment and coordinate.
 
 ## Standard minimal proxy runtime
+
+### `parseMinimalProxyImplementation`
 
 `parseMinimalProxyImplementation(value: unknown): Address` accepts only the 45-byte
 [standard ERC-1167 runtime](https://eips.ethereum.org/EIPS/eip-1167#specification) and returns the

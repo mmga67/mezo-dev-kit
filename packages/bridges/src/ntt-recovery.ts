@@ -166,7 +166,7 @@ function parseMessage(route: (typeof NTT_ROUTES)[number], value: unknown) {
   nttRequire(
     message.length === 292 && message.slice(130, 142) === "004f994e5454",
     "InvalidEvidence",
-    "only ordinary MUSD NTT messages are recoverable",
+    "only ordinary token-specific NTT messages are recoverable",
   );
   const data = message.slice(2);
   const sequence = parseUint(BigInt(`0x${data.slice(0, 64)}`), 64),
@@ -243,7 +243,7 @@ function verifyVaa(
  */
 export function createNttRecoveryWriter(config: NttRecoveryConfig): Readonly<NttRecoveryWriter> {
   const route = NTT_ROUTES.find((r) => r.id === config.routeId);
-  nttRequire(route, "UnknownRoute", "unknown MUSD NTT recovery route");
+  nttRequire(route, "UnknownRoute", "unknown NTT recovery route");
   const sourceAge = parseUint(config.maxSourceAgeBlocks),
     destinationAge = parseUint(config.maxDestinationAgeBlocks);
   const reader = createNttTransferReader(config);

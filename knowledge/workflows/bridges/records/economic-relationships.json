@@ -10,8 +10,8 @@
   "reviewAfter": null,
   "scope": {
     "purpose": "economic composition; source scope is inherited separately from each basis reference",
-    "reviewAcceptedOn": "2026-10-09",
-    "reviewAcceptance": "Human approval of composition boundaries, relationship classifications and evidence dispositions; underlying claims retain their individual qualification and source scope."
+    "reviewAcceptedOn": "2026-11-12",
+    "reviewAcceptance": "Human acceptance of the November 12 published-product availability correction and its custody/entry distinction. The October 9 acceptance of composition boundaries, relationship classifications and evidence dispositions remains limited to its earlier scope. Underlying claims retain their individual qualification and source scope; neither review renews module evidence or qualifies current execution."
   },
   "limitations": [
     "Review accepts this composition inventory and its explicit gaps. Evidence maturity remains candidate; acceptance does not independently verify the referenced models, published descriptions or unqualified claims.",
@@ -54,11 +54,16 @@
         {
           "moduleId": "workflows/bridges",
           "resourceId": "bridge-economic-docs-2026-10-08"
+        },
+        {
+          "moduleId": "workflows/bridges",
+          "resourceId": "bridge-bitcoin-entry-guidance-2026-11-12"
         }
       ],
       "limitations": [
         "Published architecture is described in the human map; indexed custody, representation and inbound stage qualification remains open.",
-        "Published architecture only; complete stage-specific deployment and delivery qualification is pending."
+        "Published architecture only; complete stage-specific deployment and delivery qualification is pending.",
+        "Historical custody stage: Mezo documentation states direct Bitcoin-wallet deposits closed October 13, 2026. This relationship does not establish an available Mezo deposit entry point; November 12 acceptance covers the published-availability correction only."
       ]
     },
     {
@@ -141,11 +146,16 @@
         {
           "moduleId": "workflows/bridges",
           "resourceId": "bridge-economic-docs-2026-10-08"
+        },
+        {
+          "moduleId": "workflows/bridges",
+          "resourceId": "bridge-bitcoin-entry-guidance-2026-11-12"
         }
       ],
       "limitations": [
         "The recorded native bridge historical slice does not qualify inbound BTC delivery.",
-        "Published architecture only; complete stage-specific deployment and delivery qualification is pending."
+        "Published architecture only; complete stage-specific deployment and delivery qualification is pending.",
+        "The November 12 published guidance directs new BTC entry through Ethereum tBTC. Acceptance covers this product description and does not establish current execution readiness."
       ]
     },
     {

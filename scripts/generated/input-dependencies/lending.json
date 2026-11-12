@@ -1,0 +1,23 @@
+{
+  "output": "packages/protocols/musdc-lending/src/model.generated.ts",
+  "inputs": [
+    "knowledge/contracts/artifacts/read-runtime/lending-mainnet.json",
+    "knowledge/contracts/index.json",
+    "knowledge/contracts/records/deployments.json",
+    "knowledge/index.json",
+    "knowledge/networks/index.json",
+    "knowledge/prices/index.json",
+    "knowledge/protocols/lending/musdc/evidence/fixed-block-state-2026-08-23.json",
+    "knowledge/protocols/lending/musdc/index.json",
+    "knowledge/protocols/lending/musdc/records/formulas.json",
+    "knowledge/protocols/lending/musdc/records/market.json",
+    "knowledge/records/modules.json",
+    "knowledge/workflows/bridges/evidence/musd-ntt-mainnet-2026-08-18.json",
+    "knowledge/workflows/bridges/evidence/native-delivery-2026-09-12.json",
+    "knowledge/workflows/bridges/evidence/native-mainnet-2026-08-18.json",
+    "knowledge/workflows/bridges/evidence/native-transfer-2026-09-15.json",
+    "knowledge/workflows/bridges/evidence/ntt-transfer-2026-09-13.json",
+    "knowledge/workflows/bridges/index.json",
+    "knowledge/workflows/bridges/records/assets.json"
+  ]
+}

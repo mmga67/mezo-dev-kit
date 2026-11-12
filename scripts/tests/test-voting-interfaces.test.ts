@@ -12,6 +12,9 @@ test("compiler profiles retain three separate voters and exact embedded reward c
   const result = await generateVotingInterfaces(root);
   expect(Object.keys(result.voters).sort()).toEqual(["boost", "pools", "validator"]);
   expect(Object.keys(result.rewards).sort()).toEqual(["bribe", "fees"]);
+  for (const voter of Object.values(result.voters)) {
+    expect(object(voter, "voter").rewardTokenSlot).toBe("153");
+  }
 });
 test.for(["source bytes", "storage slot", "immutable binding", "child executable"] as const)(
   "rejects altered %s before generating a voting profile",

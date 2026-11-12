@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { createContractRegistry, getTokenInterface, resolveEvent } from "@mezo-dev-kit/contracts";
+import {
+  createContractRegistry,
+  getNativeAssetProfile,
+  getTokenInterface,
+  resolveEvent,
+} from "@mezo-dev-kit/contracts";
 import type { ExecutionReceipt } from "@mezo-dev-kit/core";
 import type { CLGaugeState } from "../src/index.ts";
 import { lockFixture, zero } from "./lock-fixture.ts";
@@ -190,4 +195,129 @@ export function clGaugeClaimSettlement(): {
     ),
   ];
   return { before, after, gasFee, action: "claim-reward" as const, receipt: { ...receipt, logs } };
+}
+
+/** Synthetic withdrawal with BTC fees, MEZO fees and MEZO rewards in the same transaction. */
+export function clGaugeNativeWithdrawal(): {
+  before: CLGaugeState;
+  after: CLGaugeState;
+  receipt: ExecutionReceipt;
+  gasFee: bigint;
+  action: "unstake";
+} {
+  const original = clGaugeClaimSettlement(),
+    s = original.before;
+  const btc = getNativeAssetProfile({ networkId: "mezo-mainnet", asset: "btc" }).tokenAddress;
+  const before: CLGaugeState = {
+    ...s,
+    pool: {
+      ...s.pool,
+      key: { ...s.pool.key, token0: btc, token1: s.reward.target.address },
+      token0: {
+        ...s.pool.token0,
+        target: { ...s.pool.token0.target, address: btc },
+        balance: 1000n,
+      },
+      token1: {
+        ...s.pool.token1,
+        target: { ...s.pool.token1.target, address: s.reward.target.address },
+        balance: 100n,
+      },
+    },
+  };
+  const position = {
+    ...before.position,
+    owner: before.pool.account,
+    staked: false,
+    tokensOwed0: 0n,
+    tokensOwed1: 0n,
+  };
+  const after: CLGaugeState = {
+    ...original.after,
+    staked: false,
+    position,
+    reward: { ...before.reward, balance: 135n },
+    pool: {
+      ...before.pool,
+      coordinate: original.after.pool.coordinate,
+      positions: [position],
+      stakedLiquidity: 64n,
+      ownedCount: 1n,
+      gauge: before.pool.gauge ? { ...before.pool.gauge, stakeCount: 0n } : null,
+      ticks: before.pool.ticks.map((t) => ({ ...t, stakedLiquidityNet: t.tick < 0 ? 64n : -64n })),
+      nativeBalance: 985n,
+      token0: { ...before.pool.token0, balance: 985n },
+      token1: { ...before.pool.token1, balance: 135n },
+      poolBalance0: 998n,
+      poolBalance1: 997n,
+    },
+  };
+  const receipt = original.receipt,
+    logs: unknown[] = [...receipt.logs];
+  const event = (
+    contract: typeof before.contract,
+    address: `0x${string}`,
+    name: string,
+    args: readonly (bigint | `0x${string}`)[],
+  ) =>
+    logs.push(
+      fixtureLog(
+        resolveEvent({
+          ...before.pool.coordinate,
+          contractId: contract.contractId,
+          eventName: name,
+        }),
+        address,
+        args,
+        receipt,
+        logs.length,
+      ),
+    );
+  event(before.contract, before.gauge, "Withdraw", [before.pool.account, 1n, 64n]);
+  event(before.pool.manager, before.pool.manager.address, "Transfer", [
+    before.gauge,
+    before.pool.account,
+    1n,
+  ]);
+  event(before.pool.manager, before.pool.manager.address, "Approval", [before.gauge, zero, 1n]);
+  event(before.pool.manager, before.pool.manager.address, "Collect", [
+    1n,
+    before.pool.account,
+    2n,
+    3n,
+  ]);
+  event(before.pool.implementation, before.pool.pool, "Burn", [
+    before.gauge,
+    -60n,
+    60n,
+    0n,
+    0n,
+    0n,
+  ]);
+  event(before.pool.implementation, before.pool.pool, "Collect", [
+    before.gauge,
+    before.pool.account,
+    -60n,
+    60n,
+    2n,
+    3n,
+  ]);
+  const transfer = getTokenInterface().find(
+    (row) => row.type === "event" && row.name === "Transfer",
+  );
+  assert(transfer);
+  for (const [token, amount] of [
+    [btc, 2n],
+    [before.reward.target.address, 3n],
+  ] as const)
+    logs.push(
+      fixtureLog(
+        transfer,
+        token,
+        [before.pool.pool, before.pool.account, amount],
+        receipt,
+        logs.length,
+      ),
+    );
+  return { before, after, receipt: { ...receipt, logs }, gasFee: 17n, action: "unstake" as const };
 }

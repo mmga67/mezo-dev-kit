@@ -2,28 +2,31 @@
 
 Use `@mezo-dev-kit/swaps` to estimate how many tokens a swap may return, compare routes supplied by
 your application, and prepare transactions for supported tokens. The package has separate basic-pool
-and concentrated-liquidity readers and writers.
+and concentrated-liquidity readers and writers, plus a bounded atomic recipe combining both pool types.
 
 A **route** is the sequence of pools a swap passes through. Each step is a **hop**: A → B is one
 hop; A → B → C is two. An **exact-input** swap specifies how much of the input token to spend. A
 **quote** estimates the resulting output using pool state at one block.
 
-| If you want to…                         | Start with                                                |
-| --------------------------------------- | --------------------------------------------------------- |
-| Estimate a basic-pool route             | `createBasicSwapReader` and `reader.quote`                |
-| Estimate a concentrated-liquidity route | `createCLSwapReader` and an explicit traversal budget     |
-| Compare a set of routes                 | `createSwapQuoteReader` from `@mezo-dev-kit/swaps/quotes` |
-| Prepare a transaction                   | The basic or CL writer from `@mezo-dev-kit/swaps`         |
+| If you want to…                          | Start with                                                   |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| Estimate a basic-pool route              | `createBasicSwapReader` and `reader.quote`                   |
+| Estimate a concentrated-liquidity route  | `createCLSwapReader` and an explicit traversal budget        |
+| Compare a set of routes                  | `createSwapQuoteReader` from `@mezo-dev-kit/swaps/quotes`    |
+| Quote or execute the fixed atomic recipe | `createAtomicMixedSwapReader`, `createAtomicMixedSwapWriter` |
+| Prepare a transaction                    | The basic or CL writer from `@mezo-dev-kit/swaps`            |
 
-Import readers and comparison helpers from `@mezo-dev-kit/swaps/quotes`. The root entrypoint also
-exports writers. These amount-specific observations use `sourceClass: "dex-execution-quote"`; they
+Import readers and comparison helpers from `@mezo-dev-kit/swaps/quotes`.
+`createSwapQuoteReader` and its comparison types exist only on that subpath; the root exports
+basic/CL and bounded atomic readers, writers and execution target resolvers. These amount-specific observations use `sourceClass: "dex-execution-quote"`; they
 describe swap estimates rather than protocol oracle prices.
 
 Amounts are bigint base units of the corresponding token. A **coordinate** records network, chain,
 block number and block hash. **Writer compatibility** means the route fits the private writer’s
 checked token profile; it does not mean a transaction has passed simulation.
 
-See the [swap walkthrough](../../examples/swap-tokens/README.md) for complete setup and
+See [standalone application setup](../../docs/guides/MDK_CLI.md#guided-setup),
+the [swap walkthrough](../../examples/swap-tokens/README.md) for complete setup and
 [package scope](README.md) for current mainnet/private limits.
 [Pools](../protocols/pools/REFERENCE.md) owns pool discovery and accounting;
 [Core](../core/REFERENCE.md#transaction-execution) owns submission and durable records.
@@ -35,7 +38,9 @@ On this page:
 - [Bounded read-only candidate comparison](#bounded-read-only-candidate-comparison)
 - [Exact-input writer](#exact-input-writer)
 - [CL exact-input writer](#cl-exact-input-writer)
+- [Bounded atomic mixed swap](#bounded-atomic-mixed-swap)
 - [Separate basic/CL continuation example](#separate-basiccl-continuation-example)
+- [Canonical inputs and ownership](#canonical-inputs-and-ownership)
 
 ## Routes and quotes
 
@@ -63,6 +68,10 @@ Create the reader once with the registry, transport and pool reader used by your
 | `registry`  | Contracts registry               |
 | `transport` | Core `RpcTransport`              |
 | `pools`     | Verified Pools `BasicPoolReader` |
+
+Construction performs local checks without RPC. Both family readers use
+[Core's `createRpcTransport`](../core/REFERENCE.md#createrpctransport) and the corresponding public
+Pools reader; endpoint selection, timeouts and retries stay with the application.
 
 ### `BasicSwapReader.quote` — estimate the output
 
@@ -170,13 +179,19 @@ and output token. It validates shape and continuity; candidate selection must al
 caller's allowlist. Basic tuples and CL paths are separate formats. No atomic mixed router is
 assumed.
 
-### `createCLSwapReader` and `CLSwapReader.quote`
+<a id="createclswapreader-and-clswapreaderquote"></a>
+
+### `createCLSwapReader` — configure CL quotes
 
 Configure a CL pool reader, then quote an explicit route with limits on how much tick data may be
 traversed.
 
 `createCLSwapReader({networkId, registry, transport, pools}): CLSwapReader` requires mainnet,
-Contracts registry, Core transport and a verified Pools `CLPoolReader`. Its
+Contracts registry, Core transport and a verified Pools `CLPoolReader`. Construction performs no
+RPC or signing.
+
+### `CLSwapReader.quote` — estimate a bounded CL route
+
 `quote(input: CLSwapQuoteInput)` takes `route`, `intermediateAssets`, `account`, positive
 signed-int256 `amountIn`, bigint `maxAgeBlocks`, optional `blockNumber`, and an explicit
 `budget: CLSwapBudget`:
@@ -293,15 +308,22 @@ methods `getChainId`, `getBlockNumber`, `getBlock`, `getBlockTimestamp`, and opt
 `concentratedLiquidity` readers. Use the source-verified factories in this package: the comparator
 validates request identity and result consistency but does not independently reproduce arbitrary
 injected readers' discovery or math. RPC endpoints, timeouts and cancellation remain
-application-owned. Calls are sequential, bounded by candidate count and the existing per-route/CL
-budgets; there are no retries, graph search, signer calls or background workers. An application
-`AbortError` propagates and stops evaluation; it is not converted into an optional candidate
-failure. Other reader failures retain their causes.
+application-owned. `maxConcurrentCandidates` is an optional integer from 1 to 16,
+default 1 to preserve serial custom-reader behavior. Set it to a small bound such
+as 4 when the injected readers support concurrent use. Groups preserve candidate
+input order and deterministic ranking; per-route/CL budgets remain in force.
+There are no retries, graph search, signer calls or background workers. An application
+`AbortError` propagates and prevents later groups; it is not converted into an optional
+candidate failure. Already-started readers own active I/O cancellation. Other reader
+failures retain their causes.
 
 ### `SwapQuoteReader.quote` — compare supplied candidates
 
 Choose required candidates when a missing result must prevent selection of a best route. Optional
 failures remain visible while allowing a partial comparison.
+
+An optional `signal` stops scheduling further groups and discards results after
+cancellation. The injected reader/request functions own cancellation of active I/O.
 
 `quote(input: SwapQuoteRequest): Promise<SwapQuoteResult>` requires distinct nonzero
 `tokenIn`/`tokenOut`, nonzero `account`, positive bigint `amountIn`, nonnegative bigint
@@ -443,12 +465,32 @@ selected estimate.
 
 ## Exact-input writer
 
+### Native BTC and MEZO routes
+
+Pass a Pools reader configured with `getMezoClientVersion` for the exact
+[native pool keys](../protocols/pools/REFERENCE.md#native-btc-and-mezo-pools).
+Both directions through each admitted key are eligible, and CL paths can combine eligible keys
+within the existing three-hop and intermediate-asset limits. The quote is still a bounded estimate;
+funding, current allowance, liveness and exact-call simulation determine whether it can execute.
+Without that callback native paths remain quotable and read-only. Client version is an assertion,
+and historical native execution before the profile observation is unqualified.
+
+The writers send zero `value` and require the input-token authorization to the selected router.
+Native BTC/MEZO grants are not unlimited ERC20 allowances: delegated payment consumes the grant.
+For any route containing BTC, including an intermediate CL hop, supply positive `sourceGasReserve`
+in the writer bounds. The pre-transaction wallet must cover that reserve plus BTC input, if any;
+future output cannot fund prepaid gas. The signer still owns fee estimation and fee limits.
+For basic routes also inject `transport` into the writer to validate receipt gas. CL router native
+custody must be zero before and after the operation; intermediate BTC is attributed by its exact
+incoming and outgoing token transfers. Pool principal, output, fees and wallet gas are separate.
+Payable funding, native sweeps and arbitrary router commands are not constructed.
+
 ### `createBasicSwapWriter` — configure execution
 
 A writer prepares fresh state, simulates the exact call, submits once, and verifies the confirmed
 outcome. Approvals are separate transactions.
 
-`createBasicSwapWriter({reader, pools, execution}): BasicSwapWriter` consumes the quote reader, the
+`createBasicSwapWriter({reader, pools, execution, transport?}): BasicSwapWriter` consumes the quote reader, the
 same verified pool reader and a configured Core `ExecutionClient`. The account is the sender and
 final recipient. The Router receives zero native value. Use Pools' `createBasicPoolTargetResolver`
 in Core for the selected pool's explicit token approval targets; use Tokens' `createApprovalWriter`
@@ -464,14 +506,18 @@ bigint `maxDeadlineSeconds`. The minimum must not exceed the current estimate. T
 strictly future and within the caller's maximum horizon. Both minimum output and deadline are
 encoded on-chain.
 
-### `prepare`
+<a id="prepare"></a>
+
+### `writer.prepare`
 
 `quote` is a `BasicSwapQuoteInput`, so preparation reads current values. Returns `PreparedBasicSwap`
 after validating compatibility, bounds, account and input balance.
 
 **Call:** `prepare({operationId, quote, bounds})`
 
-### `simulate`
+<a id="simulate"></a>
+
+### `writer.simulate`
 
 Requires a preparation from this writer and sufficient allowance. Returns Core
 `SimulatedTransaction`; decodes exact route amounts and checks output minimums in initial and final
@@ -479,14 +525,18 @@ simulation.
 
 **Call:** `simulate(prepared)`
 
-### `submit`
+<a id="submit"></a>
+
+### `writer.submit`
 
 Requires the matching owned simulation. Fresh quote, allowance, balance, deadline,
 destination/calldata and age must pass before Core submission. Returns `SubmissionRecord`.
 
 **Call:** `submit(prepared, simulated)`
 
-### `reconcile`
+<a id="reconcile"></a>
+
+### `writer.reconcile`
 
 Validates durable intent, confirmed canonical receipt, per-hop gross input/output and fee events,
 token transfers, segregated fee payment, reserve/supply/LP changes and wallet deltas. Returns
@@ -564,7 +614,8 @@ receipt failures retain Core's lifecycle distinctions.
 Use the reconciled outcome to report what the account received.
 
 `BasicSwapOutcome` contains actual bigint `amountIn`, `amountOut`, each-hop `amounts`, each-hop
-input-asset `fees`, and receipt `coordinate`. Reconciliation uses the preceding block and receipt
+input-asset `fees`, `gasFee` and receipt `coordinate`. The gas fee is a verified bigint in BTC base units
+when receipt transport is supplied, or `null` for an ERC20-only caller that omitted it. Reconciliation uses the preceding block and receipt
 block. Other activity affecting the same wallet or pool in that block can produce a reconciliation
 mismatch requiring investigation. Do not treat a receipt alone as accepted output.
 
@@ -586,6 +637,9 @@ retrying. Exported types also include `BasicSwapHop`, `BasicSwapQuoteInput`, `Ba
 `BasicSwapReader`, `BasicSwapBounds`, `PreparedBasicSwap`, `BasicSwapOutcome`, and
 `BasicSwapWriter`.
 
+`SwapError` has no package-defined JSON serializer. Candidate comparison has its own typed
+`SwapQuoteIssue` results; their optional causes are diagnostic data, not presentation-safe output.
+
 ## CL exact-input writer
 
 ### `createCLSwapWriter` — prepare a CL transaction
@@ -604,7 +658,7 @@ on-chain. Both the original quote TTL and writer age bound apply.
 The prepared call retains its quote, bounds, approval plan and exact transaction.
 
 `PreparedCLSwap` contains `quote`, frozen `bounds`, Tokens `approval` plan, and exact zero-value
-`transaction`. Writer assets are MUSD, mUSDC and mUSDT, with each used token generation and
+`transaction`. Writer assets are MUSD, mUSDC and mUSDT, plus the bounded native keys above, with each used token generation and
 precision verified through Pools. Other CL routes remain quotable without writer compatibility. The
 router's native balance must be zero before execution because `refundBTC` would otherwise transfer
 unrelated custody. Direct self recipient, sufficient wallet input and explicit deadline/output
@@ -678,6 +732,104 @@ This excerpt creates a preparation only. Its minimum retains 99% of the estimate
 policy. `minAmountOut` is the CL field name; the basic writer uses `amountOutMinimum`. Confirm
 approvals and obtain consent before continuing the writer lifecycle.
 
+## Bounded atomic mixed swap
+
+The root entrypoint exposes one private recipe: **mUSDC → MUSD → mUSDT**, using
+CL spacing 10 followed by the basic stable pool. `AtomicMixedSwapInput.recipe`
+must be `"musdc-musd-musdt-atomic"`. Other routes, reversed routes, native value,
+optional-revert commands, exact output and arbitrary command streams are unavailable.
+These exports are not part of `/quotes` candidate ranking.
+
+### `createAtomicMixedSwapReader` — quote both legs at one coordinate
+
+Configure `networkId: "mezo-mainnet"`, `registry`, `transport`, an ordinary
+`concentratedLiquidity: CLSwapReader` and `basic: BasicSwapReader`.
+Construction performs no RPC. `AtomicMixedSwapReader.quote(input)` takes the
+recipe, account, positive `amountIn` below 2^255, `maxAgeBlocks`, the existing
+finite CL traversal `budget`, and optional `blockNumber`.
+The caller cannot be the router's reserved `address(2)` recipient sentinel.
+
+The reader verifies the reproduced router runtime, both registered factory roots,
+immutable factory/init-code-hash bindings, pool keys and token generations. It
+rejects a basic pool whose raw balances differ from its reserves: the router's
+prepaid branch consumes balance minus reserve, so an existing donation could be
+mistaken for this operation's input. The qualification floor is an observation
+boundary, not a deployment activation claim.
+
+`AtomicMixedSwapQuote` contains the coordinate/timestamp, account, recipe, input,
+`estimatedIntermediateAmount`, `estimatedAmountOut`, age/budget, bounded router
+profile and both ordinary leg quotes. Those leg quotes supply pool calculations;
+they are not separately prepared transactions. `inputToken.allowance` belongs to
+the **atomic router**. `routerBalances` records mUSDC, MUSD and mUSDT custody in
+that order, and `routerNativeBalance` records gas-currency custody. None is output
+belonging to the caller.
+
+| Value                                                  | Unit                                                     |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| `amountIn`                                             | mUSDC base units, 6 decimals                             |
+| `estimatedIntermediateAmount`, `minIntermediateAmount` | MUSD base units, 18 decimals                             |
+| `estimatedAmountOut`, `minAmountOut`                   | mUSDT base units, 6 decimals                             |
+| `deadline`, `maxDeadlineSeconds`                       | Absolute Unix seconds and maximum duration, respectively |
+| `maxAgeBlocks`, `maxBlockAge`                          | Block counts                                             |
+| `gasFee`                                               | Native gas-currency base units                           |
+
+### `createAtomicMixedSwapWriter` — execute the fixed recipe
+
+Supply the atomic `reader`, `basic: BasicPoolReader`,
+`concentratedLiquidity: CLPoolReader`, `transport` and Core `execution`.
+Configure Core's resolver with
+`createAtomicMixedSwapTargetResolver({ reader, input })`. It verifies the atomic
+router destination and the fixed input-token approval role through the registered
+factory root at the requested coordinate; unrelated roles reject.
+
+`AtomicMixedSwapWriter.prepare` adds `operationId` and `AtomicMixedSwapBounds` to
+the quote input. Bounds require positive `minIntermediateAmount`, positive
+`minAmountOut`, an absolute future `deadline`, positive `maxDeadlineSeconds` and
+`maxBlockAge`. It checks wallet funds and current estimates, then returns
+`PreparedAtomicMixedSwap` with the quote, frozen bounds, exact value-zero
+transaction and separate `approval` plan. Confirm required approval and prepare
+again; the swap writer never submits approval itself.
+
+Only two mandatory-success commands are encoded. The CL output recipient is the
+verified basic pool. Its prepaid input sentinel is zero; the final recipient is
+the caller. The SDK requires direct input-token allowance to the atomic router
+before simulation and submission and never prepares Permit2 grants. **The
+deployed router still contains a Permit2 fallback.** Direct allowance is a checked
+preflight policy, not an on-chain prohibition against that fallback after a race.
+
+`simulate` requires this writer's original preparation and checks the exact call.
+The execute method returns no bytes; simulation does not return an output amount.
+`submit` requires the matching writer-owned simulation, rechecks identity,
+allowance, estimates, age and bounds, and uses Core's final exact simulation before
+signing. Both output minima and the deadline are enforced inside the transaction.
+
+### Atomic outcomes, failures and recovery
+
+`reconcile` accepts a validated persisted preparation and Core record. A
+`ReconciledAtomicMixedSwap` contains the confirmed receipt and
+`AtomicMixedSwapOutcome`: input, intermediate and final amounts, gas fee, both
+post-state pool snapshots and `boundsSatisfied`. Reconciliation compares the
+receipt predecessor quote with CL ticks/liquidity/fees and basic reserves/fees,
+exact token transfer edges, wallet principal and gas. The wallet receives no
+intermediate MUSD. Router token/native custody must remain unchanged, including
+pre-existing balances. Another operation affecting those balances in the same
+block can cause conservative rejection; receipt success alone is insufficient.
+
+`UnavailableRoute` covers unsupported recipes, generations and donated balances;
+`InconsistentQuote` covers mismatched coordinates/results; `BoundExceeded`
+covers funds, minima, deadlines and age; `ApprovalRequired` requires a separate
+approval and new preparation. Foreign objects reject with `InvalidInput`.
+Settlement mismatches use `ReconciliationMismatch`; Core/provider failures can
+propagate independently.
+
+A confirmed revert rolls back both swap legs and token transfers, while gas is
+spent. An uncertain submission is still unresolved: retain the original intent,
+preparation and Core journal, inspect the existing transaction, and reconcile it
+before deciding on another operation. Do not automatically resubmit on timeout.
+The [atomic example](../../examples/swap-tokens/atomic.ts) shows public API
+composition. Isolated fork evidence does not establish a supported production
+release or native BTC/MEZO engine behavior.
+
 ## Separate basic/CL continuation example
 
 [`examples/mixed-recovery.ts`](examples/mixed-recovery.ts) is application code, not a package export
@@ -704,3 +856,17 @@ intent control and retention of both legs' Core records. Wallet tokens remain fu
 checkpoint does not reserve them against other operations. Two transactions carry independent
 failure and price exposure; no cross-family atomicity or native BTC/MEZO engine guarantee is
 established.
+
+## Canonical inputs and ownership
+
+Swaps composes public Contracts operation/role interfaces, Pools discovery/math and Core
+execution. The indexed swap workflow owns route encoding and execution semantics; Pools and its
+generated projection own pool math and writable asset profiles. Swaps does not maintain a second
+runtime address catalog or repository-knowledge dependency. The generated atomic
+recipe resolves asset identities from their canonical Contracts owners; the
+Contracts router profile retains compiler/runtime provenance and exact ABI scope.
+
+Applications own candidate discovery, policy and durable workflow storage. The SDK validates and
+quotes the supplied bounded candidates; `/quotes` does not discover every route, choose an oracle
+price, convert currencies or provide product analytics. The separate-family continuation example
+remains application composition and establishes no atomic mixed-family execution capability.

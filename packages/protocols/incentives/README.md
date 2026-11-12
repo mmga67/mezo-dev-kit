@@ -4,7 +4,11 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the locks and voting walkthrough](../../../examples/lock-and-vote/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup).
+Contributors can use the [workspace setup guide](../../../docs/guides/SDK_DEVELOPMENT.md).
+Choose a reader from the [API workflow map](REFERENCE.md) and supply Core's transport plus the
+explicit role/domain and bounded selection. Reads need no signer. The
+[locks and voting walkthrough](../../../examples/lock-and-vote/README.md) adds transactions.
 
 ## Choose a workflow
 
@@ -14,11 +18,17 @@ Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPM
 | veBTC and veMEZO locks        | Read ownership and lock state; create, increase, extend, make permanent, return to timed, or withdraw an ordinary self-owned lock |
 | Voting and rewards            | Bounded pool, validator, and boost voting; vote/reset, fee/bribe claims, and ordinary veMEZO rebase claims                        |
 | Concentrated-liquidity gauges | Read per-NFT rewards and stake ownership; approve, stake, claim, and unstake within the verified position profile                 |
+| MEZO emissions distribution   | Inspect one chain/ecosystem splitter; prepare a permissionless update and reconcile its actual transfers                          |
 
 The [API reference](REFERENCE.md) separates each operation's requirements.
 CL gauge workflows use an injected verified Pools position reader; see the
 [liquidity-position walkthrough](../../../examples/manage-cl-position/README.md).
 Applications supply Core execution, consent, RPC policy, and durable storage.
+
+The voting API's `pools`, `validator` and `boost` domains keep independent state.
+Third-party MEZO Gauge voting is a separate protocol domain outside these writers.
+The [splitter workflow](REFERENCE.md#permissionless-emissions-distribution) funds recipients;
+it does not vote, claim a user's rewards, or pay the caller.
 
 ## Accounting and scope
 

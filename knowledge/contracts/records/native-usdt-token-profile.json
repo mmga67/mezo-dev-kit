@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "native-usdt-token-profile",
+  "id": "native-usdt-token-profile",
+  "owner": "contracts-registry",
+  "status": "verified",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T17:17:17.813Z",
+  "reviewAfter": null,
+  "scope": { "networkIds": ["ethereum-mainnet", "mezo-mainnet"] },
+  "sourceReference": { "moduleId": "contracts", "resourceId": "native-usdt-source-2026-11-11" },
+  "sourceSha256": "90f0ad30b85aa972471f54e9ee81c911fd86b79198cc3dace8e56dfe5c02a96b",
+  "observationReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-bridge-upgrade-rpc-2026-11-11"
+  },
+  "mappedTokenReference": { "moduleId": "contracts", "resourceId": "musdt-token-runtime" },
+  "tokenAddress": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+  "addressCodeSha256": "6d967f98f2f3843065688dc2065248e3686b56fc0b6ddfa82007df016148becb",
+  "decimals": 6,
+  "transferBehavior": "usdt-no-return-reset",
+  "limitations": [
+    "Private USDT inbound integration only. Source runtime and ABI preserve Sourcify partial match; no new independent USDT compiler reproduction is claimed.",
+    "Preparation requires unpaused/nondeprecated zero-fee behavior, sender and bridge blacklist checks, exact source custody and separate reset/approval confirmation.",
+    "Mapped mUSDT has its own source/runtime profile; neither token profile establishes current route liveness or production release."
+  ]
+}

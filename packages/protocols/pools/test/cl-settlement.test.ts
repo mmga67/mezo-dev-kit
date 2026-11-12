@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { expect, test } from "vitest";
-import { getTokenInterface, resolveEvent } from "@mezo-dev-kit/contracts";
+import { getNativeAssetProfile, getTokenInterface, resolveEvent } from "@mezo-dev-kit/contracts";
 import type { ContractAbiEntry } from "@mezo-dev-kit/contracts";
 import type { ExecutionReceipt } from "@mezo-dev-kit/core";
 import { keccak256, toRpcQuantity } from "@mezo-dev-kit/evm";
@@ -49,8 +49,20 @@ function log(
     logIndex: toRpcQuantity(BigInt(index)),
   };
 }
-function collection(empty = false) {
+function collection(empty = false, native = false) {
   let before = clFixture();
+  if (native) {
+    const btc = getNativeAssetProfile({ networkId: "mezo-mainnet", asset: "btc" }).tokenAddress;
+    before = {
+      ...before,
+      key: { ...before.key, token0: btc },
+      token0: {
+        ...before.token0,
+        target: { ...before.token0.target, address: btc },
+        balance: before.nativeBalance,
+      },
+    };
+  }
   if (empty)
     before = {
       ...before,
@@ -71,11 +83,11 @@ function collection(empty = false) {
     ...before,
     coordinate: { ...before.coordinate, blockNumber: before.coordinate.blockNumber + 1n },
     timestamp: before.timestamp + 1n,
-    token0: { ...before.token0, balance: before.token0.balance + actual0 },
+    token0: { ...before.token0, balance: before.token0.balance + actual0 - (native ? gasFee : 0n) },
     token1: { ...before.token1, balance: before.token1.balance + actual1 },
     poolBalance0: before.poolBalance0 - actual0,
     poolBalance1: before.poolBalance1 - actual1,
-    nativeBalance: before.nativeBalance - gasFee,
+    nativeBalance: before.nativeBalance + (native ? actual0 : 0n) - gasFee,
     positions: before.positions.map((p) => ({
       ...p,
       tokensOwed0: empty ? 0n : 3n * W + 2n - 11n,
@@ -166,6 +178,23 @@ test("CL zero collection keeps its accounting events without invented token tran
     walletDelta1: 0n,
   });
 });
+test.for([false, true])(
+  "BTC collection separates principal and gas even when empty=%s",
+  (empty) => {
+    const fixture = collection(empty, true);
+    expect(verifyCLPositionSettlement(fixture)).toMatchObject({
+      amount0: empty ? 0n : 10n,
+      walletDelta0: empty ? -17n : -7n,
+      walletDelta1: empty ? 0n : 12n,
+    });
+    expect(() =>
+      verifyCLPositionSettlement({
+        ...fixture,
+        after: { ...fixture.after, nativeBalance: fixture.after.nativeBalance + 1n },
+      }),
+    ).toThrow(expect.objectContaining({ code: "ReconciliationMismatch" }));
+  },
+);
 test.for([
   "wallet",
   "custody",

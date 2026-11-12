@@ -19,7 +19,8 @@ Use `createSavingsRpcReader` when you have Core’s `RpcTransport`. Use `createS
 supplying your own transport and ABI codec. A codec translates contract calls to bytes and responses
 to typed values. Both reader paths expose the same snapshot model.
 
-See [package scope](README.md), [workspace setup](../../../docs/reference/sdk.md), and the
+See [standalone application setup](../../../docs/guides/MDK_CLI.md#guided-setup),
+[package scope](README.md), [workspace setup](../../../docs/reference/sdk.md), and the
 [Savings walkthrough](../../../examples/save-musd/README.md). Classic borrowing has a separate
 package.
 
@@ -34,13 +35,41 @@ On this page:
 
 ## Functions and reader method
 
+### `createSavingsRpcReader` — use a Core transport
+
+Use this factory for the standard signer-free integration. It supplies the ABI
+codec and adapts Core's `RpcTransport` to the Savings reader ports.
+
+**Input:** `{ networkId, registry, transport }`, where `networkId` currently
+selects `mezo-mainnet`, `registry` is the public Contracts registry and
+`transport` is an initialized Core RPC transport. There is no signer, approval
+or submission store requirement.
+
+The [principal and yield example](#example-inspect-principal-and-yield)
+shows configuration and explicit result handling.
+
+**Result:** `Readonly<SavingsReader>` with the same snapshot and validation
+contract as `createSavingsReader`. Construction performs no RPC; `reader.read`
+checks the chain, runtime relationships and requested coordinate.
+
+**Failures and limits:** unsupported network/configuration and subsequent read
+failures follow the [reader error contract](#errors-and-public-types). Transport
+or foundational errors can also propagate. The convenience adapter does not
+broaden the supported Savings generation or qualify writers.
+
 ### `createSavingsReader`
 
-Configure a reader with `networkId`, public `registry`, `transport`, and `codec`.
+Use this lower-level factory when replacing the transport or ABI codec.
+Configure it with `networkId`, public `registry`, `transport`, and `codec`;
+the [adapter contract](#adapter-contract) defines their responsibilities.
 
 **Call:** `createSavingsReader(config)`
 
 **Input → result:** `SavingsReaderConfig → SavingsReader`
+
+For ordinary Core RPC usage, prefer `createSavingsRpcReader`. Both factories
+return the same `reader.read` interface and preserve the same validation and
+availability behavior; a custom codec does not bypass runtime identity checks.
 
 ### `reader.read`
 
@@ -49,6 +78,12 @@ Read one account at an explicit bigint block or a head selected once.
 **Call:** `reader.read(input)`
 
 **Input → result:** `{ account, blockNumber? }` → promise of `Readonly<SavingsSnapshot>`
+
+The account must be a valid address. An explicit block is a nonnegative bigint;
+omission selects the head for this read. Use the
+[example](#example-inspect-principal-and-yield) to inspect principal and wallet
+yield separately. Required root failures or inconsistent coordinates reject;
+optional groups can be unavailable and must be narrowed by `status`.
 
 ### `calculateSavingsYield`
 
@@ -141,26 +176,34 @@ classic MUSD debt are outside this reader.
 
 ## Example: inspect principal and yield
 
-Read principal and wallet yield using an application-supplied transport and codec. The helper
-accepts an untrusted account value and an optional block:
+Read principal and wallet yield with an application-supplied Core RPC transport.
+Construct that transport from an initialized application request function using
+[Core's RPC adapter](../../core/REFERENCE.md#createrpctransport).
+The helper accepts an untrusted account value and an optional block. It performs
+no signing, approval or submission:
 
 ```ts
 import { createContractRegistry } from "@mezo-dev-kit/contracts";
+import type { RpcTransport } from "@mezo-dev-kit/core";
 import { parseUserAddress } from "@mezo-dev-kit/evm";
-import { createSavingsReader } from "@mezo-dev-kit/musd-savings";
-import type { SavingsReadCodec, SavingsReadTransport } from "@mezo-dev-kit/musd-savings";
+import { createSavingsRpcReader } from "@mezo-dev-kit/musd-savings";
+import type { SavingsReadValue, SavingsSnapshot, SavingsYield } from "@mezo-dev-kit/musd-savings";
 
 export async function readSavings(
-  transport: SavingsReadTransport,
-  codec: SavingsReadCodec,
+  transport: RpcTransport,
   accountInput: unknown,
   blockNumber?: bigint,
-) {
-  const reader = createSavingsReader({
+): Promise<
+  Readonly<{
+    coordinate: SavingsSnapshot["coordinate"];
+    principal: SavingsSnapshot["beneficialPrincipal"];
+    walletYield: SavingsReadValue<SavingsYield>;
+  }>
+> {
+  const reader = createSavingsRpcReader({
     networkId: "mezo-mainnet",
     registry: createContractRegistry(),
     transport,
-    codec,
   });
 
   const snapshot = await reader.read({
@@ -174,14 +217,21 @@ export async function readSavings(
 
   return {
     coordinate: snapshot.coordinate,
-    principal: principal.status === "available" ? principal.value : principal.error,
-    walletYield: wallet.status === "available" ? wallet.value.yield : wallet.error,
+    principal,
+    walletYield:
+      wallet.status === "available"
+        ? { status: "available" as const, value: wallet.value.yield }
+        : wallet,
   };
 }
 ```
 
-The returned principal and wallet yield each retain their own availability. An unavailable group
-contains its error; it must not be displayed as a zero balance.
+Narrow `principal.status` and `walletYield.status` before reading `value`.
+Available principal has the `sMUSD` unit; available wallet yield separates
+stored, newly indexed and total claimable MUSD. An unavailable group retains
+its `{ code, field }` error and must not be displayed as zero. The function
+rejects on required failures; handle owned class/code and propagated failures
+as described under [errors](#errors-and-public-types).
 
 Calculate two small synthetic accounting cases locally:
 
@@ -207,8 +257,8 @@ export const emptyWalletYield = calculateSavingsYield({
 With no receipt supply, the distribution buffers `7n` rather than increasing the index. A wallet
 with no receipts still retains its previously stored `7n` of claimable yield.
 
-See the [executable example](../../../examples/save-musd/README.md) for deterministic
-transport/codec composition and failure handling.
+See the [Savings walkthrough](../../../examples/save-musd/README.md) for how
+signer-free inspection leads into separately authorized writer workflows.
 
 ## Snapshot fields
 
@@ -243,11 +293,6 @@ Public types: `SavingsAmount`, `SavingsYield`, `SavingsYieldInput`, `SavingsRead
 [port/result definitions](src/types.ts).
 
 ## Writer
-
-### `createSavingsRpcReader` — use a Core transport
-
-`createSavingsRpcReader({ networkId, registry, transport })` supplies the existing reader's codec
-and transport ports using Core's `RpcTransport`.
 
 ### `createSavingsWriter` — configure transactions
 

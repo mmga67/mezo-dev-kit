@@ -6,14 +6,14 @@ This deterministic page projects the canonical Contracts module for human review
 Resolve exact records, artifacts, and evidence through `knowledge/contracts/index.json`;
 this page is not an independent address/ABI authority or support promise.
 
-- Input digest: `sha256:d4ea02b05decd0d2a1ad4305f7a60f9307144de3e19ba2acae27fffe54607c95`
+- Input digest: `sha256:8ef0beac02398ff65a3341b97ca201e417131711d6130492a7ebdec958295582`
 - Module support: `supported`
 - Module review: `accepted`
-- Module review after: `2026-11-05T00:00:00Z`
-- Contracts: 58
-- Deployments: 86
-- Full ABI artifacts: 58
-- Evidence observations: 69
+- Module review after: `2026-12-12T14:34:56.414Z`
+- Contracts: 60
+- Deployments: 90
+- Full ABI artifacts: 60
+- Evidence observations: 70
 
 An open validity range means no supersession was observed at the verification block;
 it does not make a deployment immutable. Re-verify after an upgrade, after the review
@@ -72,7 +72,7 @@ date, or before protocol-sensitive use.
 | bridge.musd-wormhole-transceiver | ethereum-mainnet | 0x147379a0174780570d07d70a14fb244ee5f2d786 | erc1967-proxy | official-deployment-repository-live-configuration | 0x05bd601c3c381fd3d099dbb574cc39ea5d8b4a69 | 24584317 | verified-current | supported | accepted | observe-bridge-musd-wormhole-transceiver-ethereum-mainnet |
 | bridge.musd-wormhole-transceiver | base-mainnet | 0x15c465e7df34f8ca06fdcae0569206cedf3f4467 | erc1967-proxy | official-deployment-repository-live-configuration | 0xae52c85f4483e4fb14f7d1dd8ad2aeb12d890cc0 | 42920697 | verified-current | supported | accepted | observe-bridge-musd-wormhole-transceiver-base-mainnet |
 | bridge.native-assets-precompile | mezo-mainnet | 0x7b7c000000000000000000000000000000000012 | precompile | official-client-precompile-source | direct | 11260864 | verified-superseded | historical | accepted | observe-bridge-native-assets-precompile-mezo-mainnet-v6-wrapper |
-| bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | transparent-proxy | deployed-executable-reproduction | 0x1f8ed8193b902185c2bd495fe9b1963dc343ba87 | 25435730 | verified-current | supported | accepted | observe-bridge-native-mezo-bridge-ethereum-mainnet |
+| bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | transparent-proxy | deployed-executable-reproduction | 0x58d28da13cb18d1560d3eb0f992d58a1d773a625 | 26147871 | verified-current | supported | accepted | observe-native-generations-ethereum-2026-11-11 |
 | mezo-earn.cl-factory | mezo-mainnet | 0xbb24af5c6fb88f1d191fa76055e30bf881beeb79 | direct | deployed-executable-reproduction | direct | 6025392 | verified-current | supported | accepted | observe-mezo-earn-cl-factory-mezo-mainnet |
 | mezo-earn.cl-pool-implementation | mezo-mainnet | 0x819cfadd7f5bc0854fa3b7f5749ea0410a943e5f | direct | deployed-executable-reproduction | direct | 6025379 | verified-current | supported | accepted | observe-mezo-earn-cl-pool-implementation-mezo-mainnet |
 | mezo-earn.cl-swap-router | mezo-mainnet | 0x37cdd11919ec3860ead9efb8673d7476e5326225 | direct | deployed-executable-reproduction | direct | 6025829 | verified-current | supported | accepted | observe-mezo-earn-cl-swap-router-mezo-mainnet |
@@ -84,7 +84,7 @@ date, or before protocol-sensitive use.
 | musd.enclave-v2 | mezo-mainnet | 0x147379a0174780570d07d70a14fb244ee5f2d786 | transparent-proxy | deployed-executable-reproduction | 0x05bd601c3c381fd3d099dbb574cc39ea5d8b4a69 | 9863657 | verified-current | supported | accepted | observe-musd-enclave-v2-mezo-mainnet |
 | musd.enclave-debt-manager | mezo-mainnet | 0x2c5e9afbb670c4a61ac2dcad62c258ee2391389a | transparent-proxy | deployed-executable-reproduction | 0x3ea98a11d349b515e628c1cc74ca999230744c43 | 10032345 | verified-current | supported | accepted | observe-musd-enclave-debt-manager-mezo-mainnet |
 | oracle.skip-btc-usd | mezo-mainnet | 0x7b7c000000000000000000000000000000000015 | precompile | official-client-precompile-source | direct | 1 | verified-current | supported | accepted | observe-oracle-skip-btc-usd-mezo-mainnet |
-| oracle.pyth-price-feed | mezo-mainnet | 0x2880ab155794e7179c9ee2e38200202908c17b43 | erc1967-proxy | official-deployment-repository-live-configuration | 0x6e7d74fa7d5c90fef9f0512987605a6d546181bb | 11408732 | verified-current | supported | accepted | observe-oracle-pyth-price-feed-mezo-mainnet-2026-10-06-32570cffa16c7bbd70da13a8 |
+| oracle.pyth-price-feed | mezo-mainnet | 0x2880ab155794e7179c9ee2e38200202908c17b43 | erc1967-proxy | official-deployment-repository-live-configuration | 0x6e7d74fa7d5c90fef9f0512987605a6d546181bb | 11408732 | verified-current | supported | accepted | observe-oracle-pyth-price-feed-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25 |
 | oracle.skip-btc-usd | mezo-testnet | 0x7b7c000000000000000000000000000000000015 | precompile | official-client-precompile-source | direct | 2213000 | verified-current | supported | accepted | observe-oracle-skip-btc-usd-mezo-testnet |
 | oracle.pyth-price-feed | mezo-testnet | 0x2880ab155794e7179c9ee2e38200202908c17b43 | erc1967-proxy | official-deployment-repository-live-configuration | 0xfc6bd9f9f0c6481c6af3a7eb46b296a5b85ed379 | 15131069 | verified-current | supported | accepted | observe-oracle-pyth-price-feed-mezo-testnet-2026-08-27 |
 | bridge.native-assets-precompile | mezo-mainnet | 0x7b7c000000000000000000000000000000000012 | precompile | official-client-precompile-source | direct | 11260864 | verified-current | supported | accepted | observe-bridge-native-assets-precompile-mezo-mainnet-v6-execution |
@@ -109,6 +109,10 @@ date, or before protocol-sensitive use.
 | incentives.ecosystem-splitter-epoch-governor | mezo-mainnet | 0xd60f5f641e68a0e2c9bab29e444b22507a0f8ecf | direct | deployed-executable-reproduction | direct | 7904275 | verified-current | supported | accepted | observe-incentives-ecosystem-splitter-epoch-governor-mezo-mainnet |
 | incentives.non-staking-gauge-factory | mezo-mainnet | 0x4150dce1c6d013fa7ebaf4ffcd879d08daa0ccad | direct | deployed-executable-reproduction | direct | 5042971 | verified-current | supported | accepted | observe-incentives-non-staking-gauge-factory-mezo-mainnet |
 | incentives.voting-rewards-factory | mezo-mainnet | 0x30019d85a86abd3cda1167f4c052690c32fbdec2 | direct | deployed-executable-reproduction | direct | 5043030 | verified-current | supported | accepted | observe-incentives-voting-rewards-factory-mezo-mainnet |
+| bridge.mezo-ntt-manager | mezo-mainnet | 0x5e668d912f69db0762cd0fe00647da9fa6b29591 | erc1967-proxy | official-deployment-repository-live-configuration | 0x88bb0769d753295de61d8ff8ad07f2909ac438c3 | 5789440 | verified-current | supported | accepted | observe-mezo-ntt-manager-mezo-mainnet |
+| bridge.mezo-ntt-manager | ethereum-mainnet | 0x13916d0dab357dcbaa1600b594d62c641840686a | erc1967-proxy | official-deployment-repository-live-configuration | 0xce09df3d866af4ab6dc6503b2732221cde85ce32 | 24147831 | verified-current | supported | accepted | observe-mezo-ntt-manager-ethereum-mainnet |
+| bridge.mezo-wormhole-transceiver | mezo-mainnet | 0x528edf2dbbc6ae6978c88e54b260ab86b682d18c | erc1967-proxy | official-deployment-repository-live-configuration | 0x22788bc8813fa550096c43736b4f09b15dd983d8 | 5789443 | verified-current | supported | accepted | observe-mezo-ntt-transceiver-mezo-mainnet |
+| bridge.mezo-wormhole-transceiver | ethereum-mainnet | 0x920871af2d4106e76d204fea7122fa129c9283b1 | erc1967-proxy | official-deployment-repository-live-configuration | 0xeff1ef9f43baa6b73a8aff77961f02900a005a06 | 24147831 | verified-current | supported | accepted | observe-mezo-ntt-transceiver-ethereum-mainnet |
 
 ## Proxy implementation history
 
@@ -171,7 +175,9 @@ remain coordinate-scoped history and do not inherit the current ABI.
 | bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0x2ca0a2c31260cab77e84fbead81082861ef66c4c | 22989590 | 23331652 | historical | coordinate-scoped; no current-ABI inheritance |
 | bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0xd23d709a6858c5e44a9833bbeccf92729fc2c8c8 | 23331652 | 23589330 | historical | coordinate-scoped; no current-ABI inheritance |
 | bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0x7e994d7fc7a2c3cad2331dadb07902f3a46b6cd9 | 23589330 | 25435730 | historical | coordinate-scoped; no current-ABI inheritance |
-| bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0x1f8ed8193b902185c2bd495fe9b1963dc343ba87 | 25435730 | open | current default | canonical current ABI |
+| bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0x1f8ed8193b902185c2bd495fe9b1963dc343ba87 | 25435730 | 26147266 | historical | coordinate-scoped; no current-ABI inheritance |
+| bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0x4a79f89c45d7c69e7b3fb91835d2ca76d64f935b | 26147266 | 26147871 | historical | coordinate-scoped; no current-ABI inheritance |
+| bridge.native-mezo-bridge | ethereum-mainnet | 0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c | 0x58d28da13cb18d1560d3eb0f992d58a1d773a625 | 26147871 | open | current default | canonical current ABI |
 | musd.enclave-v1 | mezo-mainnet | 0x4da9e77114ee66d64ca9457da1fca94d4b06fb99 | 0xf74d1bddc4c37cbc1b1d8a74480ddff30af6273d | 8199414 | open | current default | canonical current ABI |
 | musd.enclave-v2 | mezo-mainnet | 0x147379a0174780570d07d70a14fb244ee5f2d786 | 0x05bd601c3c381fd3d099dbb574cc39ea5d8b4a69 | 9863657 | open | current default | canonical current ABI |
 | musd.enclave-debt-manager | mezo-mainnet | 0x2c5e9afbb670c4a61ac2dcad62c258ee2391389a | 0xb98a5fb78780a1523c193a13a3c59600a7f628e7 | 8533131 | 10032345 | historical | coordinate-scoped; no current-ABI inheritance |
@@ -207,6 +213,10 @@ remain coordinate-scoped history and do not inherit the current ABI.
 | incentives.third-party-voter | mezo-mainnet | 0x2e6d2f2cacc1d24f9f9358030674eb307397a6eb | 0x8d696ae943b97ff36449014e4400a9560d1664dc | 6265915 | 11355380 | historical | coordinate-scoped; no current-ABI inheritance |
 | incentives.third-party-voter | mezo-mainnet | 0x2e6d2f2cacc1d24f9f9358030674eb307397a6eb | 0x7d7c9812e27a825dd31747d0814e248a61d183f0 | 11355380 | 11355380 | historical | coordinate-scoped; no current-ABI inheritance |
 | incentives.third-party-voter | mezo-mainnet | 0x2e6d2f2cacc1d24f9f9358030674eb307397a6eb | 0x8d696ae943b97ff36449014e4400a9560d1664dc | 11355380 | open | current default | canonical current ABI |
+| bridge.mezo-ntt-manager | mezo-mainnet | 0x5e668d912f69db0762cd0fe00647da9fa6b29591 | 0x88bb0769d753295de61d8ff8ad07f2909ac438c3 | 5789440 | open | current default | canonical current ABI |
+| bridge.mezo-ntt-manager | ethereum-mainnet | 0x13916d0dab357dcbaa1600b594d62c641840686a | 0xce09df3d866af4ab6dc6503b2732221cde85ce32 | 24147831 | open | current default | canonical current ABI |
+| bridge.mezo-wormhole-transceiver | mezo-mainnet | 0x528edf2dbbc6ae6978c88e54b260ab86b682d18c | 0x22788bc8813fa550096c43736b4f09b15dd983d8 | 5789443 | open | current default | canonical current ABI |
+| bridge.mezo-wormhole-transceiver | ethereum-mainnet | 0x920871af2d4106e76d204fea7122fa129c9283b1 | 0xeff1ef9f43baa6b73a8aff77961f02900a005a06 | 24147831 | open | current default | canonical current ABI |
 
 ## Full ABI artifacts
 
@@ -236,7 +246,7 @@ remain coordinate-scoped history and do not inherit the current ABI.
 | bridge.musd-ntt-manager | mezo-mainnet, ethereum-mainnet, base-mainnet | official-deployment-repository-live-configuration | 120 | contracts:abi.bridge.musd-ntt-manager | 78fa27e57ee9e4bdd0b7b107dd5899324a943f7821d2a47e2a9e00bf8d95a1a1 | official-ntt-musd-live-deployment | supported | accepted |
 | bridge.musd-wormhole-transceiver | mezo-mainnet, ethereum-mainnet, base-mainnet | official-deployment-repository-live-configuration | 82 | contracts:abi.bridge.musd-wormhole-transceiver | 7a62c18f7b5c47cb2f4059bb7c006a453e3ba951fbc103d693faf06ddb096743 | official-ntt-musd-live-deployment | supported | accepted |
 | bridge.native-assets-precompile | mezo-mainnet | official-client-precompile-source | 42 | contracts:abi.bridge.native-assets-precompile | d641576a375a201fa5329aa13d09d00ebbcfdecdab1e35c40ed072876041709d | official-mezod-assets-bridge-current | supported | accepted |
-| bridge.native-mezo-bridge | ethereum-mainnet | deployed-executable-reproduction | 136 | contracts:abi.bridge.native-mezo-bridge | 2fb0503c0ed4ac5b2c1b872b8d8cdabd8c0992674d835ad742621b88a0921b66 | native-bridge-etherscan-executable-reproduction | supported | accepted |
+| bridge.native-mezo-bridge | ethereum-mainnet | deployed-executable-reproduction | 144 | contracts:abi.bridge.native-mezo-bridge | 80eef289f0ddcccca8842b9929bf57809335aa03c538d08d8be39bf44e4176ba | native-bridge-sourcify-reproductions-2026-11-11 | supported | accepted |
 | mezo-earn.cl-factory | mezo-mainnet | deployed-executable-reproduction | 34 | contracts:abi.mezo-earn.cl-factory | 10a3379c1390ece3f511241b18e3d96130033509de3ae10438ebe3d2d95dc95d | pools-explorer-executable-reproductions | supported | accepted |
 | mezo-earn.cl-pool-implementation | mezo-mainnet | deployed-executable-reproduction | 52 | contracts:abi.mezo-earn.cl-pool-implementation | 2c2250efdc7e72ea56a67c55590da9857a31e052c8e3d5c4744b942bf4d9bb01 | pools-explorer-executable-reproductions | supported | accepted |
 | mezo-earn.cl-swap-router | mezo-mainnet | deployed-executable-reproduction | 16 | contracts:abi.mezo-earn.cl-swap-router | 19cbd929f80fec57f748d49b72545f61aaf583376a3658413c6e6fd0f75b2401 | pools-explorer-executable-reproductions | supported | accepted |
@@ -270,6 +280,8 @@ remain coordinate-scoped history and do not inherit the current ABI.
 | incentives.ecosystem-splitter-epoch-governor | mezo-mainnet | deployed-executable-reproduction | 45 | contracts:abi.incentives.ecosystem-splitter-epoch-governor | b8d23f21ba7cdd537c046625e0d2e96cbe859450f8a0b715e4220c5211041a9d | incentives-explorer-executable-reproductions | supported | accepted |
 | incentives.non-staking-gauge-factory | mezo-mainnet | deployed-executable-reproduction | 3 | contracts:abi.incentives.non-staking-gauge-factory | a4df84fcc7ecfebc8c952f0249e3f34f1ca790c9c0c02db09ee35d4c629d31b7 | validator-incentives-explorer-executable-reproductions | supported | accepted |
 | incentives.voting-rewards-factory | mezo-mainnet | deployed-executable-reproduction | 2 | contracts:abi.incentives.voting-rewards-factory | f5601ad640f99233e98d93e6338214954a45c7556489d84b13dd03105057b804 | validator-incentives-explorer-executable-reproductions | supported | accepted |
+| bridge.mezo-ntt-manager | mezo-mainnet, ethereum-mainnet | official-deployment-repository-live-configuration | 123 | contracts:abi.bridge.mezo-ntt-manager | e189c11b8c404426edaac635da9d435e4c20aefa31c7c954cb8294ebb7409809 | official-ntt-mezo-live-deployment | supported | accepted |
+| bridge.mezo-wormhole-transceiver | mezo-mainnet, ethereum-mainnet | official-deployment-repository-live-configuration | 82 | contracts:abi.bridge.mezo-wormhole-transceiver | 7a62c18f7b5c47cb2f4059bb7c006a453e3ba951fbc103d693faf06ddb096743 | official-ntt-mezo-live-deployment | supported | accepted |
 
 ## Sources
 
@@ -296,10 +308,12 @@ remain coordinate-scoped history and do not inherit the current ABI.
 | validator-incentives-explorer-executable-reproductions | on-chain-explorer-executable-reproduction | bounded observation | 2026-08-24T22:04:33.950Z |
 | pools-retained-source-bundles | logical-reference | bounded observation | pinned source |
 | incentives-escrow-reproductions-2026-10-06 | on-chain-explorer-executable-reproduction | bounded observation | 2026-10-06T17:49:24.126Z |
+| native-bridge-sourcify-reproductions-2026-11-11 | on-chain-explorer-executable-reproduction | bounded observation | 2026-11-11T17:47:18.422Z |
+| official-ntt-mezo-live-deployment | official-source-repository | 493efe15301f3e6f2bd29ca4b091b451667b0d72 | 2026-11-11T16:57:15.349Z |
 
 ## Evidence window
 
 - Observed from: `2026-08-17T22:55:21.010Z`
 - Observed through: `2026-08-17T22:56:59.589Z`
-- Review after: `2026-11-05T00:00:00Z`
+- Review after: `2026-12-12T14:34:56.414Z`
 - Network snapshots: mezo-mainnet at block 11201821; mezo-testnet at block 14952836

@@ -39,7 +39,10 @@ not restart capability assessment or require rereading unchanged instructions.
 
 1. Place behavior in the owning package and follow accepted dependency
    direction. Keep small packages flat; introduce layers only for real hidden
-   decisions or one-way dependencies.
+   decisions or one-way dependencies. Apply the
+   [practical package conventions](../../../docs/guides/SDK_PACKAGE_DEVELOPMENT.md#practical-package-conventions)
+   to the public path, values/errors, knowledge inputs and documentation;
+   preserve justified domain exceptions rather than forcing identical APIs.
 2. Author package/runtime, CLI, framework, test, template, and example source
    in `.ts`; use `.tsx` only where JSX is present.
 3. Model domain identities, lifecycle variants, units, errors, and small

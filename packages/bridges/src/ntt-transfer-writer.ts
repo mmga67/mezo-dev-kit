@@ -100,8 +100,10 @@ export interface NttTransferWriter {
 }
 const codec = createAbiCodec();
 function operation(quote: NttTransferQuote) {
+  const route = NTT_ROUTES.find((r) => r.id === quote.routeId);
+  nttRequire(route, "UnknownRoute", "unknown NTT transfer route");
   return resolveOperation({
-    contractId: "bridge.musd-ntt-manager",
+    contractId: route.source.managerId,
     networkId: quote.source.coordinate.networkId,
     blockNumber: quote.source.coordinate.blockNumber,
     functionName: "transfer",
@@ -327,9 +329,11 @@ export function createNttTransferWriter(config: {
       const operationId = input.operationId;
       const quote = await config.reader.quote(input.quote);
       check(quote);
+      const route = NTT_ROUTES.find((r) => r.id === quote.routeId);
+      nttRequire(route, "UnknownRoute", "unknown NTT transfer route");
       const transaction: Readonly<PreparedTransaction> = Object.freeze({
         operationId,
-        contractId: "bridge.musd-ntt-manager",
+        contractId: route.source.managerId,
         coordinate: quote.source.coordinate,
         from: quote.account,
         to: quote.source.manager,
@@ -403,10 +407,9 @@ export function createNttTransferWriter(config: {
           blockNumber: receipt.blockNumber,
           blockHash: receipt.blockHash,
         };
-        for (const contractId of [
-          "bridge.musd-ntt-manager",
-          "bridge.musd-wormhole-transceiver",
-        ] as const) {
+        const route = NTT_ROUTES.find((r) => r.id === prepared.quote.routeId);
+        nttRequire(route, "UnknownRoute", "unknown NTT receipt route");
+        for (const contractId of [route.source.managerId, route.source.transceiverId]) {
           const contract = resolveContract({
             contractId,
             networkId: coordinate.networkId,
@@ -414,8 +417,6 @@ export function createNttTransferWriter(config: {
           });
           await verifyContractRuntime({ transport: config.sourceTransport, contract, coordinate });
         }
-        const route = NTT_ROUTES.find((r) => r.id === prepared.quote.routeId);
-        nttRequire(route, "UnknownRoute", "unknown NTT receipt route");
         await nttTokenRuntime(config.sourceTransport, coordinate, route.source);
         nttTokenSettlement(prepared.quote, receipt, "deposit");
         return reconcileNttSource(prepared.quote, receipt);
@@ -424,7 +425,7 @@ export function createNttTransferWriter(config: {
   });
 }
 
-/** Direct ordinary MUSD custody only; approval events do not count as token settlement. */
+/** Direct ordinary token custody only; approval events do not count as settlement. */
 export function nttTokenSettlement(
   quote: Readonly<{
     source: Pick<NttTransferQuote["source"], "token" | "manager" | "mode">;

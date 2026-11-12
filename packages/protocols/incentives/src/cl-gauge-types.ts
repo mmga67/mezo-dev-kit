@@ -152,6 +152,8 @@ export type CLGaugeAction = "approve" | "stake" | "unstake" | "claim-reward";
  * token units.
  */
 export interface CLGaugeBounds {
+  /** Positive BTC base units available before acting on a BTC pool. Future fees cannot fund prepaid gas. */
+  readonly sourceGasReserve?: bigint;
   readonly minReward: bigint;
   readonly minFee0: bigint;
   readonly minFee1: bigint;

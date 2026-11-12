@@ -30,9 +30,15 @@ skill does not establish a public release or protocol-writer support.
    Chains owns network identity; Contracts owns deployment/ABI resolution; Core
    coordinates coherent reads using explicit application-owned transport.
    Inject transport, clocks, and application policy where the API requires them.
+   Match Core's request/read concurrency limits to the endpoint. Keep cancellation
+   scoped to the operation and wire it into active I/O as well as queued work;
+   do not replace block guards with a global block-number cache.
 6. Preserve reference scope, support status, dates, and limitations. Knowledge
    describes protocol behavior; it does not create a missing public API or
    authorize signing. Current operations separately require their live inputs.
+   Native asset candidate profiles identify retained BTC/MEZO wrapper and source
+   observations; they do not qualify a pool/swap route or authorize native-value
+   handling. Keep the selected protocol's asset eligibility and payment rules.
 7. Use TypeScript and public `@mezo-dev-kit/*` imports. Keep financial values in
    integer base units and validate untrusted inputs at the application boundary.
 

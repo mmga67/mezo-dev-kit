@@ -37,6 +37,8 @@ export interface PreparedNativeTransfer {
     requiredAmount: bigint;
     currentAllowance: bigint;
     required: boolean;
+    /** Confirm a separate zero reset before approving the required amount. */
+    resetRequired: boolean;
   }>;
 }
 /** Confirmed source tuple. Destination payout must be observed independently. */
@@ -261,6 +263,7 @@ export function createNativeTransferWriter(
           requiredAmount: quote.amount,
           currentAllowance: quote.allowance,
           required: quote.allowance < quote.amount,
+          resetRequired: quote.allowance > 0n && quote.allowance < quote.amount,
         }),
       });
       owned.add(prepared);

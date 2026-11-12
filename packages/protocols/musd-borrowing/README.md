@@ -4,7 +4,15 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the borrowing walkthrough](../../../examples/borrow-musd/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup)
+to install the private artifacts. Contributors can use the
+[workspace quickstart](../../../docs/guides/SDK_DEVELOPMENT.md).
+
+Start with the [signer-free reader](REFERENCE.md#readerread) to inspect a position, or
+[previewOpening](../../../examples/borrow-musd/preview-position.ts) to check an opening request
+against current state without a wallet. Both use Core's RPC transport directly; no custom codec
+is required. The [borrowing walkthrough](../../../examples/borrow-musd/README.md) adds the
+transaction lifecycle. The [API reference](REFERENCE.md) explains units, errors and recovery.
 
 ## Available operations
 

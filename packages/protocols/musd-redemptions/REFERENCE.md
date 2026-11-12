@@ -12,7 +12,8 @@ Start with `createRedemptionReader` for a bounded quote. Execution additionally 
 simulator capable of tracing the exact call. All MUSD and BTC amounts here use 18-decimal bigint
 base units.
 
-See [package scope](README.md) for provider requirements. Borrower repayment belongs to the
+See [standalone application setup](../../../docs/guides/MDK_CLI.md#guided-setup) and
+[package scope](README.md) for provider requirements. Borrower repayment belongs to the
 [Borrowing package](../musd-borrowing/REFERENCE.md).
 
 On this page:
@@ -20,6 +21,7 @@ On this page:
 - [Functions and methods](#functions-and-methods)
 - [Public types and results](#public-types-and-results)
 - [Examples](#examples)
+- [Canonical inputs](#canonical-inputs)
 
 ## Functions and methods
 
@@ -58,6 +60,11 @@ the separate lot calculation.
 
 Mainnet `networkId`, Contracts `registry`, Core `RpcTransport`; returns `RedemptionReader`.
 
+This factory composes Borrowing's public reader and performs no RPC during construction. Use
+[Core's `createRpcTransport`](../../core/REFERENCE.md#createrpctransport) with an application-owned
+request function. Reader and quote methods need neither a signer nor trace support; execution adds
+the separate output-simulation port below.
+
 **Call:** `createRedemptionReader(config)`
 
 #### `reader.read`
@@ -73,6 +80,11 @@ Validates eligibility and attempted balance, scans up to `maxTailScan` tail entr
 canonical HintHelpers with `maxIterations` (1–64), and obtains partial reinsertion hints with
 `trials` (1–1000) and explicit uint256 `seed`. Throws when coverage is exhausted or no redemption is
 available.
+
+`maxTailScan` is a number; iteration/trial budgets and seed are bigint. The SDK rejects zero
+iterations and exhausted coverage instead of widening the scan. `amountMode` defaults to
+`truncate`; `requested` retains the original attempted amount and can leave an unfilled remainder.
+Neither mode establishes actual execution output.
 
 **Call:** `reader.quote(input)`
 
@@ -199,6 +211,10 @@ Custom simulators must faithfully execute the exact call at that coordinate.
 Positive `minActualAmount`, positive `minNetCollateral`, `maxRedemptionRate` (0–1e18), and
 nonnegative `maxBlockAge`. These are preflight policy, not contract-enforced output guarantees.
 
+The encoded `redeemCollateral` call has no maximum-rate argument either. `maxRedemptionRate` is
+checked against observed state before sending and against the reconciled state; it is not an
+on-chain fee cap. Preserve actual outcome and `boundsSatisfied` if inclusion differs from policy.
+
 ### `PreparedRedemption`
 
 Captured quote/bounds and exact Core `transaction` intent.
@@ -221,6 +237,21 @@ Actual amounts, post-state snapshot, native `gasFee`, full/partial borrower list
 `InvalidInput`, `IdentityMismatch`, `LimitExceeded`, `UnavailableRedemption`,
 `SimulationUnavailable`, `SimulationFailed`, `BoundExceeded`, `ReconciliationMismatch`. EVM,
 Borrowing, Core and transport errors preserve their owners.
+
+| Code                     | Caller action                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `InvalidInput`           | Correct quantities, explicit traversal policy or trace configuration.                        |
+| `IdentityMismatch`       | Resolve contract, provider, call or block disagreement before using the result.              |
+| `LimitExceeded`          | Respect queue/trace budgets; do not invent hints or accept a truncated trace.                |
+| `UnavailableRedemption`  | Reassess current eligibility, balance and queue coverage.                                    |
+| `SimulationUnavailable`  | Supply a provider/adapter capable of the required exact-output verification.                 |
+| `SimulationFailed`       | Inspect the failed call or invalid output evidence; empty call success is insufficient.      |
+| `BoundExceeded`          | Obtain a fresh preparation or a new caller decision about bounds; never silently widen them. |
+| `ReconciliationMismatch` | Preserve the included transaction and inspect receipt/post-state instead of replaying it.    |
+
+The error class has no package-defined JSON serializer. Branch on its code or upstream owning type.
+An included outcome with `boundsSatisfied: false` remains a settled transaction, not permission to
+automatically redeem again.
 
 ### Settlement limits
 
@@ -374,3 +405,19 @@ The successful canonical Redemption event remains mandatory.
 Tail/iteration/trial budgets bound SDK queue work. SortedTroves' internal `findInsertPosition`
 search has no explicit iteration parameter; applications must also bound RPC execution time/gas.
 Exhausting that provider budget is an unavailable quote, never permission to invent insertion hints.
+
+## Canonical inputs
+
+`scripts/generate/generate-redemption-package.ts` resolves the indexed `redemption-formulas`
+record into the digested `src/model.generated.ts`, requiring verified/accepted input. Borrowing
+owns coherent position, system and price interpretation; Contracts owns the exact operation/event
+interfaces. Runtime code uses their public APIs and the generated constants, never repository
+knowledge or a second borrower inventory.
+
+Contributors check retained input/output agreement with:
+
+```sh
+node scripts/generate/generate-redemption-package.ts --check
+```
+
+Generation does not establish live queue state, provider trace capability or writer qualification.

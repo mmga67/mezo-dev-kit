@@ -7,8 +7,8 @@
   "workflowStatus": "evidence-verified-promotion-blocked",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "canonicalNetworkIds": [
       "mezo-mainnet",
@@ -109,12 +109,12 @@
   ],
   "supportRule": "evidence-verified-not-supported is an evidence disposition, not authorization for an SDK writer or public support claim",
   "reverification": {
-    "previousVerifiedAt": "2026-08-21T14:20:35.823Z",
-    "previousReviewAfter": "2026-09-18T00:00:00Z",
-    "basis": "Six indexed historical transfer replays, pinned lifecycle/keeper source continuity, current reciprocal NTT and Native configuration, token-minimum history and maintained proxy provenance. Original historical values and route/writer exclusions retained.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "Retained accepted six-transfer historical evidence and original coordinates; thirteen pinned lifecycle paths reproduce October's source digests/differences; November 12 MUSD NTT peer/runtime/configuration matches and current Native configuration confirmed by independent providers. Four Native mappings are now absent, and DAI/FBTC have maximum minima; current guidance records these changes without inventing activation dates. Existing catalog route/support exclusions, native-engine and separate implementation review limits remain intact.",
     "evidenceReference": {
       "moduleId": "workflows/bridges",
-      "resourceId": "bridge-maintenance-reverification-2026-10-06"
+      "resourceId": "bridge-reverification-observations-2026-11-12"
     }
   }
 }

@@ -114,7 +114,8 @@ export interface RedemptionBounds {
    */
   readonly minNetCollateral: bigint;
   /**
-   * Maximum rate scaled by 1e18; preserve its on-chain fee-bound semantics.
+   * Maximum rate scaled by 1e18, checked before sending and during reconciliation.
+   * The encoded contract call has no rate-limit argument; this is caller policy.
    */
   readonly maxRedemptionRate: bigint;
   /**

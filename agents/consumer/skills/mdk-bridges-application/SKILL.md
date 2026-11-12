@@ -14,15 +14,27 @@ matching local corpus for only the knowledge needed by the task.
 For architecture explanations, use the available economic-system and bridge
 references, then authoritative sources for uncovered claims. Keep BTC custody
 and token representation, provider, direction and each asset's destination set
-distinct. The installed MUSD NTT/Native subset does not define all Mezo bridges;
+distinct. The installed MUSD/MEZO NTT and Native subset does not define all Mezo bridges;
 do not infer MEZO destinations from MUSD routes or promote a published route to
 supported preparation. Apply live checks to operations that require them.
 
 ## Procedure
 
 1. Select the provider, direction and token representation first. Check the reference for the exact implemented preparation, recovery and observer boundaries.
+   Distinguish historical Native observation from the current-runtime observer;
+   both are separate from source preparation. Use Core's transport and supply the
+   route-specific consensus/client-version callbacks where required.
+   Check the installed reference's current-use limitations. A Native bridge
+   implementation mismatch blocks the affected current workflow; keep historical
+   replay separate and never substitute a new runtime hash or ABI in the app.
+   MEZO's private NTT profile covers Mezo and Ethereum only. Native USDT inbound
+   uses the current observer, its own mapped-token checks and exact reset/approval
+   handling; the historical observer retains its original two routes.
 2. Inject source and destination observation ports separately. Retain chain and block identities and the provider-specific message identity; do not join transfers using amounts alone.
 3. Model source inclusion, message progress, destination progress, completion and ambiguity separately. A successful source receipt is not delivery; missing destination evidence does not authorize sending value again.
+   Persist/revalidate receipt anchors and explicit candidate coverage. A proven
+   failed Native payout requires the documented governance-recovery handoff;
+   missing payout evidence alone does not prove that state.
 4. Inspect the actual installed public exports and required application ports.
    Keep app transport, wallet, storage and policy explicit. Preserve the
    reference's implementation and release limitations.

@@ -11,10 +11,10 @@ This page is generated from indexed records. [Evidence, review and support](../.
 - Module: `protocols/incentives`
 - Support: `none`
 - Review: `accepted`
-- Verified: `2026-10-06T14:04:51.613Z`
-- Review after: `2026-11-05T00:00:00Z`
+- Verified: `2026-11-12T14:34:56.414Z`
+- Review after: `2026-12-12T14:34:56.414Z`
 - Evidence block: `11366264` on `mezo-mainnet`
-- Input digest: `sha256:6583e70fbaf40dc0ad7890f858c3c2c5aaf6a3497c3ba919f0bf2b86281399a4`
+- Input digest: `sha256:4bbf1998f37e707858e08fd2451d8166d6703210514d157ef966ba5fe1f45db1`
 - Resource-specific scope and review below govern additions beyond the original module acceptance.
 
 ## Configuration observation catalog
@@ -126,7 +126,7 @@ The current official Validator Gauge guide agrees with persistent per-validator 
 
 ## MEZO Gauges: veMEZO voting and remote incentives
 
-Review: `accepted`; support: `none`. Source/state verification: `2026-10-06T14:04:51.613Z`; review after: `2026-11-05T00:00:00Z`.
+Review: `accepted`; support: `none`. Source/state verification: `2026-11-12T14:34:56.414Z`; review after: `2026-12-12T14:34:56.414Z`.
 
 veMEZO votes in ThirdPartyVoter allocate MEZO to non-staking MEZO Gauges. The documented remote destinations are Curve and Uniswap on Ethereum and Aerodrome on Base. Gauge incentives paid to veMEZO voters are separate from the emissions directed toward destination LPs or veAERO voters.
 

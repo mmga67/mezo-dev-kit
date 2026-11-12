@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { format } from "prettier";
 import { buildContractsPackageFile } from "../lib/foundational-package-generation.ts";
 import { loadKnowledgeReference } from "../lib/knowledge-reference.ts";
+import { validateEmissionSources } from "../lib/emissions-source.ts";
 import { generateVotingInterfaces } from "../lib/voting-interface-generation.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -43,6 +44,7 @@ function curated(abi: Record<string, unknown>[], names: readonly string[]) {
   );
 }
 const operations: Record<string, unknown> = {};
+digest.update(await validateEmissionSources(root));
 for (const [id, names] of [
   ["musd.savings-rate", ["deposit", "withdraw", "claimYield", "approve"]],
   ["musd.token", ["approve"]],
@@ -51,9 +53,19 @@ for (const [id, names] of [
   ["incentives.boost-voter", ["vote", "reset", "claimBribes"]],
   ["incentives.validators-voter", ["vote", "reset", "claimBribes"]],
   ["incentives.mezo-rebase-distributor", ["claim"]],
+  ["incentives.mezo-chain-splitter", ["updatePeriod"]],
+  ["incentives.mezo-ecosystem-splitter", ["updatePeriod"]],
   [
     "mezo-earn.cl-position-manager",
-    ["mint", "increaseLiquidity", "decreaseLiquidity", "collect", "burn", "approve"],
+    [
+      "mint",
+      "increaseLiquidity",
+      "decreaseLiquidity",
+      "collect",
+      "burn",
+      "approve",
+      "setApprovalForAll",
+    ],
   ],
   ["incentives.cl-gauge-implementation", ["deposit", "withdraw", "getReward"]],
   ["mezo-earn.cl-swap-router", ["exactInputSingle", "exactInput"]],
@@ -158,6 +170,9 @@ for (const contractId of [
   "incentives.voting-rewards-factory",
   "incentives.mezo-rebase-distributor",
   "incentives.mezo-minter",
+  "incentives.mezo-chain-splitter",
+  "incentives.mezo-ecosystem-splitter",
+  "incentives.third-party-voter",
   "mezo-earn.cl-factory",
   "mezo-earn.cl-pool-implementation",
   "mezo-earn.cl-swap-router",

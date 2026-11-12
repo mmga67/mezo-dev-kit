@@ -1,5 +1,6 @@
 import * as AbiFunction from "ox/AbiFunction";
 import * as AbiEvent from "ox/AbiEvent";
+import * as AbiParameters from "ox/AbiParameters";
 import { parseAddress } from "./address.ts";
 import { EvmValueError } from "./errors.ts";
 import { parseHash32, parseHexData } from "./hex.ts";
@@ -175,6 +176,28 @@ function normalize(param: Parameter, value: unknown, budget = { remaining: MAX_B
   return number;
 }
 
+// Parameters have already passed definition/event validation. Keep one aggregate
+// budget and re-encode the normalized values directly, without a synthetic
+// function selector or a second traversal through definition/normalization.
+function decodeParameters(params: readonly Parameter[], data: unknown): readonly AbiValue[] {
+  const encoded = bytes(data);
+  try {
+    const values = AbiParameters.decode(params, encoded, { checksumAddress: false });
+    if (values.length !== params.length) return invalid("result count");
+    const budget = { remaining: MAX_BYTES };
+    const normalized = Object.freeze(params.map((part, i) => normalize(part, values[i], budget)));
+    const canonical = bytes(AbiParameters.encode(params, normalized));
+    // Preserve the existing canonical-encoding ceiling, including its four-byte
+    // selector allowance, even though parameter encoding no longer builds one.
+    if ((canonical.length - 2) / 2 > MAX_BYTES - 4) return invalid("byte limit");
+    if (canonical !== encoded) return invalid("noncanonical result");
+    return normalized;
+  } catch (error) {
+    if (error instanceof EvmValueError) throw error;
+    return invalid("decoding");
+  }
+}
+
 /** Bounded positional tuples/arrays and bytes. Hash-only event fields require explicit opt-in. */
 export function createAbiCodec(): Readonly<AbiCodec> {
   function encodeFunction(entry: unknown, args: readonly AbiValue[] = []): HexData {
@@ -195,29 +218,13 @@ export function createAbiCodec(): Readonly<AbiCodec> {
   }
   function decodeFunction(entry: unknown, data: unknown): readonly AbiValue[] {
     const abi = definition(entry);
-    const encoded = bytes(data);
-    try {
-      const result: unknown = AbiFunction.decodeResult(abi, encoded);
-      const values = abi.outputs.length === 0 ? [] : abi.outputs.length === 1 ? [result] : result;
-      if (!Array.isArray(values) || values.length !== abi.outputs.length)
-        return invalid("result count");
-      const normalized = Object.freeze(abi.outputs.map((part, i) => normalize(part, values[i])));
-      const canonical = encodeFunction(
-        { ...abi, name: "validateResult", inputs: abi.outputs, outputs: [] },
-        normalized,
-      );
-      if (canonical.slice(10) !== encoded.slice(2)) return invalid("noncanonical result");
-      return normalized;
-    } catch (error) {
-      if (error instanceof EvmValueError) throw error;
-      return invalid("decoding");
-    }
+    return decodeParameters(abi.outputs, data);
   }
   function decodeCalldata(entry: unknown, data: unknown): readonly AbiValue[] {
     const abi = definition(entry);
     const encoded = bytes(data);
     try {
-      const decoded: unknown = AbiFunction.decodeData(abi, encoded);
+      const decoded: unknown = AbiFunction.decodeData(abi, encoded, { checksumAddress: false });
       const values = abi.inputs.length === 0 ? [] : decoded;
       if (!Array.isArray(values) || values.length !== abi.inputs.length)
         return invalid("argument count");
@@ -225,7 +232,8 @@ export function createAbiCodec(): Readonly<AbiCodec> {
       const normalized = Object.freeze(
         abi.inputs.map((part, i) => normalize(part, values[i], budget)),
       );
-      if (encodeFunction(abi, normalized) !== encoded) return invalid("noncanonical calldata");
+      if (bytes(AbiFunction.encodeData(abi, normalized)) !== encoded)
+        return invalid("noncanonical calldata");
       return normalized;
     } catch (error) {
       if (error instanceof EvmValueError) throw error;
@@ -286,18 +294,12 @@ export function createAbiCodec(): Readonly<AbiCodec> {
     if (parseHash32(log.topics[0]) !== AbiEvent.getSelector(abi)) return null;
     if (log.topics.length !== 1 + inputs.filter((part) => part.indexed).length)
       return invalid("topic count");
-    const decode = (outputs: readonly Parameter[], data: unknown) =>
-      decodeFunction(
-        { type: "function", name: "decode", stateMutability: "pure", inputs: [], outputs },
-        data,
-      );
-    const values = [
-      ...decode(
-        inputs.filter((part) => !part.indexed),
-        log.data,
-      ),
-    ];
-    let topic = 1;
+    const values = decodeParameters(
+      inputs.filter((part) => !part.indexed),
+      log.data,
+    );
+    let topic = 1,
+      dataIndex = 0;
     return Object.freeze(
       inputs.map((part) => {
         if (
@@ -309,8 +311,8 @@ export function createAbiCodec(): Readonly<AbiCodec> {
             hash: parseHash32(log.topics[topic++]),
           });
         const value = part.indexed
-          ? decode([part], parseHash32(log.topics[topic++]))[0]
-          : values.shift();
+          ? decodeParameters([part], parseHash32(log.topics[topic++]))[0]
+          : values[dataIndex++];
         if (value === undefined) return invalid("missing event value");
         return value;
       }),

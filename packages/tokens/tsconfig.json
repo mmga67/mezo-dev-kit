@@ -4,6 +4,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
+      "@mezo-dev-kit/tokens": ["./src/index.ts"],
       "@mezo-dev-kit/chains": ["../chains/src/index.ts"],
       "@mezo-dev-kit/contracts": ["../contracts/src/index.ts"],
       "@mezo-dev-kit/core": ["../core/src/index.ts"],

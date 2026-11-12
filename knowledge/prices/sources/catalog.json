@@ -236,6 +236,17 @@
       "sha256": "06d01b5c0d33b4a9c7fa9b9f5764cb6231df387b2a594e7a959c813d593dab12",
       "retrievedAt": "2026-10-06T16:59:00.593Z",
       "establishes": "Mainnet-only full re-verification; testnet freshness is not renewed."
+    },
+    {
+      "id": "price-fixed-block-capture-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25",
+      "kind": "fixed-block-read-only-probes",
+      "reference": {
+        "moduleId": "prices",
+        "resourceId": "price-fixed-block-observations-mezo-mainnet-2026-11-12-052e1d917af4b348d6baef25"
+      },
+      "sha256": "4755d860531f5cf2114ff8934e44bebc657d812663f6ad8e006f31d074532c9b",
+      "retrievedAt": "2026-11-12T12:38:00.048Z",
+      "establishes": "Mainnet-only full re-verification; testnet freshness is not renewed."
     }
   ]
 }

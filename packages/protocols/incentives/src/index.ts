@@ -17,6 +17,20 @@ export type {
 } from "./gauge.ts";
 export { IncentiveError } from "./escrow-errors.ts";
 export type { IncentiveErrorCode } from "./escrow-errors.ts";
+export { createEmissionDistributionReader } from "./distribution-reader.ts";
+export { createEmissionDistributionWriter } from "./distribution-writer.ts";
+export type {
+  EmissionDistributionDomain,
+  EmissionDistributionReaderConfig,
+  EmissionDistributionWriterConfig,
+  EmissionDistributionSnapshot,
+  EmissionDistributionReader,
+  PreparedEmissionDistribution,
+  EmissionDistributionPreparation,
+  EmissionDistributionOutcome,
+  ReconciledEmissionDistribution,
+  EmissionDistributionWriter,
+} from "./distribution-types.ts";
 export {
   calculateLockEnd,
   calculateLockVotingPower,

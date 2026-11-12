@@ -34,11 +34,12 @@ test.for([
   expect(() => parseEvidenceArguments(args)).toThrow();
 });
 
-test("mainnet acceptance cannot turn the expired testnet or full-registry gate green", async () => {
-  await scratch(async (directory) => {
-    // Fixtures deliberately choose relative dates; no frozen validator clock or live RPC.
-    await adjustWindows(directory);
-    for (const script of ["validate-contract-knowledge.ts", "validate-price-knowledge.ts"]) {
+test.for(["validate-contract-knowledge.ts", "validate-price-knowledge.ts"])(
+  "%s: mainnet acceptance cannot turn the expired testnet or full-registry gate green",
+  async (script) => {
+    await scratch(async (directory) => {
+      // Fixtures deliberately choose relative dates; no frozen validator clock or live RPC.
+      await adjustWindows(directory);
       const mainnet = run(directory, script, ["--network", "mezo-mainnet"]);
       expect(mainnet.stderr).toBe("");
       expect(mainnet.status).toBe(0);
@@ -49,9 +50,9 @@ test("mainnet acceptance cannot turn the expired testnet or full-registry gate g
       const all = run(directory, script, []);
       expect(all.status).not.toBe(0);
       expect(all.stderr).toMatch(/expired/);
-    }
-  });
-});
+    });
+  },
+);
 test("a mainnet evidence deadline cannot be bypassed by choosing mainnet scope", async () => {
   await scratch(async (directory) => {
     await adjustWindows(directory);

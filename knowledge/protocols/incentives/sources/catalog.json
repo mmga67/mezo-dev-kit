@@ -7,8 +7,8 @@
   "protocolStatus": "verified-versioned",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet"
@@ -28,7 +28,7 @@
         "moduleId": "protocols/incentives",
         "resourceId": "incentives-mainnet-topology"
       },
-      "sha256": "dbc54eb19a468c0f43a3f37d3f6347d0943ffa3052b2d444907867394b4d79eb",
+      "sha256": "f28f2930872912b861392fa3491f23b8e1a1c33f69801c2154650a0753b1823f",
       "establishes": [
         "fixed-block proxy implementations",
         "live contract references",
@@ -43,7 +43,7 @@
         "moduleId": "protocols/incentives",
         "resourceId": "incentives-source-reproduction"
       },
-      "sha256": "636d956ebd9766a5c745880657036eb2d8a089c44aca5526d175a93d177f1bdc",
+      "sha256": "903c2eaf17b6cb8441b21169f4c60ba2f5ffe2c7eab9abdf6c2cc613f7d5664b",
       "establishes": [
         "exact executable match for current veBTC and veMEZO supplied source",
         "official explorer verification labels",
@@ -57,7 +57,7 @@
         "moduleId": "protocols/incentives",
         "resourceId": "incentives-read-integration"
       },
-      "sha256": "ed081ee5e8d3524d9aa0c6910680e361d38e718fdc1a4c10e28dc3bd4e5dcd74",
+      "sha256": "91c79f3ddd36f1e098de9d1b192e83225e55111bb4e5393d1090ad1a94f995d9",
       "establishes": [
         "representative veBTC lock-power equality",
         "representative current boost equality",
@@ -72,7 +72,7 @@
         "moduleId": "protocols/incentives",
         "resourceId": "incentives-writer-integration"
       },
-      "sha256": "260139a2219c484d105c8a6097bf0d7ca57c12237d2d4eac9e314e602f4a1d3d",
+      "sha256": "b55433c6f903865e970e7549ce2501e3cc85ee534f2463ca67d18c60c4d80b4a",
       "establishes": [
         "createLock exact pre-state replay and delivery",
         "vote replacement exact pre-state replay",
@@ -147,7 +147,7 @@
         "moduleId": "protocols/incentives",
         "resourceId": "incentives-emissions-mainnet"
       },
-      "sha256": "9440b25a9bc8fbaf4a8cf9b087063e5bddff310fdd27e683aaa3565691babd8c",
+      "sha256": "a0aee5549764d93b9e7ac64638239912d32e6a9c3e09d170415945bbd4cd9fd3",
       "establishes": [
         "current emission graph",
         "one exact epoch reconstruction",
@@ -192,7 +192,7 @@
         "moduleId": "protocols/incentives",
         "resourceId": "incentives-validator-allocation-mainnet"
       },
-      "sha256": "f35bc9a95efeebfa64ea93a74e35b80b81b3d783b518703ae5e004ddc53336b1",
+      "sha256": "962b59b2c65128671ee401db07eb4401a400f2cb204988f5ced0b0970d6a6469",
       "establishes": [
         "current validator gauge cohort and exact weight total",
         "complete bounded validator lifecycle and voter event counts",
@@ -301,12 +301,12 @@
     }
   ],
   "reverification": {
-    "previousVerifiedAt": "2026-08-24T21:59:22.983Z",
-    "previousReviewAfter": "2026-09-22T00:00:00Z",
-    "basis": "Unchanged accepted versioned models/source and deterministic fixtures, indexed September 27 lock/vote/allocation replay and accepted corrections, October 6 emissions/gauge supplement and current configuration; no remote settlement or writer support.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "Unchanged versioned models and deterministic fixtures, retained accepted historical lock/vote/allocation evidence, November 12 source/runtime continuity, fifty historical emission/gauge checks with exact historical ABI bindings, current configuration and separately bounded metadata reads. Evolving state is not configuration drift. No remote settlement or writer release.",
     "evidenceReference": {
       "moduleId": "protocols/incentives",
-      "resourceId": "incentives-maintenance-reverification-2026-10-06"
+      "resourceId": "incentives-reverification-observations-2026-11-12"
     }
   }
 }

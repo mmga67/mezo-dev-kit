@@ -278,6 +278,66 @@ test("application cancellation aborts the set without starting later candidates"
   expect(f.clReader.quote).not.toHaveBeenCalled();
 });
 
+test("malformed quote input keeps the owned validation error before transport work", async () => {
+  const f = fixture();
+  await expect(f.reader.quote(null as unknown as SwapQuoteRequest)).rejects.toMatchObject({
+    code: "InvalidInput",
+  });
+  expect(f.transport.getChainId).not.toHaveBeenCalled();
+});
+
+test("opt-in parallel candidates retain input order and ranking despite completion order", async () => {
+  const f = fixture();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  f.basicReader.quote.mockImplementation(async () => {
+    await gate;
+    return f.basic;
+  });
+  f.clReader.quote.mockImplementation(async () => {
+    release();
+    return f.cl;
+  });
+  const reader = api.createSwapQuoteReader({
+    networkId: "mezo-mainnet",
+    transport: f.transport,
+    basic: f.basicReader,
+    concentratedLiquidity: f.clReader,
+    maxConcurrentCandidates: 2,
+  });
+  const result = await reader.quote(f.input);
+  expect(result.candidates.map((item) => item.id)).toEqual(["basic", "cl"]);
+  expect(result.ranked).toEqual(["cl", "basic"]);
+  expect(result.best).toBe("cl");
+});
+test("an explicit abort stops queued candidates and rejects even a successful active result", async () => {
+  const f = fixture(),
+    abort = new AbortController();
+  f.basicReader.quote.mockImplementation(async () => {
+    abort.abort();
+    return f.basic;
+  });
+  await expect(f.reader.quote({ ...f.input, signal: abort.signal })).rejects.toMatchObject({
+    name: "AbortError",
+  });
+  expect(f.clReader.quote).not.toHaveBeenCalled();
+});
+test.for([0, 17, 1.5, NaN])(
+  "invalid candidate concurrency %s rejects at construction",
+  (maxConcurrentCandidates) => {
+    const f = fixture();
+    expect(() =>
+      api.createSwapQuoteReader({
+        networkId: "mezo-mainnet",
+        transport: f.transport,
+        maxConcurrentCandidates,
+      }),
+    ).toThrow(api.SwapError);
+  },
+);
+
 test.for(["all-quotes", "writer-compatible"] as const)(
   "eligibility %s explicitly controls quote-only candidate ranking",
   async (eligibility) => {

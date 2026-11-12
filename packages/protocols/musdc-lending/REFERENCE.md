@@ -14,6 +14,7 @@ be passed directly to the health helper.
 
 Start with `createLendingRpcReader` for a Core transport, or `createLendingReader` for custom
 transport/codec ports. See [package scope](README.md),
+[application setup](../../../docs/guides/MDK_CLI.md#guided-setup) for standalone artifacts,
 [workspace setup](../../../docs/reference/sdk.md), and the
 [lending walkthrough](../../../examples/lend-and-borrow-musdc/README.md).
 
@@ -25,13 +26,29 @@ On this page:
 - [Example](#example)
 - [Results, freshness, and errors](#results-freshness-and-errors)
 - [Writer](#writer)
+- [Canonical inputs](#canonical-inputs)
 
 ## Reader
+
+### `createLendingRpcReader` — use Core RPC
+
+`createLendingRpcReader({ networkId, registry, transport })` returns `Readonly<LendingReader>`
+using Core's `RpcTransport` and the EVM codec. This is the normal integration path and needs no
+signer. Construction checks local mainnet/configuration scope but makes no RPC calls; `read`
+performs the market/runtime checks. The application owns RPC endpoint, timeouts and cancellation.
+Use [Core's `createRpcTransport`](../../core/REFERENCE.md#createrpctransport) to adapt an
+application-owned JSON-RPC request function.
+See the [read example](#example) and [executable recipe](../../../examples/lend-and-borrow-musdc/read.ts).
 
 ### `createLendingReader` — configure market reads
 
 `createLendingReader(config)` returns a `LendingReader`. `config: LendingReaderConfig` requires
 `networkId`, public `registry`, `transport: LendingTransport`, and `codec: LendingCodec`.
+
+Use this lower-level factory only when supplying the [custom ports](#ports). It returns the same
+read methods and result semantics as the RPC factory. Invalid ports throw `InvalidValue`; a network
+outside the implemented mainnet market throws `UnsupportedNetwork`. Neither factory discovers
+arbitrary Morpho markets or selects a signer.
 
 ### `reader.read` — inspect an account
 
@@ -39,6 +56,11 @@ On this page:
 `Promise<Readonly<LendingSnapshot>>`. Account and maximum price age are required; age is a bigint
 number of seconds. The optional block is bigint. Omission selects one head and rechecks its
 coordinate across all stages. Only the accepted mainnet market/generation is implemented.
+
+`maxPriceAgeSeconds` and `blockNumber` must fit uint256. A read permits an age of zero, requiring
+the publication timestamp to equal the selected block's timestamp; writer bounds require positive
+ages. The returned `asOf` is the block time in Unix seconds, not an injected or ambient wall clock.
+Required identity/state failures reject; optional group failures remain in the snapshot.
 
 ## Pure functions
 
@@ -89,6 +111,22 @@ not establish price freshness; the reader performs that verification.
 
 ## Ports
 
+### `createLendingRpcConfig` — compose existing adapters
+
+`createLendingRpcConfig({ networkId, registry, transport })` takes the same inputs as the RPC
+factory and returns `Readonly<LendingReaderConfig>`: registry, network, adapted transport and codec.
+It assembles ports locally, without fetching state or verifying a market. Pass the result to
+`createLendingReader` to apply the reader's validation. The Vault package reuses these typed
+timestamp, ABI and token-balance adapters through this public export; applications using the normal
+reader do not need a separate config step. No new source of market or token identity is created.
+
+The adapter reuses validated timestamp metadata from Core's block response and
+retains its chain query. Custom transports omitting timestamp still use
+`getBlockTimestamp`; malformed supplied metadata rejects instead of falling back.
+The readers retain their final coordinate/timestamp checks after all state reads.
+
+### Custom transport
+
 `LendingTransport` implements Core's `id`, `getChainId`, `getBlockNumber`, and `read`. Its
 `getBlock(blockNumber)` additionally returns `timestamp`. It adds
 `getCode({ ...coordinate, address })`, `getStorage({ ...coordinate, address, slot })`, and
@@ -105,27 +143,26 @@ shapes.
 
 ## Example
 
-Read an account using custom transport and ABI codec ports. Supply the permitted price age and,
-optionally, a historical block:
+Read an account with the standard Core RPC adapter. Supply an application transport, permitted
+price age and, optionally, a historical block. [Connection setup](../../../examples/SETUP.md)
+explains the transport; no wallet or codec implementation is needed:
 
 ```ts
 import { createContractRegistry } from "@mezo-dev-kit/contracts";
 import { parseUserAddress } from "@mezo-dev-kit/evm";
-import { createLendingReader } from "@mezo-dev-kit/musdc-lending";
-import type { LendingCodec, LendingTransport } from "@mezo-dev-kit/musdc-lending";
+import { createLendingRpcReader } from "@mezo-dev-kit/musdc-lending";
+import type { RpcTransport } from "@mezo-dev-kit/core";
 
 export async function readLending(
-  transport: LendingTransport,
-  codec: LendingCodec,
+  transport: RpcTransport,
   accountInput: unknown,
   maxPriceAgeSeconds: bigint,
   blockNumber?: bigint,
 ) {
-  const reader = createLendingReader({
+  const reader = createLendingRpcReader({
     networkId: "mezo-mainnet",
     registry: createContractRegistry(),
     transport,
-    codec,
   });
 
   const snapshot = await reader.read({
@@ -204,6 +241,12 @@ Except for required identities, `storedMarket`, and `accountingLiquidity`, the r
 `LendingReadValue<T>`: available `value` or unavailable `error: { code, field }`.
 `LendingAmount<Unit>` carries `unit` and `baseUnits`.
 
+`feeRecipient` is also an availability group in current output; its optional property type preserves
+older stored snapshots. Supply valuation can require it when accrual creates fee shares. Inspect
+each result you use: available debt does not imply available health or liquidity. In particular,
+zero-debt health returns `reason: "zero-debt"` and `maxBorrowAssets: null`; it does not establish
+additional borrowing capacity.
+
 ### Price freshness and health
 
 Nonzero-debt health requires agreement between the market oracle and the normalized feed, with a
@@ -222,6 +265,20 @@ position shares remain separately visible.
 `PriceMissingTime`, `PriceDisagreement`. Required failures and topology/coordinate conflicts reject
 the read; optional failures remain explicit in results.
 
+| Codes                                                                | Caller action                                                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `InvalidValue`                                                       | Correct input units or investigate malformed returned values.                                                |
+| `UnsupportedNetwork`, `UnsupportedRuntime`, `TopologyMismatch`       | Check artifact/network/market scope; do not substitute another address or oracle.                            |
+| `ReadUnavailable`                                                    | Keep the required value unavailable and retry only under the application's bounded RPC policy.               |
+| `InconsistentCoordinate`                                             | Obtain a new coherent snapshot before combining results.                                                     |
+| `PriceStale`, `PriceFuture`, `PriceMissingTime`, `PriceDisagreement` | Keep price-dependent health unavailable and inspect the source/time evidence; no automatic fallback applies. |
+
+Reader calls preserve `LendingReadError`, `CoreReadError` and `ContractRegistryError`; other unexpected
+read failures become `LendingReadError('ReadUnavailable', 'snapshot', { cause })`. Optional groups
+serialize only `code` and `field`, as does `toJSON()`; message, stack and cause are omitted. Branch on
+class/code or result status instead of message text. A public error constructor accepts its caller's
+field string, so serialization is not a general redaction policy for arbitrary application text.
+
 Public types: `LendingReadErrorCode`, `LendingAmount`, `LendingMarketState`, `LendingAbiValue`,
 `LendingCall`, `LendingCodec`, `LendingPosition`, `LendingPrice`, `LendingReader`,
 `LendingReaderConfig`, `LendingReadValue`, `LendingSnapshot`, `LendingTransport`. See
@@ -229,17 +286,16 @@ Public types: `LendingReadErrorCode`, `LendingAmount`, `LendingMarketState`, `Le
 
 ## Writer
 
-### `createLendingRpcReader` — use Core RPC
-
-`createLendingRpcReader({ networkId, registry, transport })` configures the reader with Core's
-`RpcTransport` and the EVM codec. `createLendingRpcConfig` returns those same typed reader ports for
-composition by the Vault package.
-
 ### `createLendingTargetResolver` — resolve approval destinations
 
 `createLendingTargetResolver({ reader, account, maxPriceAgeSeconds })` resolves the `loan-token` and
 `collateral-token` approval roles through the verified market. Inject it into Core's execution
 client as `resolveTarget`.
+
+Creating the resolver performs no RPC. Core invokes it with an exact coordinate; it rereads the
+configured account at that block and requires matching network/chain/hash. An unknown root or role
+throws `LendingReadError('InvalidValue')`, and a coordinate mismatch throws `InconsistentCoordinate`.
+It resolves an approval token destination, not a wallet-wide spender list or transaction consent.
 
 ### `forecastLending` — preview an operation
 
@@ -255,13 +311,20 @@ older stored snapshots.
 `createLendingWriter({ reader, registry, transport, execution })` returns `LendingWriter`. This
 private candidate requires qualified review before release.
 
-### `prepare`
+<a id="prepare"></a>
+
+### `writer.prepare`
 
 Read current state and build the exact transaction intent, including the action’s checks and bounds.
 
-**Input → result:** `{ operationId, account, action, bounds }` → `PreparedLending`.
+**Input → result:** `{ operationId, account, action, bounds }` → `Promise<Readonly<PreparedLending>>`.
 
-### `simulate`
+Use a nonempty application intent ID and the account that will sign. Preparation reads market and
+token state, forecasts the action and returns an approval plan; it sends no approval or market call.
+
+<a id="simulate"></a>
+
+### `writer.simulate`
 
 Simulate the prepared transaction before requesting submission. Use the preparation created by this
 writer.
@@ -269,7 +332,9 @@ writer.
 **Input → result:** Owned preparation → Core `SimulatedTransaction`; required approval must already
 be sufficient.
 
-### `submit`
+<a id="submit"></a>
+
+### `writer.submit`
 
 Submit the matching prepared and simulated operation. Retain the returned record for confirmation
 and recovery.
@@ -277,7 +342,9 @@ and recovery.
 **Input → result:** Preparation and its simulation → Core `SubmissionRecord`, after fresh amount,
 liquidity, health and allowance checks.
 
-### `reconcile`
+<a id="reconcile"></a>
+
+### `writer.reconcile`
 
 Verify the confirmed transaction against the saved intent and protocol outcome.
 
@@ -402,3 +469,30 @@ BTC/oracle fixtures do not verify mezod native execution. The [runtime and brows
 `ApprovalRequired`, `StaleState`, `ReconciliationMismatch`. Errors from EVM, Tokens, Contracts and
 Core may propagate. Public writer types: `LendingQuantity`, `LendingAction`, `LendingBounds`,
 `LendingForecast`, `LendingWriteErrorCode`, `PreparedLending`, `LendingOutcome`, `LendingWriter`.
+
+Correct `InvalidInput` before preparing again. `UnavailableState` requires the missing read group;
+balance, liquidity, health and bounds failures require a new valid intent or changed state, not
+automatic retries. For `ApprovalRequired`, confirm the separate token approval and reprepare.
+For `StaleState`, obtain fresh preparation and simulation. Preserve an included transaction when
+`ReconciliationMismatch` occurs and investigate its receipt/post-state instead of resending it.
+`LendingWriteError` has no package-defined JSON serializer; error presentation belongs to the app.
+
+## Canonical inputs
+
+`scripts/generate/generate-lending-package.ts` resolves the indexed Lending market, formulas and
+fixed-block evidence, Contracts deployments/runtime evidence, and Bridge-owned mUSDC representation
+into `src/model.generated.ts`. It validates linked identities and lifecycle scope. The projection
+includes the exact market tuple, scales, formula constants, runtime expectations and evidence dates;
+installed runtime code needs no knowledge files or generator.
+
+The reader checks those expectations against the selected block and reads mutable market/account
+state there. Pure accounting imports the generated model, and freshness uses the public Prices
+helper with the protocol's own price scale. Vault composes Lending through public ports; this
+creates no Lending-to-Vault dependency. Contributors check retained projection agreement with:
+
+```sh
+node scripts/generate/generate-lending-package.ts --check
+```
+
+`evidence.reviewAfter` is retained metadata, not a refreshed date or an automatic wall-clock check.
+Generation does not qualify current evidence, broaden market scope or approve a writer release.

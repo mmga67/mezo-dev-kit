@@ -32,12 +32,20 @@ these stages and preserves the rules for each router type.
 
 ## Route limits
 
-The reference retains evidence about older Router/Quoter candidates: contracts
-for executing swaps or requesting quotes. Neither is an SDK target or an
-established current official integration. Combining basic and
-concentrated-liquidity swaps into one transaction remains outside the current
-scope, as do variants for tokens that deduct a fee when transferred.
+The reference retains source/runtime evidence about older Router/Quoter candidates.
+The [bounded atomic recipe](records/atomic-recipe.json) now selects the reproduced
+router for one private mUSDC → MUSD → mUSDT workflow. Its
+[isolated fork proof](artifacts/atomic-fork-2026-11-11.json) covers public API
+execution/reconciliation, rollback and custody; it does not establish production
+release or official application endorsement. Generic mixed routes, arbitrary
+command streams and tokens that deduct a fee when transferred remain unavailable.
 A quote or historical replay is not a guaranteed received amount.
+
+Private native routes reuse the [bounded pool profile](../../protocols/pools/records/native-assets.json).
+Their [SDK requirements](../../../packages/swaps/REFERENCE.md#native-btc-and-mezo-routes)
+preserve token authorization, zero call value, empty CL router native custody and
+separate BTC execution gas. Eligibility is specific to those pool keys and current
+checks; native value funding and arbitrary native routes are not implied.
 
 A workflow can instead perform a basic swap and a concentrated-liquidity swap
 as two separate transactions. If the second cannot proceed, the first remains

@@ -13,7 +13,7 @@ Start with `createInstitutionalReader` to read explicitly selected position IDs.
 from its own accumulators, so it is not the sum of the selected rows. Institutional totals are
 separate from classic borrowing’s collateral ratios, Recovery Mode and Stability Pool.
 
-See [package scope](README.md),
+See [standalone application setup](../../../docs/guides/MDK_CLI.md#guided-setup), [package scope](README.md),
 [institutional knowledge](../../../knowledge/protocols/musd/institutional-debt/README.md), and
 [contract identity](../../contracts/REFERENCE.md).
 
@@ -23,6 +23,7 @@ On this page:
 - [Positions and totals](#positions-and-totals)
 - [Enclave authority and recorded UTXOs](#enclave-authority-and-recorded-utxos)
 - [Errors and limits](#errors-and-limits)
+- [Canonical inputs](#canonical-inputs)
 
 ## Deterministic calculations
 
@@ -72,7 +73,8 @@ Zero debt returns max uint256, not a finite financial ratio.
 
 ### `calculateInstitutionalRepayment`
 
-Returns `InstitutionalRepayment`. Rejects payment below all fees or principal overpayment; otherwise
+Returns `InstitutionalRepayment`. Payment below all fees or principal overpayment returns
+`{ accepted: false, reason }`; these economic rejections do not throw. Otherwise it
 returns fee payment, principal payment and remaining principal. It is a calculation, not a prepared
 transaction.
 
@@ -132,7 +134,12 @@ to be covered before reducing principal and does not prepare a transaction.
 `networkId: 'mezo-mainnet'`, a Contracts registry and Core `RpcTransport`. The application owns RPC
 URL, timeout, concurrency and response-byte limits. There is no signer. Each method chooses one
 block or accepts bigint `blockNumber`, verifies chain, root/implementation code and proxy slots, and
-rechecks the final block hash/chain. Decoded getter responses are limited to 1 MiB.
+rechecks the final block hash/chain. Required getter responses are limited to 1 MiB before decoding.
+
+Construction checks local network configuration and performs no RPC. This factory already accepts
+Core's transport; a separate RPC-reader factory or custom codec is unnecessary. Use
+[Core's `createRpcTransport`](../../core/REFERENCE.md#createrpctransport) with an application-owned
+request function. The reader selects no endpoint, retry policy or wallet.
 
 ### `reader.read` — inspect selected positions
 
@@ -140,6 +147,10 @@ rechecks the final block hash/chain. Decoded getter responses are limited to 1 M
 bytes32 position IDs. Empty IDs reads only global state. A requested subset is explicitly
 `positionCoverage: 'requested-ids-only'`; the reader does not claim to enumerate all positions.
 Global debt uses independent accumulators, not the sum of requested rows.
+
+There is no pagination or position discovery API. Applications supply known IDs, validate their
+own selection and preserve the snapshot coordinate when combining batches. Separate head reads may
+describe different blocks; pin a shared block explicitly when comparing batches.
 
 ### Snapshot identity and governed parameters
 
@@ -279,3 +290,33 @@ bounded recorded custody information, not independent Bitcoin unspent-state veri
 and required transport errors can propagate. Do not retry an identity/accounting mismatch as an
 executable action. The [read-only live probe](test/live.ts) verifies public imports, both
 generations, position/aggregate reconciliation, unavailable price and changed runtime.
+
+| Code                 | Caller action                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `InvalidInput`       | Correct the network, generation, duplicate selection or exact address/selector inputs.                                      |
+| `LimitExceeded`      | Reduce the selection or requested response size. UTXO limits reject the full response; they do not paginate or truncate it. |
+| `IdentityMismatch`   | Inspect chain, runtime, roles, mappings or coordinate disagreement before using the result.                                 |
+| `AccountingMismatch` | Resolve inconsistent debt, collateral, health or time inputs; do not turn disagreement into zero or safe health.            |
+
+Branch on the owning error class/code or the availability/result discriminant. This error class
+has no package-defined JSON serializer; error text and upstream transport diagnostics are not a
+stable public data format. A successful optional-price fallback does not suppress malformed data
+or a required-read failure. The live probe is a separate verification tool, not construction-time
+or import-time activity.
+
+## Canonical inputs
+
+`scripts/generate/generate-institutional-package.ts` resolves the indexed institutional formulas,
+Enclave generations and position-accounting records into `src/model.generated.ts`. It requires
+verified, accepted records and retains their input digest. The projection owns protocol constants,
+status names and generation-specific roles; public Contracts APIs resolve deployments and ABIs.
+No runtime code reads repository knowledge or an application position inventory.
+
+Contributors check retained input/output agreement with:
+
+```sh
+node scripts/generate/generate-institutional-package.ts --check
+```
+
+Generation does not refresh live roles, positions, prices or custody. The standalone package
+continues to provide only the documented reader and calculation scope.

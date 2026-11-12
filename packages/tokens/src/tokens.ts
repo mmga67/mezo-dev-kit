@@ -14,7 +14,12 @@ import type {
 import { createAbiCodec, parseAddress, parseHash32, parseUint } from "@mezo-dev-kit/evm";
 
 export type TokenErrorCode =
-  "InvalidInput" | "StaleAllowance" | "ResetRequired" | "ReconciliationMismatch";
+  | "InvalidInput"
+  | "StaleAllowance"
+  | "ResetRequired"
+  | "ReconciliationMismatch"
+  | "OwnerChanged"
+  | "StaleApproval";
 /**
  * Typed tokens failure. Branch on code rather than parsing the message.
  * Errors from other injected or foundational boundaries can propagate independently.

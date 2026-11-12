@@ -13,6 +13,7 @@ or `createBorrowingWriter` for the transaction lifecycle. Native BTC and MUSD am
 bigint base units; the calculation section specifies the other scales.
 
 See [package scope and fork limitations](README.md),
+[application setup](../../../docs/guides/MDK_CLI.md#guided-setup) for standalone artifacts,
 [workspace setup](../../../docs/reference/sdk.md), and the
 [borrowing walkthrough](../../../examples/borrow-musd/README.md).
 
@@ -23,6 +24,7 @@ On this page:
 - [Writer](#writer)
 - [Example](#example)
 - [Errors and limits](#errors-and-limits)
+- [Canonical inputs](#canonical-inputs)
 - [Verification scope](#verification-scope)
 
 ## Reader
@@ -31,8 +33,13 @@ On this page:
 
 `createBorrowingReader(config: BorrowingReaderConfig): BorrowingReader` takes
 `networkId: "mezo-mainnet"`, a public `ContractRegistry`, and Core's `RpcTransport`. Use
-`createRpcTransport({ id, request })` to adapt an application-owned JSON-RPC request function. No
+[Core's `createRpcTransport`](../../core/REFERENCE.md#createrpctransport) with `{ id, request }`
+to adapt an application-owned JSON-RPC request function. No
 wallet or custom borrowing codec is required for reads.
+
+Construction checks local network configuration and performs no RPC. The application owns endpoint,
+timeout and cancellation policy through the injected transport. This factory already supplies the
+standard RPC path; there is no separate `createBorrowingRpcReader` to configure.
 
 ### `reader.read`
 
@@ -41,6 +48,41 @@ Read one borrower’s position and the system state used to evaluate it.
 **Input:** `{ account, blockNumber? }`
 
 **Result:** `Promise<BorrowingSnapshot>`; omitted block selects a head. Required failures reject.
+
+Supply a nonzero borrower address and, optionally, a uint256 bigint block number. This excerpt uses
+an application-owned Core transport; [connection setup](../../../examples/SETUP.md) shows how to
+construct it:
+
+```ts
+import { createContractRegistry } from "@mezo-dev-kit/contracts";
+import type { RpcTransport } from "@mezo-dev-kit/core";
+import { parseUserAddress } from "@mezo-dev-kit/evm";
+import { createBorrowingReader } from "@mezo-dev-kit/musd-borrowing";
+
+declare const transport: RpcTransport;
+declare const accountInput: unknown;
+
+const reader = createBorrowingReader({
+  networkId: "mezo-mainnet",
+  registry: createContractRegistry(),
+  transport,
+});
+
+const snapshot = await reader.read({ account: parseUserAddress(accountInput) });
+
+console.log(snapshot.coordinate, snapshot.timestamp, snapshot.position.status);
+console.log(snapshot.position.debt, snapshot.position.netDebt, snapshot.price);
+```
+
+The amounts describe the returned block, not the time the request finished. Inspect status before
+treating a position as active; closed records can retain historical metadata. There are no optional
+availability wrappers here: a failed required read rejects the snapshot rather than returning zeros.
+
+The reader checks PriceFeed's source mapping, positive answer, nonzero/nonfuture publication time
+and agreement with the normalized native feed at the block. It exposes the protocol price but no
+publication-time field or caller-selected maximum price age. Do not infer Lending's
+`maxPriceAgeSeconds` policy from this API. The selected deployment's PriceFeed owns its protocol
+price behavior; additional application age policy needs separate, coherent evidence.
 
 ### `reader.hints`
 
@@ -52,20 +94,27 @@ and seed.
 **Result:** `Promise<BorrowingHints>` with `upper`, `lower`, and returned `seed`. Trials must be
 1–1000; seed is explicit.
 
+`nominalRatio` is a uint256 1e20-scaled NICR; `trials` and `seed` are uint256 bigints. For an action,
+use its `forecast.nicr`, which includes the predicted change. Sampling and exact neighbor lookup
+stay at the snapshot block and check its hash; the borrower itself is excluded from the returned
+neighbors. A zero address can represent a list boundary. Retain the returned seed if sampling again.
+Invalid budgets reject with `InvalidInput`; changed coordinates reject rather than producing hints
+for another snapshot. Hints establish placement only, not operation eligibility or execution success.
+
 ### Understanding the snapshot
 
 `BorrowingSnapshot` combines the requested position with system inputs:
 
-| Fields                                                              | Meaning                                                                        |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `account`, `coordinate`, `timestamp`, `contracts`                   | Borrower, network/chain/block/hash, observation time and resolved deployments. |
-| `position`                                                          | The normalized borrower position described below.                              |
-| `price`, `systemCollateral`, `systemDebt`, `tcr`                    | Protocol price and system-wide collateral/debt accounting.                     |
-| `recoveryMode`, `troveCount`, `mcr`, `ccr`                          | System mode, position count and minimum/critical collateral ratios.            |
-| `gasCompensation`, `minimumNetDebt`                                 | Debt reserve and minimum net debt used by eligibility checks.                  |
-| `borrowingRate`, `refinancingFeePercentage`, `offeredAnnualRateBps` | Current fee and rate inputs, using the scales below.                           |
-| `feeExempt`, `canMint`, `canBurn`                                   | Account fee and token-authority observations.                                  |
-| `musdBalance`, `surplus`                                            | Wallet MUSD and separately claimable collateral surplus.                       |
+| Fields                                                              | Meaning                                                                                       |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `account`, `coordinate`, `timestamp`, `contracts`                   | Borrower, network/chain/block/hash, block timestamp in Unix seconds and resolved deployments. |
+| `position`                                                          | The normalized borrower position described below.                                             |
+| `price`, `systemCollateral`, `systemDebt`, `tcr`                    | Protocol price and system-wide collateral/debt accounting.                                    |
+| `recoveryMode`, `troveCount`, `mcr`, `ccr`                          | System mode, position count and minimum/critical collateral ratios.                           |
+| `gasCompensation`, `minimumNetDebt`                                 | Debt reserve and minimum net debt used by eligibility checks.                                 |
+| `borrowingRate`, `refinancingFeePercentage`, `offeredAnnualRateBps` | Current fee and rate inputs, using the scales below.                                          |
+| `feeExempt`, `canMint`, `canBurn`                                   | Account fee and token-authority observations.                                                 |
+| `musdBalance`, `surplus`                                            | Wallet MUSD and separately claimable collateral surplus.                                      |
 
 ### Position debt and status
 
@@ -100,6 +149,11 @@ All financial quantities are bigint base units. Native BTC and MUSD use 18 decim
 collateral ratios use 1e18 precision, NICR uses 1e20, annual rates use basis points, refinance
 percentage uses integer percent. Arithmetic follows Solidity uint256 intermediate overflow/underflow
 and floor division. The protocol year is 31,556,952 seconds.
+
+These helpers use the installed model and caller-supplied inputs; they do not fetch prices or
+governed parameters. Invalid unsigned inputs, overflow/underflow or zero denominators throw
+`BorrowingError('InvalidInput')`. Zero-debt ratio results are uint256-max sentinels, not finite ratios
+to display as a percentage.
 
 ### Collateral value and ratios
 
@@ -164,6 +218,29 @@ Calculate a position’s pending redistribution amount from its stake and cumula
 
 **Arguments → result:** `(stake, cumulative, snapshot) → bigint`
 
+For a local calculation, use synthetic quantities with explicit units:
+
+```ts
+import { parseUnitsExact } from "@mezo-dev-kit/evm";
+import { calculateCollateralRatio, splitDebtPayment } from "@mezo-dev-kit/musd-borrowing";
+
+const collateral = parseUnitsExact("0.1", 18);
+
+const debt = parseUnitsExact("2000", 18);
+
+const price = parseUnitsExact("50000", 18);
+
+const ratio = calculateCollateralRatio(collateral, debt, price);
+
+const payment = splitDebtPayment(10n, 25n);
+
+console.log(ratio); // 2500000000000000000n: a 2.5 ratio, scaled by 1e18.
+console.log(payment); // { principalAdjustment: 15n, interestAdjustment: 10n }
+```
+
+The payment example uses base-unit integers. Neither calculation checks eligibility, minimum debt,
+system mode or a wallet balance; use a coherent snapshot and `forecastBorrowing` for an action.
+
 ### Normalize and forecast a position
 
 #### `normalizeBorrowingPosition`
@@ -179,6 +256,12 @@ Preview an action against a snapshot and the caller’s bounds without sending a
 
 **Arguments → result:** `(snapshot, action, bounds) → BorrowingForecast`; checks eligibility and
 caller bounds.
+
+Pass a reader-produced snapshot and one of the [nine actions](#choose-an-action), with every
+[bound](#caller-bounds-and-actual-outcomes) supplied. The
+[opening preview recipe](../../../examples/borrow-musd/preview-position.ts) demonstrates this
+without a signer. Forecasting validates state and rules but neither refreshes it nor checks elapsed
+wall-clock time. Ineligible actions and exceeded bounds throw; a forecast is not an executable quote.
 
 ### Interpreting a forecast
 
@@ -202,6 +285,11 @@ Read current state and build the exact transaction intent, including the action�
 
 **Input → result:**
 `{ operationId, account, action, bounds, trials, seed } → Promise<PreparedBorrowing>`
+
+Use a nonempty, persisted application intent ID. Preparation rereads the current head; it does not
+accept a previously displayed forecast as authority. It validates the action and caller bounds,
+then obtains hints except for close and surplus claims. Those two actions still have the typed
+`trials`/`seed` inputs, but do not use them. No transaction is signed or sent by preparation.
 
 ### `writer.simulate`
 
@@ -254,6 +342,11 @@ max-fee/deadline argument. State may change before inclusion. Reconciliation rep
 `collateralClaimed` (surplus only, otherwise zero), `snapshot`, `kind`, and `boundsSatisfied` in
 `BorrowingOutcome`. Inspect this flag even after successful execution. `ReconciledBorrowing` also
 includes `state`, `record`, and `receipt`.
+
+All four bounds must fit uint256. `maxFee` is MUSD base units, `maxAnnualRateBps` is annual basis
+points, `minCollateralRatio` is a 1e18-scaled ratio and `maxBlockAge` is blocks. A zero block age
+permits only the preparation block; the writer checks age when submitting. Core's independently
+configured age policy also applies. The forecast alone does not establish submission freshness.
 
 Repay and close burn MUSD directly through BorrowerOperations. They need sufficient MUSD and burn
 permission, **no ERC-20 approval**. Closing also needs fees/accrued interest beyond the original
@@ -346,6 +439,19 @@ resubmitting.
 `InvalidState`, `UnsupportedDeployment`, `IneligibleOperation`, `BoundsExceeded`, `StaleState`, and
 `ReconciliationMismatch`.
 
+| Code                     | Caller action                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `InvalidInput`           | Correct units, unsigned bounds, hint budget, operation ID or preparation ownership.   |
+| `InvalidState`           | Obtain coherent, valid required state; do not replace missing values with zero.       |
+| `UnsupportedDeployment`  | Check the installed deployment/runtime/topology scope; do not substitute an ABI.      |
+| `IneligibleOperation`    | Inspect position status, mode, permissions, funding and the action's protocol rules.  |
+| `BoundsExceeded`         | Present the failed caller policy; change it only as an explicit application decision. |
+| `StaleState`             | Reread and reprepare; recover any already submitted intent separately.                |
+| `ReconciliationMismatch` | Preserve the transaction record and inspect receipt/post-state evidence.              |
+
+Branch on class and `code`, not message text. `BorrowingError` has no package-defined JSON serializer;
+applications own error presentation and logging. Upstream failures retain their owning contracts.
+
 - Correct input or eligibility failures before preparing again.
 - For stale state, obtain a fresh snapshot and re-evaluate the intended action.
 - Preserve an included transaction’s record when reconciliation fails; investigate its events and
@@ -357,6 +463,24 @@ signer/network, stale preparation, insufficient balance, minimum-debt/capacity v
 invalid recovery-mode operations fail explicitly. A successful receipt with missing/conflicting
 borrower events or later same-block position changes does not become reconciled. No reader failure
 becomes an assumed zero balance or an actionable quote.
+
+## Canonical inputs
+
+`scripts/generate/generate-borrowing-package.ts` resolves the indexed
+`protocols/musd/borrowing:borrowing-formulas` constants into `src/constants.generated.ts`.
+The same generator validates Contracts' BorrowerOperations ABI and deployment/runtime records into
+Contracts' operation projection. Borrowing consumes that projection through public Contracts APIs,
+and uses Core for reads/execution and Prices for normalization; runtime code reads no knowledge files.
+
+Governed fees, minimum debt, ratios, permissions and account-specific state come from the reader's
+selected block. Do not substitute retained parameter observations for those inputs. Contributors
+check retained input/output agreement with:
+
+```sh
+node scripts/generate/generate-borrowing-package.ts --check
+```
+
+Generation does not refresh live evidence, change operation support or qualify a release.
 
 ## Verification scope
 

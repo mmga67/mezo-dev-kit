@@ -70,9 +70,12 @@
     {
       "id": "official-explorer-contract-observations",
       "kind": "on-chain-and-verified-explorer-observation",
-      "sha256": "390f21c1027c3b97f9c232b080d97a10bd538290ab7cf7accb523d075ac4f5bb",
+      "sha256": "435504802a1a3faf941b168a47cf68bda47044955aaa9aea9c78c64856171156",
       "retrievedAt": "2026-08-17T22:56:59.589Z",
-      "endpoints": ["https://api.explorer.mezo.org", "https://api.explorer.test.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org",
+        "https://api.explorer.test.mezo.org"
+      ],
       "note": "Bounded current code, receipt, ERC-1967 slot, upgrade-event, full-ABI, and verified-source observations.",
       "reference": {
         "moduleId": "contracts",
@@ -114,9 +117,11 @@
         "moduleId": "contracts",
         "resourceId": "contract-bridge-probes-2026-08-24"
       },
-      "sha256": "0b2eefac0f63c52b31b1db0feca958256df07e807f1e8550202af68d7bce5b98",
+      "sha256": "f0f977f23f84152096754752e50f8762474bfcd9348698fc21f80a49e5ad3ab3",
       "retrievedAt": "2026-08-24T13:39:35.987Z",
-      "endpoints": ["https://etherscan.io"],
+      "endpoints": [
+        "https://etherscan.io"
+      ],
       "note": "Etherscan Exact Match proxy/current-implementation pages, full five-generation activation history, exact Standard JSON build, and fixed-block Ethereum code/slot observations."
     },
     {
@@ -126,9 +131,11 @@
         "moduleId": "contracts",
         "resourceId": "contract-pool-probes-2026-08-23"
       },
-      "sha256": "d055e38bc028649d30fe319f9b8494d4575bc186dac0905f033f8ee3f6bbb7d1",
+      "sha256": "c45e4619d89a538ca2fc2e824a5f6c8d705fdfa142eef0781cda52558df59e0a",
       "retrievedAt": "2026-08-23T12:20:13.399Z",
-      "endpoints": ["https://api.explorer.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org"
+      ],
       "note": "Official explorer creation/source/ABI captures, fixed-block runtime relationships, and exact isolated executable reproductions for the seven documented Mezo Mainnet CL roots."
     },
     {
@@ -138,9 +145,11 @@
         "moduleId": "contracts",
         "resourceId": "contract-institutional-debt-probes-2026-08-23"
       },
-      "sha256": "d4e3a575c7a12489ed30c7169380fedcfaae34fe2f3786ac01fbf96c8f52b070",
+      "sha256": "6e109cbf1c38f697920d62652bcf39f3220719a27e5e49e7dd30ccb3b671116a",
       "retrievedAt": "2026-08-23T13:00:00.367Z",
-      "endpoints": ["https://api.explorer.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org"
+      ],
       "note": "Official explorer proxy/source/ABI captures, full activation histories, fixed-block state, and exact isolated executable reproductions for institutional Enclaves and EnclaveDebtManager."
     },
     {
@@ -159,7 +168,10 @@
       },
       "sha256": "6f4e5921090ff7accc0b5db088e394efdd42d25e6e04989fd64887fc88fb2c27",
       "retrievedAt": "2026-08-27T14:24:36.881Z",
-      "endpoints": ["https://api.explorer.mezo.org", "https://api.explorer.test.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org",
+        "https://api.explorer.test.mezo.org"
+      ],
       "note": "Official Mezo integration address plus official Pyth 1.4.6 source/deployment metadata and complete post-upgrade runtime/slot/ABI observations for the in-place proxy generation.",
       "repositories": [
         "https://github.com/mezo-org/documentation",
@@ -173,9 +185,12 @@
         "moduleId": "contracts",
         "resourceId": "contract-economic-system-probes-2026-08-23"
       },
-      "sha256": "29e0f1e7b5881fda35ad481c45d9d6e327036f53925338dd9c672d1576145cf9",
+      "sha256": "4a2d04236678b0e230ee13059a3940543028a1830d97feaf923153b739a749eb",
       "retrievedAt": "2026-08-24T15:30:07Z",
-      "endpoints": ["https://api.explorer.mezo.org", "https://mezo-mainnet.boar.network"],
+      "endpoints": [
+        "https://api.explorer.mezo.org",
+        "https://mezo-mainnet.boar.network"
+      ],
       "note": "Official explorer activation/source/ABI captures, complete proxy upgrade histories with historical ERC-1967 slot boundaries, fixed-block code/proxy evidence, and exact isolated executable reproductions for the six current Savings/mUSDC-lending/USDC-vault roots."
     },
     {
@@ -185,9 +200,11 @@
         "moduleId": "contracts",
         "resourceId": "contract-incentives-probes-2026-08-21"
       },
-      "sha256": "3f34ca5caf63f4b0c024a2ceb09a2521316c5318cf2a01a2c4260ae6f6161c41",
+      "sha256": "a92522fdcb86c3786b5758a3511b89dc16e2e019d59b2f6931ff298969793b11",
       "retrievedAt": "2026-08-24T21:31:04.189Z",
-      "endpoints": ["https://api.explorer.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org"
+      ],
       "note": "Bounded official-explorer source/ABI responses, fixed-block runtime identity, activation histories, and exact isolated executable reproductions for the current incentives and emissions graph."
     },
     {
@@ -197,9 +214,11 @@
         "moduleId": "contracts",
         "resourceId": "contract-validator-incentives-probes-2026-08-24"
       },
-      "sha256": "33728e8bc7d50adbecf13fa00a90ce6eaa8be2e3ddf134f5c60f4121b0ff54c5",
+      "sha256": "7d3d6cb3eafd88f7a82c1e56fdd2ae1eebed2d83b1eca1e3b21608820ec618f5",
       "retrievedAt": "2026-08-24T22:04:33.950Z",
-      "endpoints": ["https://api.explorer.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org"
+      ],
       "note": "Bounded official-explorer source/ABI responses, fixed-block runtime identity, direct activation, and exact isolated executable reproductions for the validator gauge and voting-rewards factory roots."
     },
     {
@@ -210,7 +229,7 @@
         "resourceId": "pool-source-bundles"
       },
       "note": "Exact source bundles for the seven pool source-reproduction review CL roots; recorded source-digest equality and bounded offline retrieval. Qualified review of the retained mapping was accepted on 2026-09-15; original evidence and writer-support boundaries are unchanged.",
-      "sha256": "c96935056d3b2b31317b11096c2e73e039479a68971d28a4d329de6d2f6331ea"
+      "sha256": "0284ff6b3863e7b26312873dc8b5b418bebdcb9b10235592767507ecb79f9ce3"
     },
     {
       "id": "incentives-escrow-reproductions-2026-10-06",
@@ -219,10 +238,39 @@
         "moduleId": "contracts",
         "resourceId": "contract-escrow-generations-2026-10-06"
       },
-      "sha256": "4740a59c68f62421b37b7f49cb2bf87a6b8d49f11116f37067168f48c3487fb5",
+      "sha256": "ea4e9dde7093874456e4b5d6f904f284f16e9801f6922d2a79c09afe3545a74c",
       "retrievedAt": "2026-10-06T17:49:24.126Z",
-      "endpoints": ["https://api.explorer.mezo.org"],
+      "endpoints": [
+        "https://api.explorer.mezo.org"
+      ],
       "note": "Exact source/build/ABI and two-provider activation/runtime evidence for the two escrow generations activated on 2026-10-06."
+    },
+    {
+      "id": "native-bridge-sourcify-reproductions-2026-11-11",
+      "kind": "on-chain-explorer-executable-reproduction",
+      "reference": {
+        "moduleId": "contracts",
+        "resourceId": "contract-native-generations-2026-11-11"
+      },
+      "sha256": "d7f0dd0d8a66fb982d15648f7de47354a28805af1934c860b117ad180e66fcac",
+      "retrievedAt": "2026-11-11T17:47:18.422Z",
+      "endpoints": [
+        "https://sourcify.dev"
+      ],
+      "note": "Two exact independent container-only builds; immutable source responses, activation and slot evidence retained. Qualified maintainer admission covers deployment/ABI identity only."
+    },
+    {
+      "id": "official-ntt-mezo-live-deployment",
+      "kind": "official-source-repository",
+      "repository": "https://github.com/mezo-org/ntt-bridge-mezo-mainnet",
+      "commit": "493efe15301f3e6f2bd29ca4b091b451667b0d72",
+      "reference": {
+        "moduleId": "contracts",
+        "resourceId": "mezo-ntt-source-2026-11-11"
+      },
+      "sha256": "10e9cf212085df66993304c7ac963a4c15e4975ea67fed55986ef6e409bce5e1",
+      "retrievedAt": "2026-11-11T16:57:15.349Z",
+      "note": "Pinned official MEZO NTT repository and live two-chain configuration; independent executable matches with different CBOR metadata, full build-derived ABIs, explicit immutable/library binding and complete bounded proxy histories. Admission is deployment/ABI scope only."
     }
   ],
   "sourceArtifacts": [
@@ -785,16 +833,76 @@
       "sourceId": "incentives-escrow-reproductions-2026-10-06",
       "path": "api/v2/smart-contracts/0x38fb7e0a3a7f1dd8610fa84c446e924e58d30d9c",
       "sha256": "f2a16d3af2917e2b6ae6a8e445f989d4214c5c037acc8b7575646a82e502fa2e"
+    },
+    {
+      "sourceId": "native-bridge-sourcify-reproductions-2026-11-11",
+      "path": "artifacts/native-bridge-intermediate-source-2026-11-11.json",
+      "sha256": "359b94b1e25579115a2d6c72b4db122384c7fc6e2796d097a54f6eeb941472e3"
+    },
+    {
+      "sourceId": "native-bridge-sourcify-reproductions-2026-11-11",
+      "path": "artifacts/native-bridge-successor-source-2026-11-11.json",
+      "sha256": "6e3d8181e1cbe85da75ef924b665629ec1197a5ac99ea6506d143e864da43b15"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/NttManager/NttManager.sol",
+      "sha256": "b90423e5c66406ff09865e485362dfe296e1c4fbb6b7af92781fb4dbd280c8ed"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/NttManager/ManagerBase.sol",
+      "sha256": "28f227f518b9d82502ff5b17a3dbf2dc339dbb2e84306b08278f461b774fc1ea"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/NttManager/TransceiverRegistry.sol",
+      "sha256": "ffe598b90d6b287e20bfa46db534af83ce368344aefcd334bdb6ce4cc62cf60f"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/libraries/TrimmedAmount.sol",
+      "sha256": "6a7a189e5c6e321981ed3d9df3086531ed86d1b48ebe1549fb07eab52db65f45"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/libraries/RateLimiter.sol",
+      "sha256": "b7d75ae20889dbdd7d9e7986823025f726b474e2592d310c293da8044ad0c7f5"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/libraries/TransceiverStructs.sol",
+      "sha256": "22beaa1713e36efa5c33addcfca4677c3dd93c8969a80e5e96a130388c52855b"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/Transceiver/WormholeTransceiver/WormholeTransceiver.sol",
+      "sha256": "e4f6a0da5920c02803111bf404de644dd8a0785bd3d3ff7e30cf809e9aa4feec"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "evm/src/Transceiver/WormholeTransceiver/WormholeTransceiverState.sol",
+      "sha256": "4dc0eaa0fbac36361ceb708913e59fc5c0aa44600c6afec8afe0ea34e208812a"
+    },
+    {
+      "sourceId": "official-ntt-mezo-live-deployment",
+      "path": "deployment.json",
+      "sha256": "996a59e44adb47200596a8f9d4ef9c70cdb9bd33178e9efdb4c4e80dfb33d684"
     }
   ],
   "id": "contract-sources",
   "status": "verified",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
-    "networkIds": ["mezo-mainnet", "mezo-testnet", "ethereum-mainnet", "base-mainnet"],
+    "networkIds": [
+      "mezo-mainnet",
+      "mezo-testnet",
+      "ethereum-mainnet",
+      "base-mainnet"
+    ],
     "sourceIds": [
       "official-source-musd",
       "official-source-tigris",
@@ -822,12 +930,12 @@
     "The observation source is bounded by its own review window and does not create an availability or support promise."
   ],
   "reverification": {
-    "previousVerifiedAt": "2026-08-27T14:24:36.881Z",
-    "previousReviewAfter": "2026-09-22T00:00:00Z",
-    "basis": "Exact source/ABI/runtime continuity, 65 historical observation replays with the PCV supplement, complete bounded mainnet proxy scans and explicit migration correction; historical testnet replay excluded.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "November 12: 66 current mainnet runtime identities, 76 pinned source files, 12 evidence references, 52 explorer source/ABI/compiler identities, 75 historical observations with archive/same-transaction supplements, and complete anchored proxy continuations on three mainnets. No unrecorded selected proxy events. Original observations and historical testnet limits remain intact; no new executable build, writer or release qualification.",
     "evidenceReference": {
       "moduleId": "contracts",
-      "resourceId": "contract-maintenance-reverification-2026-10-06"
+      "resourceId": "contract-reverification-observations-2026-11-12"
     }
   }
 }

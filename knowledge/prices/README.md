@@ -40,9 +40,17 @@ Inspect the selected observation's date, network, source class, and limitations;
 the SDK documentation identifies which readers and calculations it implements
 and their support limits.
 
-Current-state captures and historical evidence have separate scopes. The full
-module check retains an expired historical testnet evidence window; current-state
-records do not renew it. The refresh guide explains the scoped checks.
+The November 12 [mainnet](artifacts/current-state/current-state-mezo-mainnet-2026-11-12.json)
+and [testnet](artifacts/current-state/current-state-mezo-testnet-2026-11-12.json)
+captures match the recorded oracle runtime identities. Skip BTC/USD meets the
+capture's explicit age policy at each pinned block; both sampled Pyth feeds
+remain stale. These are dated observations, not current prices for a later call.
+
+Current-state captures and historical evidence have separate scopes. The reviewed
+November 12 mainnet source/history refresh has its own seven-day review window
+and is selected by the module index. Historical testnet evidence remains overdue;
+the full module check still includes that separate scope. No support status is
+expanded. The refresh guide explains the scoped checks.
 
 MUSD and Lending own their deployed oracle policy, Pools owns DEX math, and
 Swaps owns execution quotes. A direct feed or DEX value must not silently replace

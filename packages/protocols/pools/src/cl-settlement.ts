@@ -1,4 +1,5 @@
 import { resolveEvent } from "@mezo-dev-kit/contracts";
+import { isPoolGasAsset } from "./native.ts";
 import type { ResolvedContract } from "@mezo-dev-kit/contracts";
 import { getReceiptLogs } from "@mezo-dev-kit/core";
 import type { ExecutionReceipt } from "@mezo-dev-kit/core";
@@ -275,8 +276,12 @@ export function verifyCLPositionSettlement(input: {
       "CL actual collection exceeds accounting request",
     );
   } else requireMatch(poolCollect.length === 0, "unexpected CL pool collection");
-  const walletDelta0 = adding ? -amount0 : collecting ? amount0 : 0n,
-    walletDelta1 = adding ? -amount1 : collecting ? amount1 : 0n;
+  const principalDelta0 = adding ? -amount0 : collecting ? amount0 : 0n,
+    principalDelta1 = adding ? -amount1 : collecting ? amount1 : 0n,
+    btc0 = isPoolGasAsset(before.key.token0),
+    btc1 = isPoolGasAsset(before.key.token1),
+    walletDelta0 = principalDelta0 - (btc0 ? gasFee : 0n),
+    walletDelta1 = principalDelta1 - (btc1 ? gasFee : 0n);
   for (const [token, amount] of [
     [before.key.token0, adding || collecting ? amount0 : 0n],
     [before.key.token1, adding || collecting ? amount1 : 0n],
@@ -298,9 +303,16 @@ export function verifyCLPositionSettlement(input: {
   requireMatch(
     after.token0.balance === before.token0.balance + walletDelta0 &&
       after.token1.balance === before.token1.balance + walletDelta1 &&
-      after.poolBalance0 === before.poolBalance0 - walletDelta0 &&
-      after.poolBalance1 === before.poolBalance1 - walletDelta1 &&
-      after.nativeBalance === before.nativeBalance - gasFee,
+      after.poolBalance0 === before.poolBalance0 - principalDelta0 &&
+      after.poolBalance1 === before.poolBalance1 - principalDelta1 &&
+      (!btc0 ||
+        (before.token0.balance === before.nativeBalance &&
+          after.token0.balance === after.nativeBalance)) &&
+      (!btc1 ||
+        (before.token1.balance === before.nativeBalance &&
+          after.token1.balance === after.nativeBalance)) &&
+      after.nativeBalance ===
+        before.nativeBalance + (btc0 ? principalDelta0 : btc1 ? principalDelta1 : 0n) - gasFee,
     "CL wallet, custody or native gas accounting differs",
   );
   return Object.freeze({ forecast, amount0, amount1, walletDelta0, walletDelta1 });

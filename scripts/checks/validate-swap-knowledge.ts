@@ -183,13 +183,13 @@ for (const id of [
 }
 expect(
   byId(routeRecords, "atomic-mixed-route", "routes").disposition ===
-    "unsupported-no-deployed-composer",
-  "atomic mixed routing must fail closed",
+    "unsupported-generic-composition",
+  "generic atomic mixed routing must fail closed",
 );
 expect(
   byId(routeRecords, "universal-router-command-stream", "routes").disposition ===
-    "rejected-not-deployed",
-  "Universal Router candidate must remain rejected",
+    "rejected-unbounded-command-stream",
+  "unbounded Universal Router command streams must remain rejected",
 );
 
 const fixtureRecords = objects(fixtures.records, "fixtures.records");

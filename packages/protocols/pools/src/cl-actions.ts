@@ -1,5 +1,6 @@
 import { parseUint } from "@mezo-dev-kit/evm";
 import { poolRequire } from "./errors.ts";
+import { checkPoolGasReserve } from "./native.ts";
 import {
   calculateCLAmounts,
   calculateCLFees,
@@ -29,6 +30,8 @@ export type CLPositionAction =
  * checks; consult the writer reference.
  */
 export interface CLPositionBounds {
+  /** BTC base units reserved before any pool payment. Required and positive for BTC pools; signer owns fees. */
+  readonly sourceGasReserve?: bigint;
   readonly minAmount0: bigint;
   readonly minAmount1: bigint;
   readonly minLiquidity: bigint;
@@ -304,6 +307,11 @@ export function forecastCLPosition(input: {
   clBounds(bounds);
   const forecast = modelCLPosition(snapshot, action),
     adding = action.kind === "mint" || action.kind === "increase";
+  checkPoolGasReserve(
+    [snapshot.token0, snapshot.token1],
+    adding ? [action.amount0Desired, action.amount1Desired] : [],
+    bounds.sourceGasReserve,
+  );
   poolRequire(
     snapshot.sqrtPriceX96 >= bounds.sqrtPriceMinX96 &&
       snapshot.sqrtPriceX96 <= bounds.sqrtPriceMaxX96 &&

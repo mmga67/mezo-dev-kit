@@ -20,6 +20,42 @@ const OLD_IMPLEMENTATION = "0x2222222222222222222222222222222222222222";
 const CURRENT_IMPLEMENTATION = "0x3333333333333333333333333333333333333333";
 
 describe("Contracts registry", () => {
+  test("fresh canonical registry handles share only deeply immutable ABI data", () => {
+    const first = createContractRegistry(),
+      second = createContractRegistry();
+    expect(first).not.toBe(second);
+    const input = syntheticRequest(12_000_000n);
+    const before = first.resolve(input),
+      after = second.resolve(input);
+    expect(before).toEqual(after);
+    expect(before.readAbi).toBe(after.readAbi);
+    function assertFrozen(value: unknown): void {
+      if (value === null || typeof value !== "object") return;
+      expect(Object.isFrozen(value)).toBe(true);
+      for (const nested of Object.values(value)) assertFrozen(nested);
+    }
+    assertFrozen(before);
+    expect(Reflect.set(before.readAbi[0]!, "type", "changed")).toBe(false);
+    expect(second.resolve(input)).toEqual(after);
+  });
+
+  test("custom registry input is copied per construction and cannot mutate earlier results", () => {
+    const outputs = [{ type: "uint256" }];
+    const entry = { type: "function", name: "read", stateMutability: "view", inputs: [], outputs };
+    const data = syntheticData({ abi: { readAbi: [entry], readEntryCount: 1 } });
+    const first = createContractRegistryFromData(data);
+    outputs[0]!.type = "address";
+    const second = createContractRegistryFromData(data);
+    expect(first.resolve(syntheticRequest(15n)).readAbi[0]!.outputs).toEqual([{ type: "uint256" }]);
+    expect(second.resolve(syntheticRequest(15n)).readAbi[0]!.outputs).toEqual([
+      { type: "address" },
+    ]);
+    expect(Object.isFrozen(entry)).toBe(false);
+    expect(() =>
+      createContractRegistryFromData(syntheticData({ abi: { readEntryCount: 99 } })),
+    ).toThrow(expect.objectContaining({ code: "MalformedGeneratedContract" }));
+  });
+
   test("resolves an accepted current deployment and read-only ABI at one coordinate", () => {
     const resolved = resolveContract({
       contractId: "musd.savings-rate",

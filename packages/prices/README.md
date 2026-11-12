@@ -4,7 +4,25 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../docs/guides/SDK_DEVELOPMENT.md), then follow [the price observation example](../../examples/prices/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../docs/guides/MDK_CLI.md#guided-setup)
+to install the private artifacts. Contributors can use the
+[workspace quickstart](../../docs/guides/SDK_DEVELOPMENT.md). Evaluate synthetic timestamps locally:
+
+```ts
+import { evaluatePriceFreshness } from "@mezo-dev-kit/prices";
+
+const freshness = evaluatePriceFreshness({
+  publishedAt: 1000n,
+  asOf: 1005n,
+  maxAgeSeconds: 5n,
+});
+
+console.log(freshness); // { status: "valid", ageSeconds: 5n }
+```
+
+This checks age in Unix seconds; it does not select or fetch a price. Follow the
+[price observation recipes](../../examples/prices/README.md) for normalization and signer-free
+Skip reads, or the [API reference](REFERENCE.md) for inputs, outcomes and failure handling.
 
 ## Choose an input
 

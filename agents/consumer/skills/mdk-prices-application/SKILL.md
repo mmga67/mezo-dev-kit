@@ -1,6 +1,6 @@
 ---
 name: mdk-prices-application
-description: Use installed MDK price APIs for source identity, typed scaling, freshness and explicit fallback in an application.
+description: Use installed MDK price APIs for source identity, typed scaling and freshness; keep fallback policy with the application.
 ---
 
 # Price application
@@ -15,7 +15,7 @@ matching local corpus for only the knowledge needed by the task.
 
 1. Select the price purpose and source class before normalization. Preserve feed identity, units, exponent, timestamp and confidence semantics from the returned type.
 2. Inject the application clock and maximum-age policy. Keep stale, future-dated, unavailable and invalid-price results distinct; missing data must not become zero.
-3. Retain fallback attempts and the selected source. Do not present a market estimate as a protocol oracle value; the matching reference owns the distinction.
+3. MDK supplies no fallback selector. If the application selects a fallback, retain its attempts and source class. Do not present a market estimate as a protocol oracle value; the matching reference owns the distinction.
 4. Inspect the actual installed public exports and required application ports.
    Keep app transport, wallet, storage and policy explicit. Preserve the
    reference's implementation and release limitations.

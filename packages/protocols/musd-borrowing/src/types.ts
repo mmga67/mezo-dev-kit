@@ -186,6 +186,8 @@ export interface BorrowingReader {
   /**
    * Read and validate borrower/system state at the supplied block or one selected head. Returns
    * already-entire debt/collateral components; required failures reject.
+   * The account must be nonzero. Price follows the verified protocol PriceFeed; this API
+   * exposes no caller-selected maximum publication age. Timestamp is the block's Unix time.
    */
   read(input: {
     readonly account: `0x${string}`;

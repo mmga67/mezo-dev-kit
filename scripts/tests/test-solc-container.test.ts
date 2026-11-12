@@ -1,15 +1,50 @@
 import { expect, test } from "vitest";
 import {
   compilerRunArguments,
+  compilerDockerfile,
+  compilerDockerfileFor,
+  evidenceCompilers,
   validateCompiler,
   validateCompilerInput,
   validateCompilerOutput,
+  validateCompilerVersion,
 } from "../lib/solc-container.ts";
 
 test("refuses unreviewed compiler bytes before Docker execution", () => {
   expect(() => {
     validateCompiler(new Uint8Array([0x7f, 0x45, 0x4c, 0x46]));
   }).toThrow("checksum");
+});
+
+test("historical dynamic compilers receive only a pinned loader and runtime in scratch", () => {
+  for (const compiler of evidenceCompilers) {
+    const dockerfile = compilerDockerfileFor(compiler);
+    expect(dockerfile).not.toMatch(/^(RUN|ADD|VOLUME) /m);
+    expect(dockerfile).toContain('ENTRYPOINT ["/solc"]');
+    if (compiler.runtime === "static") expect(dockerfile).toBe(compilerDockerfile);
+    else {
+      expect(dockerfile).toMatch(/^FROM .+@sha256:[a-f0-9]{64} AS runtime\nFROM scratch\n/);
+      expect(dockerfile.match(/^COPY --from=runtime /gm)).toHaveLength(5);
+      expect(dockerfile).toContain("/lib64/ld-linux-x86-64.so.2");
+    }
+    expect(() => compilerDockerfileFor({ ...compiler })).toThrow("Unreviewed compiler profile");
+  }
+});
+
+test("container reports must identify exactly the checksum-selected historical compiler", () => {
+  for (const compiler of evidenceCompilers) {
+    validateCompilerVersion(compiler, `solc\nVersion: ${compiler.version}.Linux.g++\n`);
+    for (const other of evidenceCompilers.filter((row) => row !== compiler))
+      expect(() => {
+        validateCompilerVersion(compiler, `Version: ${other.version}.Linux.g++`);
+      }).toThrow("unexpected version");
+    expect(() => {
+      validateCompilerVersion(compiler, `Version: unknown\nVersion: ${compiler.version}.Linux.g++`);
+    }).toThrow("unexpected version");
+    expect(() => {
+      validateCompilerVersion(compiler, `Version: ${compiler.version}.Linux.g++ extra`);
+    }).toThrow("unexpected version");
+  }
 });
 
 test("accepts self-contained input but rejects filesystem/network source callbacks", () => {

@@ -146,13 +146,15 @@ export function clFixture(): CLPoolSnapshot {
   };
 }
 
-export function clQuoteFixture(): CLSwapQuote {
-  const s = clFixture(),
+export function clQuoteFixture(
+  input: { snapshot?: CLPoolSnapshot; amountIn?: bigint } = {},
+): CLSwapQuote {
+  const s = input.snapshot ?? clFixture(),
     router = createContractRegistry().resolve({
       ...s.coordinate,
       contractId: "mezo-earn.cl-swap-router",
     }),
-    amountIn = 10n ** 15n;
+    amountIn = input.amountIn ?? 10n ** 15n;
   const step = calculateCLSwapStep({
     sqrtPriceX96: s.sqrtPriceX96,
     sqrtTargetX96: getCLTickSqrtRatio(-60),

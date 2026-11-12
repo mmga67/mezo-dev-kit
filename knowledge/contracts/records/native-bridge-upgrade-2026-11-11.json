@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "kind": "native-bridge-generation-observation",
+  "id": "native-bridge-upgrade-2026-11-11",
+  "owner": "contracts-registry",
+  "status": "verified",
+  "supportStatus": "none",
+  "reviewStatus": "accepted",
+  "verifiedAt": "2026-11-11T17:17:17.813Z",
+  "reviewAfter": null,
+  "scope": {
+    "networkIds": ["ethereum-mainnet"],
+    "blockNumber": "26393092",
+    "blockHash": "0x5fc54be74de2cdbf598833a99bff4dba40ec892abea9a66e36b0f3080284206d"
+  },
+  "contractReference": {
+    "moduleId": "contracts",
+    "resourceId": "contract-deployments",
+    "recordId": "bridge.native-mezo-bridge@ethereum-mainnet"
+  },
+  "observationReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-bridge-upgrade-rpc-2026-11-11"
+  },
+  "observationSha256": "fd1954df58449247eb51799cd33224bc7f3f62c4de5d61f258c37dea5d1b9d5c",
+  "sourceReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-bridge-successor-source-2026-11-11"
+  },
+  "sourceSha256": "6e3d8181e1cbe85da75ef924b665629ec1197a5ac99ea6506d143e864da43b15",
+  "reproductionReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-bridge-successor-builds-2026-11-11"
+  },
+  "intermediateSourceReference": {
+    "moduleId": "contracts",
+    "resourceId": "native-bridge-intermediate-source-2026-11-11"
+  },
+  "recordedImplementation": "0x1f8ed8193b902185c2bd495fe9b1963dc343ba87",
+  "observedImplementation": "0x58d28da13cb18d1560d3eb0f992d58a1d773a625",
+  "observedImplementationCodeSha256": "9c58b44913d2bf1b7831b4d3e59d265ad793ec531b254fc947d33b2b4b77c337",
+  "upgradeScan": {
+    "fromBlock": "26136181",
+    "toBlock": "26393092",
+    "upgrades": [
+      {
+        "blockNumber": "26147266",
+        "blockHash": "0xd780c1f5929af009e5a1ba3bf303e34099df1f65ddfc10bda0b435671734ccba",
+        "transactionHash": "0x9104624cfc7d8e1e2b0d1971a8edde84ef9acbefe1f0bfd560eb7ca760785b06",
+        "logIndex": "139",
+        "beforeImplementation": "0x1f8ed8193b902185c2bd495fe9b1963dc343ba87",
+        "afterImplementation": "0x4a79f89c45d7c69e7b3fb91835d2ca76d64f935b"
+      },
+      {
+        "blockNumber": "26147871",
+        "blockHash": "0xe3ac61ba1efc1013027f47b07c50987cfdf5dee576d1ec414c2da78d5ad40ee1",
+        "transactionHash": "0xff9810248c08d57c5526b0a71866219723a4661ea31f2218e23a111cdb70e06e",
+        "logIndex": "809",
+        "beforeImplementation": "0x4a79f89c45d7c69e7b3fb91835d2ca76d64f935b",
+        "afterImplementation": "0x58d28da13cb18d1560d3eb0f992d58a1d773a625"
+      }
+    ]
+  },
+  "disposition": "Both observed successor generations and their full ABIs were admitted by the MDK maintainer on 2026-11-11. The deployment catalog preserves their activation ranges and all preceding history. Route and release qualification remain separate.",
+  "limitations": [
+    "Bounded upgrade event scan follows the retained October observation and checks EIP-1967 slots before and at both activation blocks. Earlier history remains owned by the deployment catalog.",
+    "Both successor generations were independently compiled with pinned Solidity 0.8.24 in isolated containers. Complete creation/runtime bytecode matches anchored RPC bytes, and full compiled ABIs equal captured Sourcify ABIs. The separate admission record accepts generation identity and source/storage compatibility within its stated limits; byte identity does not establish source safety or route release.",
+    "The intermediate ABI adds twelve entries to the retained generation, including surplus recovery. The final ABI adds eight entries for Bitcoin deposit initialization controls and has no removed or changed retained entries. The intermediate and final ABIs must remain generation-specific; the accepted source/compatibility and history admission is recorded below.",
+    "The USDT deposit minimum is finite and checked token pause/deprecation/fee settings are permissive at the recorded coordinate. This observation's bounded 5,001-block scan found no matching USDT deposit and does not establish present liveness or end-to-end delivery. Broader route observations belong to the Bridges workflow owner.",
+    "Current Native source preparation and current-runtime observation involving the Ethereum bridge must remain unavailable when runtime checks reject. Existing historical proof is not invalidated or promoted into current readiness.",
+    "Generation admission does not promote route support, renew unrelated evidence deadlines, authorize a transaction, or qualify MEZO NTT."
+  ],
+  "admission": {
+    "date": "2026-11-11",
+    "scope": "Two successor deployment generations and full ABIs; route/writer/release approval is separate.",
+    "evidenceReference": {
+      "moduleId": "contracts",
+      "resourceId": "contract-native-generations-2026-11-11",
+      "recordId": "observe-native-generations-ethereum-2026-11-11"
+    }
+  }
+}

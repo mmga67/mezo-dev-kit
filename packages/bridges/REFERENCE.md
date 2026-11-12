@@ -10,8 +10,8 @@ evidence. Source success alone is not a delivered balance.
 
 | Task                                               | Entry point                                                |
 | -------------------------------------------------- | ---------------------------------------------------------- |
-| Observe an MUSD NTT transfer                       | `createNttDeliveryObserver`                                |
-| Prepare an MUSD NTT source transfer                | `createNttTransferReader`, `createNttTransferWriter`       |
+| Observe an MUSD or MEZO NTT transfer               | `createNttDeliveryObserver`                                |
+| Prepare an MUSD or MEZO NTT source transfer        | `createNttTransferReader`, `createNttTransferWriter`       |
 | Complete or cancel an eligible NTT recovery action | `createNttRecoveryWriter`                                  |
 | Prepare a current Native source transfer           | `createNativeTransferReader`, `createNativeTransferWriter` |
 | Observe a current Native transfer                  | `createNativeCurrentDeliveryObserver`                      |
@@ -22,7 +22,7 @@ instead matches a **transfer tuple**: sequence, sender, recipient, tokens, amoun
 **Anchors** retain receipt block numbers and hashes so later observations can detect changed
 inclusion.
 
-The package remains private source. See [package scope](README.md), the
+The package remains private source. See [standalone application setup](../../docs/guides/MDK_CLI.md#guided-setup), [package scope](README.md), the
 [bridge walkthrough](../../examples/bridge-musd/README.md), and the
 [bridge outcome baseline](../../docs/manifest#events-and-bridge-outcomes).
 
@@ -36,6 +36,7 @@ On this page:
 - [Manual NTT recovery](#manual-ntt-recovery)
 - [Private Native source preparation](#private-native-source-preparation)
 - [Current Native delivery and governance recovery](#current-native-delivery-and-governance-recovery)
+- [Canonical inputs and family boundaries](#canonical-inputs-and-family-boundaries)
 
 ## Factory and inputs
 
@@ -51,22 +52,29 @@ observer. `NttRouteId` recognizes these observation routes:
 - `wormhole-ntt-musd-ethereum-to-mezo`
 - `wormhole-ntt-musd-mezo-to-base`
 - `wormhole-ntt-musd-base-to-mezo`
+- `wormhole-ntt-mezo-mezo-to-ethereum`
+- `wormhole-ntt-mezo-ethereum-to-mezo`
 
 These IDs describe evidence coverage, not supported transfer routes. Supply `sourceTransport`,
 `destinationTransport`, `sourceConfirmations` and `destinationConfirmations`. Unknown routes and
 invalid/zero confirmation policies are rejected. Counts include the receipt block; application
 policy does not guarantee irreversible chain finality.
 
+Construction selects the local route and validates configuration without RPC. Observation reads
+only the supplied receipt candidates; it does not poll, discover relayers or submit a transaction.
+
 ### NTT transport requirements
 
 Core’s RPC adapter can provide the required receipt and block methods.
 
 `NttObservationTransport` selects only Core's `getChainId`, `getBlockNumber`, `getBlock` and
-`getReceipt` methods. Core's `createRpcTransport` satisfies it. Applications own endpoints,
+`getReceipt` methods. [Core's `createRpcTransport`](../core/REFERENCE.md#createrpctransport) satisfies it. Applications own endpoints,
 credentials, bounded request sizes/timeouts, cancellation and any bounded read retries; no provider
 is selected implicitly.
 
-### `observer.observe` — inspect supplied transaction hashes
+<a id="observerobserve--inspect-supplied-transaction-hashes"></a>
+
+### `NttDeliveryObserver.observe` — inspect supplied transaction hashes
 
 Provide the source transaction and any destination candidates your application has discovered. The
 observer does not find destination transactions for you.
@@ -271,7 +279,9 @@ console.log(observation.state, observation.completionTransactions);
 established. Use `createNativeCurrentDeliveryObserver` for current generations and supply its
 additional client-version callback.
 
-### Native observation inputs and cancellation
+<a id="native-observation-inputs-and-cancellation"></a>
+
+### `NativeDeliveryObserver.observe` — inputs and cancellation
 
 Candidate hashes and prior anchors must describe the same intended observation.
 
@@ -335,9 +345,12 @@ separate requirements. No release, route or writer support is implied.
 Quote both endpoints before preparing a source transaction.
 
 `createNttTransferReader(config: NttTransferReaderConfig): Readonly<NttTransferReader>` uses the
-same four `NttRouteId` values and independent `sourceTransport` and `destinationTransport`.
+same six `NttRouteId` values and independent `sourceTransport` and `destinationTransport`.
 `NttTransferTransport` selects Core RPC chain, block, code, storage, read, native balance and
 timestamp methods. No signer is needed for `reader.quote(input: NttTransferQuoteInput)`.
+
+The factory performs local route selection without reading either chain. Quote methods then verify
+each chain at its own coordinate; the two chains do not share a block number or finality policy.
 
 ### `NttTransferReader.quote` — amounts, fees and age
 
@@ -492,6 +505,32 @@ sequence, digest and encoded manager message, or `source-queued` with sequence a
 digest/message. Neither means destination completion. Persist source hash, intended fields and
 outcome; use `createNttDeliveryObserver` with destination candidates for delivery evidence.
 
+## Private MEZO NTT preparation
+
+Use the same reader, writer, approval resolver and recovery API with
+`wormhole-ntt-mezo-mezo-to-ethereum` or `wormhole-ntt-mezo-ethereum-to-mezo`.
+These routes select separate MEZO NTT 1.3.1 managers and transceivers; MUSD's
+contracts and destination set do not apply. Their deployment/ABI admission is
+accepted; the private route extension remains pending qualified release review.
+
+Both MEZO representations have 18 decimals. Amounts must be positive multiples
+of `10n ** 10n` so the eight-decimal NTT representation loses no dust. Mezo locks
+tokens and Ethereum burns them. Quotes check Ethereum manager mint/burn permission
+on the MEZO token as well as both endpoints' runtimes, peers, pause, capacity and
+transceiver configuration. Lost permission fails preparation.
+
+The retained configuration uses manual delivery. A zero quoted message fee does
+not fund destination execution or promise relaying. Native fees use the source
+chain's units (BTC on Mezo, ETH on Ethereum); MEZO amounts remain token units.
+Confirm source-token approval separately, then prepare again. The reusable
+[`sendNtt` recipe](../../examples/bridge-musd/send.ts) derives the approval contract
+from the prepared transaction and retains the exact source identity.
+
+Source queues, manual VAA delivery and destination queues retain the same source
+sequence or digest through recovery. Never initiate a replacement deposit because
+delivery is pending. The following recovery contract also applies to these two
+private MEZO routes, using their own interfaces and current checks.
+
 ## Manual NTT recovery
 
 ### `createNttRecoveryWriter` — choose the remaining action
@@ -562,6 +601,14 @@ Use the typed code and retained operation state to decide what evidence or input
 parsing, Contracts registry and Core execution failures retain their owning error types. Error
 causes are diagnostic; applications must redact provider details before displaying or storing them.
 
+`AmountHasDust` requires a caller-selected representable amount, not silent rounding.
+`ApprovalRequired` requires a confirmed separate approval and a fresh preparation. For
+`StaleQuote` or `ReorgDetected`, re-read both coordinates and retain existing submission identity.
+`RecoveryUnavailable` means the chosen recovery's evidence or state is insufficient; it is not an
+instruction to create another source transfer. Resolve configuration/runtime/peer disagreements
+before attempting another call. These error classes define no package JSON serializer; safe
+observer issue messages do not make arbitrary caught error causes safe to publish.
+
 The indexed qualification remains proposed and pending qualified review. Retained RPC observations,
 deterministic component tests and any local fork runs have separate scope. They do not publish a
 package, promise relaying or authorize live value-bearing transactions. Native source preparation
@@ -569,14 +616,21 @@ uses the separate API below.
 
 ## Private Native source preparation
 
+The [November generations](../../knowledge/contracts/records/native-bridge-upgrade-2026-11-11.json)
+have deployment/ABI admission, and current workflows verify the latest generation.
+The private route extensions still require current token/configuration checks and
+exact simulation. Historical evidence and deployment admission do not establish
+continuous route availability or production-release qualification.
+
 ### `createNativeTransferReader` — configure current Native routes
 
-The Native source workflow supports the following two explicitly identified routes.
+The private Native source workflow covers three explicitly identified routes.
 
 `createNativeTransferReader(config: NativeTransferReaderConfig)` and
 `createNativeTransferWriter(config)` cover exactly:
 
 - `mezo-native-usdc-ethereum-to-mezo`: Ethereum USDC to mapped Mezo mUSDC.
+- `mezo-native-usdt-ethereum-to-mezo`: Ethereum USDT to mapped Mezo mUSDT, using the current observer.
 - `mezo-native-btc-mezo-to-ethereum`: Mezo native BTC to Ethereum tBTC.
 
 The factories return `NativeTransferReader` and `NativeTransferWriter`, respectively.
@@ -588,6 +642,15 @@ native-balance methods. The recorded client version is checked before and after 
 provider assertion, not cryptographic proof of the native engine. A changed version or runtime
 requires reassessment.
 
+The private profile recognizes the retained `13.0.0` and source-compared `13.0.1`
+client prefixes. The latter preserves the captured bridge files and dependency
+versions; its separate pending review is not a renewal of the older accepted
+qualification. A provider version string alone never establishes delivery.
+
+Construction only selects the local route and ports. Current quote and observation methods perform
+the provider/runtime checks; neither a constructed client nor a stored completion label proves
+current readiness or delivery.
+
 ### `NativeTransferReader.quote` — check amount and fee policy
 
 Use source-token units for the amount, destination-token units for the estimated fee bound and
@@ -596,7 +659,7 @@ source-native units for the gas reserve.
 `reader.quote(input: NativeTransferQuoteInput)` takes `account`, `recipient`, positive `amount` in
 source-token base units, `maxEstimatedDestinationFee` in destination-token units, `sourceGasReserve`
 in source-native units, independent `maxSourceAgeBlocks` / `maxDestinationAgeBlocks`, optional
-explicit `sourceBlockNumber` / `destinationBlockNumber`, and optional `signal`. Both routes preserve
+explicit `sourceBlockNumber` / `destinationBlockNumber`, and optional `signal`. All three routes preserve
 token precision. Gas reserve is an application-selected balance floor; the signer still owns actual
 gas and fee policy.
 
@@ -604,7 +667,10 @@ The reader verifies both bridge and token runtimes, including token proxy slots,
 and balances/allowance. Inbound additionally checks enabled ERC20 minimum, mapped-token mint
 authority and blocked module recipients. Outbound checks enabled destination chain, minimum,
 available outflow capacity, validator threshold and current destination custody. Zero capacity
-blocks a transfer. All coordinates are checked again before returning.
+blocks a transfer. USDT additionally requires an unpaused, nondeprecated source with
+zero transfer fees and neither the sender nor bridge blacklisted. Its mapped mUSDT
+runtime and minter are checked independently of mUSDC. All coordinates are checked
+again before returning.
 
 ### Native quote result
 
@@ -638,7 +704,9 @@ The writer takes the reader, Core `execution`, both transports and the same `get
 callback:
 
 - `prepare({ operationId, quote })` returns `PreparedNativeTransfer`: a quote, exact transaction and
-  separate `approval` requirement (token, spender, amount, current allowance and required flag).
+  separate `approval` requirement (token, spender, amount, current allowance, `required` and
+  `resetRequired`). A nonzero insufficient allowance requires a confirmed reset to zero before
+  approving the exact amount, including for USDT's no-return approval contract.
   Both source calls have `value: 0n`.
 - `simulate(prepared)` requires this writer's preparation and sufficient allowance, checks the exact
   return (`true` for BTC `bridgeOut`, empty for `bridgeERC20`) and revalidates both chains.
@@ -646,7 +714,7 @@ callback:
   original anchors and current limits, and submits through Core. Persist Core's record. An uncertain
   submission must retain its reservation; missing delivery never authorizes another source transfer.
 - `reconcile(prepared, record)` binds the confirmed source call to the original intent and full
-  bridge event tuple. USDC requires actual custody transfer; BTC authorization consumption/burn
+  bridge event tuple. USDC and USDT require actual custody transfer; BTC authorization consumption/burn
   follows the qualified native engine and does not fabricate an ERC20 burn log. Its
   `NativeSourceOutcome` is `source-confirmed` with `NativeTransferTuple`, **not** destination
   completion.
@@ -712,3 +780,26 @@ The
 combines retained real historical transfers, pinned-source compatibility and current read-only
 runtime/configuration captures. SDK failure tests and modeled simulation results do not claim fresh
 native execution or a new cross-chain transfer. Qualified release review remains required.
+
+## Canonical inputs and family boundaries
+
+`scripts/generate/generate-bridges-package.ts` resolves indexed bridge routes, asset representations,
+contract roles and MUSD NTT/Native evidence into `src/model.generated.ts`. It validates retained
+NTT transfer and Native delivery evidence, preserves the current client profile, checks explicit
+route counts and retains an input digest. The projection deliberately preserves evidence-verified
+routes whose canonical support remains `none`; code generation does not promote them.
+
+Contracts owns deployment generations, ABIs and runtime evidence. Bridge-specific token amounts,
+message digests, Native tuples and recovery states retain their domain owners. Core transport
+subsets are intentional ports, and Native consensus/client-version callbacks supply capabilities
+outside ordinary EVM receipt reads. No generic bridge result can substitute for those proofs.
+
+Contributors check retained input/output agreement with:
+
+```sh
+node scripts/generate/generate-bridges-package.ts --check
+```
+
+Runtime uses package-owned projections and public dependencies, never repository knowledge or an
+application's indexed history. Generation does not refresh fees, peer mappings, native-engine
+qualification or cross-chain delivery evidence.

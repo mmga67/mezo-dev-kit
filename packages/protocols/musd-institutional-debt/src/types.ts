@@ -150,7 +150,8 @@ export interface EnclaveSnapshot {
 export interface InstitutionalReader {
   /**
    * Read aggregate debt and the bounded explicit position-ID set at one coordinate; optional
-   * price failure leaves health unavailable.
+   * price failure leaves health unavailable. Supply 0–16 distinct bytes32 IDs;
+   * an empty selection still reads global state. Omitted blockNumber selects the head.
    */
   read(input: {
     readonly positionIds: readonly `0x${string}`[];
@@ -158,7 +159,9 @@ export interface InstitutionalReader {
   }): Promise<Readonly<InstitutionalSnapshot>>;
   /**
    * Inspect the selected Enclave generation, account permissions and bounded UTXOs for explicit
-   * target/selector pairs.
+   * target/selector pairs. Supply 0–32 distinct pairs and a nonzero account.
+   * Omit maxUtxos to skip UTXOs; otherwise an integer 1–256 bounds the entire
+   * unpaginated response. Exceeding the bound rejects instead of truncating.
    */
   readEnclave(input: {
     readonly generation: EnclaveGeneration;

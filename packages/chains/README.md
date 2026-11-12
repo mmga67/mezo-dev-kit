@@ -4,7 +4,9 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../docs/guides/SDK_DEVELOPMENT.md), then follow [the network lookup example](../../examples/chains/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../docs/guides/MDK_CLI.md#guided-setup)
+to install the private artifacts. Contributors can use the
+[workspace quickstart](../../docs/guides/SDK_DEVELOPMENT.md). Once the package is installed:
 
 ```ts
 import { getNetwork } from "@mezo-dev-kit/chains";
@@ -12,6 +14,10 @@ import { getNetwork } from "@mezo-dev-kit/chains";
 const network = getNetwork("mezo-mainnet");
 console.log(network.evmChainId, network.nativeCurrency);
 ```
+
+This returns local catalog metadata. The [network lookup example](../../examples/chains/README.md)
+adds a chain-ID check against an application-supplied endpoint. The [API reference](REFERENCE.md)
+explains lookup failures and the distinction between known and usable network IDs.
 
 ## What it provides
 

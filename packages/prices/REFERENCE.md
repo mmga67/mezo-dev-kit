@@ -9,7 +9,8 @@ publication time with a time and maximum age you supply. A correctly scaled pric
 stale. A missing confidence value stays unavailable; it does not mean zero uncertainty.
 
 See [package scope](README.md) for runtime/support boundaries and
-[Prices knowledge](../../knowledge/prices/README.md) for source ownership.
+[Prices knowledge](../../knowledge/prices/README.md) for source ownership. Use
+[application setup](../../docs/guides/MDK_CLI.md#guided-setup) for standalone private artifacts.
 
 On this page:
 
@@ -17,6 +18,7 @@ On this page:
 - [Explicit freshness](#explicit-freshness)
 - [Mainnet Skip reader](#mainnet-skip-reader)
 - [Errors and exported types](#errors-and-exported-types)
+- [Generated source metadata](#generated-source-metadata)
 
 ## Decimal normalization
 
@@ -78,6 +80,9 @@ permits `raw: bigint | null`. It permits genuine zero confidence. `PriceConfiden
 `PriceAmountResult` or `unsupported` with `value: null` and
 `limitation: 'source-confidence-unavailable'`. A missing confidence value is never synthesized as
 zero or a percentage. The consuming source must establish the confidence exponent and meaning.
+With `raw: null`, the helper returns `unsupported` without attempting normalization or validating
+the scale policy. With a numeric value, the amount helper's policy errors and result variants apply.
+An unsupported result therefore does not prove that an otherwise unused policy is valid.
 
 ## Explicit freshness
 
@@ -91,6 +96,8 @@ Unix seconds. `publishedAt` can be null. Equality with `maxAgeSeconds` is valid.
 `stale` contain bigint `ageSeconds`; `future-dated` and `missing-time` contain `ageSeconds: null`.
 Zero is a timestamp in this helper; each source owns any zero-as-missing convention. Invalid
 unsigned values throw the EVM representation error. No clock is consulted.
+Time values must fit uint256. `asOf` is the instant being evaluated, not implicitly the current
+wall clock; no extra relationship to an application's observation time is assumed by this helper.
 
 Check a publication exactly at the allowed age boundary:
 
@@ -115,6 +122,8 @@ Use the Contracts registry and a Core transport for the accepted mainnet source.
 `networkId: 'mezo-mainnet'`, a Contracts `ContractRegistry` and Core `RpcTransport`. Other networks
 throw `PriceError('UnsupportedSource')`. The returned method is
 `read(input: SkipPriceReadInput): Promise<SkipPriceObservation>`.
+Construction resolves local network metadata but makes no RPC calls. The supplied transport is
+used by `read`; no wallet or separate codec is required.
 
 ### `reader.read` — observe price and freshness
 
@@ -126,6 +135,13 @@ Choose the scale and time policy for this observation.
 provider's chain, native interface code, canonical source scale, publication/block time and final
 block hash/chain are checked. Configuring HTTP/timeouts/cancellation belongs to the injected
 transport. Required RPC failure throws; it never becomes a price.
+
+Choose `asOf` for the time whose freshness you want to assess; `observedAt` records when the
+observation was obtained. For a present observation they can use the same application timestamp.
+For historical analysis, supply the intended evaluation time explicitly. The reader checks
+`updatedAt <= blockTimestamp <= observedAt`; it does not require `asOf === observedAt` or infer
+either value. A price can consequently be future-dated relative to `asOf` and return `invalid`,
+while a publication after the selected block is an inconsistent coordinate and throws.
 
 ### Understanding a Skip observation
 
@@ -139,6 +155,9 @@ input policies, source/target precision, the raw five-field `round`, `normalizat
 valid. Stale/negative/zero/missing-time observations remain inspectable with `invalid` status.
 Publication time zero means missing for Skip; round identifiers are retained without inventing
 Chainlink round rules for the native interface.
+The reader permits only a positive price; the pure helper's optional zero policy does not change
+that source contract. Inspect both `normalization` and `freshness` on invalid results. A returned
+invalid observation is different from a rejected call whose required evidence could not be read.
 
 Read Skip with an application-supplied Core transport and Unix observation time. This excerpt
 assumes those dependencies are configured:
@@ -168,6 +187,8 @@ const result = await reader.read({
 
 if (result.status === "valid" && result.normalization.status === "valid") {
   console.log(result.normalization.value, result.coordinate, result.sourceClass);
+} else {
+  console.log(result.normalization, result.freshness, result.limitations);
 }
 ```
 
@@ -187,7 +208,34 @@ selector, Pyth reader or updater is implemented.
 verification, and injected RPC errors also propagate; there is no automatic retry. Retry a bounded
 read only after resolving the cause.
 
+| Code                     | Meaning and caller action                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `InvalidInput`           | Correct normalization policy or a malformed raw answer; do not reinterpret it as zero.                                  |
+| `UnsupportedSource`      | Use an implemented network/source and expected scale; a changed scale needs source review, not silent adjustment.       |
+| `InconsistentCoordinate` | Chain, block/hash or publication/block/observation time disagrees. Re-establish a coherent read before using the datum. |
+
+Normalization/freshness status variants are returned data, not these errors. Consumers must handle
+both result status and exceptions; a generic catch must not manufacture a valid fallback price.
+
 The exported types are `PriceRounding`, `PriceSourceClass`, `PriceErrorCode`, `PriceAmountInput`,
 `PriceAmountResult`, `PriceFreshness`, `PriceConfidenceResult`, `SkipPriceReadInput`,
 `SkipPriceObservation`, and `SkipPriceReader`, as described above. Borrowing and Lending own their
 separate protocol-price contracts.
+
+## Generated source metadata
+
+`scripts/generate/generate-prices-package.ts` resolves the indexed Prices resources
+`price-source-taxonomy`, `price-datum-rules`, `price-freshness-fallback-rules` and
+`price-sources-feeds`. It validates the implemented model and records their byte digest in
+`src/model.generated.ts`. Runtime code imports that package-owned projection and uses public
+Contracts/Core APIs for deployment/runtime checks; it reads no repository knowledge files.
+
+Contributors change canonical inputs first and check the projection with:
+
+```sh
+node scripts/generate/generate-prices-package.ts --check
+```
+
+This checks generation drift, not live source freshness or protocol release readiness. Applications
+retain their chosen artifact and supply source-appropriate time/age policy. The package supplies no
+fallback ordering, scheduled refresh or price updater.

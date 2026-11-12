@@ -12,6 +12,100 @@ toolchain setup, and a working example. The
 owning domain sources remain authoritative if this practical guide is
 incomplete.
 
+## Practical package conventions
+
+Use these defaults when adding or reviewing a package. They make the public
+boundary predictable without fixing every signature permanently. Keep a useful
+existing API; change it when a concrete consumer problem justifies the migration.
+Record a domain exception beside the affected API with its reason, rather than
+adding a parallel standard.
+
+MDK is a standalone dependency for external projects. A first MezoTools consumer
+can justify a reusable Mezo capability, but its screens, portfolio aggregation,
+hosted indexing, product analytics and WeBuy/OTC flows belong to that separate
+application. Follow the [existing ownership boundaries](../../ARCHITECTURE.md#non-goals)
+and [standalone distribution model](../../ARCHITECTURE.md#standalone-project-utility).
+
+### Choose the public path
+
+Start the README with the simplest useful supported call and link its reference.
+For RPC reads, prefer the existing factory that accepts Core's `RpcTransport`.
+When a package also has lower-level transport/codec ports, present those as an
+alternative for consumers that need to replace the adapter.
+
+For example, Savings' normal RPC path is
+[`createSavingsRpcReader`](../../packages/protocols/musd-savings/REFERENCE.md#createsavingsrpcreader--use-a-core-transport).
+Its `createSavingsReader` accepts custom ports. Borrowing's
+[`createBorrowingReader`](../../packages/protocols/musd-borrowing/REFERENCE.md#reader)
+already accepts the Core transport directly. Keep both naming choices: adding
+aliases or an unused codec layer would not improve either consumer.
+
+| Boundary         | Default                                                                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pure calculation | Accept explicit values and return a deterministic result; no RPC, clock, wallet or storage access. Name the domain operation, such as `calculateSavingsYield`.                                        |
+| Reader           | Inject the required transport/registry or other owned ports; require no signer. Explain network/deployment scope, coherent coordinates and optional availability.                                     |
+| Writer           | Keep preparation, exact-call simulation, submission and reconciliation explicit. State approval, consent and persistence requirements; do not hide a second transaction inside a read or calculation. |
+| Public exports   | Export deliberate named APIs and owned types. Use package imports and declared subpaths; keep source files, generated internals and implementation-library types private.                             |
+| Tooling          | Keep CLI filesystem/process behavior in its tooling owner. Do not force a Node utility into the portable runtime contract or expose contributor maintenance tools to applications.                    |
+
+### Make values and failures understandable
+
+Use [EVM values](../../packages/evm/README.md#representation-contract) for shared
+representation validation and exact conversion. The domain still owns eligible
+assets, positive-value requirements and economic meaning. Explain base units,
+precision, rounding and bounds where the caller supplies or receives a value.
+
+Keep a tagged amount when a snapshot carries easily confused assets, principal,
+yield or shares. A bigint field with an explicit domain unit can remain a bigint.
+Neither style justifies merging economically different values or creating a
+universal amount package. Required read failures reject; optional unavailable
+values need an explicit branch. Zero is a known value, not a missing result.
+
+Expose owned error codes and the fields needed to act on them. Callers narrow
+the error class and code, not its message. Preserve relevant causes and explain
+which upstream or injected errors can propagate; do not wrap every failure just
+to make its shape identical. If an API offers serialization, document exactly
+what it retains. An object called `toJSON()` is not a promise to redact arbitrary
+context or encode bigint values.
+
+Applications own endpoint policy, cancellation, timeouts and scheduling unless
+an API explicitly accepts those inputs. Document any retry meaning at the
+boundary that can establish it. In particular, a retryable read failure does
+not authorize repeating an uncertain transaction. Durable submission records
+and domain intent support recovery; application storage must satisfy the
+documented atomicity contract.
+
+### Use knowledge through its owner
+
+First reuse a public upstream lookup or calculation. Tokens uses Contracts'
+token interfaces; Swaps uses Pools' calculations and verified profiles. Neither
+needs a second fact catalog. When a domain needs additional canonical data,
+follow [generated runtime inputs](#generated-runtime-inputs): indexed identity,
+validated evidence/lifecycle, deterministic generation and package-owned output.
+
+Distinguish representation constants, protocol parameters, deployment
+observations and caller policy. Keep their authority and provenance explicit.
+An accepted model and a verified candidate operation have different lifecycle
+requirements; generation must preserve those limits. A successful drift check
+does not refresh evidence or qualify a writer.
+
+### Review the consumer experience
+
+Apply the [documentation standard](../standards/documentation.md#package-api-references)
+in the same change as the API. The README provides the first useful path; the
+reference gives substantial methods exact linkable headings, inputs, examples,
+result meaning and failure handling. Lower-level ports follow the normal
+integration path. Keep declarations, examples and affected consumer guidance
+consistent, including the actual distributed references.
+
+For an existing package, record what conforms, what changes and any justified
+exception. Exercise its built public entrypoints and representative failures;
+use an isolated installed consumer when changing distribution or package
+composition. Repository aliases and source symlinks do not prove standalone
+consumption. Choose checks by the changed risk and boundary, using the
+[verification policy](../../CONTRIBUTING.md#verification); no new signature
+baseline, release machinery or dependency is required by these conventions.
+
 ## Decide whether a package is justified
 
 Start with an owner decision, not a directory name.
@@ -186,7 +280,7 @@ generated TypeScript and has no JSON or `knowledge/` import.
 
 ### 1. Approve the owner and activate the task
 
-Confirm `dev`, inspect the dirty worktree without discarding unrelated changes,
+Confirm `feat/next` under the [branch workflow](BRANCH_WORKFLOW.md), inspect the dirty worktree without discarding unrelated changes,
 read the task and nearest rules, and load `mdk-typescript-development`, the
 owning domain skill, and `mdk-testing` when tests are in scope. Record allowed
 packages/dependencies, canonical inputs, public API constraints, risk level,
@@ -317,7 +411,7 @@ evidence, or can pass only by weakening a gate.
 Give a coding agent a bounded contract like this:
 
 ```text
-Implement <TASK-ID> on the current dev worktree.
+Implement <TASK-ID> on the current feat/next worktree.
 
 Outcome:
 - Create or extend <workspace package and owner> for <one read-only capability>.
@@ -485,7 +579,7 @@ Core check when its transaction inputs are affected.
   protocol writer, value-bearing example, or secret.
 - Do not add publication metadata, registry automation, CI/CD, tags, release
   credentials, or a compatibility claim during the source alpha.
-- Do not commit, push, merge, or promote `dev` to `main` unless the maintainer
+- Do not commit, push, merge, or promote `feat/next` to `main` unless the maintainer
   separately requests that repository action.
 
 ## Final review checklist

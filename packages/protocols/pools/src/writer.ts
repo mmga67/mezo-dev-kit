@@ -1,9 +1,10 @@
 import { resolveBasicPoolInterface, resolveOperation } from "@mezo-dev-kit/contracts";
-import { getReceiptLogs, parseSubmissionRecord } from "@mezo-dev-kit/core";
+import { getReceiptLogs, getReceiptExecutionFee, parseSubmissionRecord } from "@mezo-dev-kit/core";
 import type {
   ExecutionClient,
   ExecutionReceipt,
   PreparedTransaction,
+  RpcTransport,
   SimulatedTransaction,
   SubmissionRecord,
 } from "@mezo-dev-kit/core";
@@ -12,6 +13,7 @@ import { decodeTokenTransfers, planApproval } from "@mezo-dev-kit/tokens";
 import type { ApprovalPlan, TokenSnapshot } from "@mezo-dev-kit/tokens";
 import { poolAddress, poolRequire } from "./basic.ts";
 import { forecastBasicLiquidity } from "./liquidity.ts";
+import { isPoolGasAsset } from "./native.ts";
 import type {
   BasicLiquidityAction,
   BasicLiquidityBounds,
@@ -42,6 +44,8 @@ export interface PreparedBasicLiquidity {
  * reject unrelated same-block activity.
  */
 export interface BasicLiquidityOutcome {
+  /** Verified native execution fee, or null when an ERC20-only caller omitted receipt transport. */
+  readonly gasFee: bigint | null;
   readonly kind: "add" | "remove";
   readonly amount0: bigint;
   readonly amount1: bigint;
@@ -142,6 +146,8 @@ function payments(snapshot: BasicPoolSnapshot, action: BasicLiquidityAction) {
 export function createBasicLiquidityWriter(config: {
   readonly reader: BasicPoolReader;
   readonly execution: ExecutionClient;
+  /** Required for BTC pool settlement; optional for existing ERC20-only callers. */
+  readonly transport?: RpcTransport;
 }): Readonly<BasicLiquidityWriter> {
   const owned = new WeakSet<PreparedBasicLiquidity>(),
     simulations = new WeakMap<SimulatedTransaction, PreparedBasicLiquidity>();
@@ -173,6 +179,12 @@ export function createBasicLiquidityWriter(config: {
         "direct wallet recipient required",
       );
       const forecast = forecastBasicLiquidity(snapshot, action, bounds);
+      poolRequire(
+        ![snapshot.key.token0, snapshot.key.token1].some(isPoolGasAsset) ||
+          config.transport !== undefined,
+        "InvalidInput",
+        "receipt transport required for BTC liquidity settlement",
+      );
       const transaction: PreparedTransaction = Object.freeze({
         operationId: input.operationId,
         contractId: "mezo-earn.router",
@@ -365,6 +377,20 @@ export function createBasicLiquidityWriter(config: {
           );
         }
         const sign = enter ? 1n : -1n;
+        const btc = [after.key.token0, after.key.token1].some(isPoolGasAsset);
+        poolRequire(
+          !btc || config.transport !== undefined,
+          "InvalidInput",
+          "receipt transport required for BTC liquidity settlement",
+        );
+        const gasFee = config.transport
+          ? getReceiptExecutionFee({
+              receipt,
+              raw: await config.transport.getReceipt(receipt.transactionHash),
+              from: call.from,
+              to: call.to,
+            })
+          : null;
         poolRequire(
           after.reserve0 === before.reserve0 + sign * amount0 &&
             after.reserve1 === before.reserve1 + sign * amount1 &&
@@ -372,8 +398,14 @@ export function createBasicLiquidityWriter(config: {
             after.poolBalance1 === after.reserve1 &&
             after.totalSupply === before.totalSupply + sign * liquidity &&
             after.lp.balance === before.lp.balance + sign * liquidity &&
-            after.token0.balance === before.token0.balance - sign * amount0 &&
-            after.token1.balance === before.token1.balance - sign * amount1,
+            after.token0.balance ===
+              before.token0.balance -
+                sign * amount0 -
+                (isPoolGasAsset(after.key.token0) ? gasFee! : 0n) &&
+            after.token1.balance ===
+              before.token1.balance -
+                sign * amount1 -
+                (isPoolGasAsset(after.key.token1) ? gasFee! : 0n),
           "ReconciliationMismatch",
           "liquidity event, position and block-state changes differ",
         );
@@ -382,6 +414,7 @@ export function createBasicLiquidityWriter(config: {
           amount0,
           amount1,
           liquidity,
+          gasFee,
           snapshot: after,
         });
       });

@@ -31,6 +31,8 @@ for (const [directory, name, exports] of [
     [
       "TokenError",
       "createApprovalWriter",
+      "createNftApprovalReader",
+      "createNftApprovalWriter",
       "createTokenReader",
       "decodeTokenTransfers",
       "planApproval",
@@ -52,6 +54,8 @@ for (const [directory, name, exports] of [
       "createCLGaugeReader",
       "createCLGaugeTargetResolver",
       "createCLGaugeWriter",
+      "createEmissionDistributionReader",
+      "createEmissionDistributionWriter",
       "createGaugeReader",
       "createGaugeTargetResolver",
       "createGaugeWriter",
@@ -116,6 +120,9 @@ for (const [directory, name, exports] of [
     "swaps",
     [
       "SwapError",
+      "createAtomicMixedSwapReader",
+      "createAtomicMixedSwapTargetResolver",
+      "createAtomicMixedSwapWriter",
       "createBasicSwapReader",
       "createBasicSwapWriter",
       "createCLSwapReader",

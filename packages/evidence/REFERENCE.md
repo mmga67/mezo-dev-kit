@@ -5,20 +5,39 @@ schema version 1. Package installation follows the [private CLI artifact guide](
 
 ## Discover and validate
 
+### `evidenceCapabilities`
+
 `evidenceCapabilities()` returns an immutable offline catalog: recipe IDs, supported
 network IDs, available and omitted runtime contract IDs, revision, canonical input
 fingerprint, and limitations. `incentiveFields` gives field IDs, contract IDs,
 classification, units, codec availability and interpretation; `incentiveBaseline`
 pins the retained comparison block/hash/time. Discovery does not select an endpoint or prove its health.
 
-`parseEvidenceRequest(unknown)`, `parseEvidenceReport(unknown)` and
-`parseEvidenceProgress(unknown)` validate exact versioned shapes and return deeply
-frozen values. Unknown versions, extra fields, missing policy, ambiguous numbers,
-unsupported capture selections and inconsistent report coordinates fail with
-`EvidenceError` (`code: "invalid-input"`). Saved reports keep their original input
-digest; reading one does not relabel it as today's evidence.
+### `parseEvidenceRequest`
+
+`parseEvidenceRequest(unknown): EvidenceRequest` validates an exact schema-v1
+request, including the supported recipe/network/contract combination, before RPC.
+Unknown versions, extra fields, missing policy and ambiguous numbers fail with
+`EvidenceError` (`code: "invalid-input"`). The returned value is deeply frozen.
+
+### `parseEvidenceReport`
+
+`parseEvidenceReport(unknown): EvidenceReport` validates saved JSON, its exact
+schema and internal coordinate/coverage consistency. It returns a deeply frozen
+report or throws `EvidenceError` (`code: "invalid-input"`). Saved reports keep
+their original revision and input digest; parsing does not recollect observations
+or relabel them as today's evidence.
+
+### `parseEvidenceProgress`
+
+`parseEvidenceProgress(unknown): EvidenceProgress` validates one progress record
+independently of the final report and returns a deeply frozen value. Invalid
+shape, phase or count bounds throw `EvidenceError` (`code: "invalid-input"`).
+It does not verify a sequence of events or establish that capture completed.
 
 ## Collect
+
+### `refreshEvidence`
 
 `refreshEvidence(request: EvidenceRequest, ports: EvidencePorts): Promise<EvidenceReport>`
 requires explicit `formatVersion: 1`, safe `runId` and `providerId` labels, `networkId`,
@@ -26,11 +45,12 @@ requires explicit `formatVersion: 1`, safe `runId` and `providerId` labels, `net
 must be a nonempty supported selection for `runtime.current` or
 `incentives.configuration`, and empty for the other recipes.
 
-| Recipe             | Collection and limits                                                                                                                                                                                       |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `network.identity` | Chain ID and a current numbered block, rechecked for hash/time/chain consistency.                                                                                                                           |
-| `runtime.current`  | Selected registry address code plus registered proxy implementation slot and implementation code; compares SHA-256 against existing Contracts expectations. No admin, source reproduction or history check. |
-| `price.skip`       | Mainnet public Skip reader with runtime validation, fixed-block round, explicit freshness and source scale. No confidence; no protocol PriceFeed replacement.                                               |
+| Recipe                     | Collection and limits                                                                                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network.identity`         | Chain ID and a current numbered block, rechecked for hash/time/chain consistency.                                                                                                                           |
+| `runtime.current`          | Selected registry address code plus registered proxy implementation slot and implementation code; compares SHA-256 against existing Contracts expectations. No admin, source reproduction or history check. |
+| `price.skip`               | Mainnet public Skip reader with runtime validation, fixed-block round, explicit freshness and source scale. No confidence; no protocol PriceFeed replacement.                                               |
+| `incentives.configuration` | Selected mainnet incentive roots and their cataloged fields, after runtime checks. Unsupported codecs and failed reads remain explicit partial coverage; details are below.                                 |
 
 `policy` requires integer `maxRequests` (1–5000, including retries), `maxAttempts`
 (1–3 per RPC call), `maxResponseBytes` (1024–2097152), `timeoutMs` (100–60000),
@@ -44,7 +64,14 @@ returns Unix seconds as bigint and must not go backwards. Optional `signal` canc
 future requests and active HTTP work; optional `onProgress` receives immutable
 `EvidenceProgress`. Consumer callback errors reject the call. Keep callbacks cheap.
 
+`EvidenceRpcRequest` deliberately includes per-request cancellation, timeout and
+byte limits. A Core `RpcTransport` alone does not establish those guarantees;
+an application adapter must honor the full Evidence port contract.
+
+### `createEvidenceHttpRequest`
+
 `createEvidenceHttpRequest({ url, fetch })` supplies this port for browsers and Node.
+Construction validates the HTTP(S) URL and injected fetch without making a request.
 Inject fetch explicitly; the adapter streams under the byte ceiling, rejects redirects,
 validates JSON-RPC identity and omits raw provider errors. Browser CORS remains a
 provider/application responsibility. Do not put private provider credentials in a
@@ -139,3 +166,19 @@ export async function capture(formValue: unknown, ports: EvidencePorts): Promise
   return refreshEvidence(parseEvidenceRequest(formValue), ports);
 }
 ```
+
+## Canonical inputs and compatibility
+
+`scripts/generate/generate-evidence-package.ts` projects generated Chains,
+Contracts and Prices inputs plus indexed incentive configuration, role, topology
+and baseline evidence into the package's generated catalog. Its input digest
+identifies those bytes. Runtime consumers need neither knowledge files nor
+generator access; deployments, source scales and incentive facts retain their
+canonical owners. A new capture does not regenerate this catalog.
+
+Unlike protocol snapshots containing bigint, the public request/report/progress
+formats use JSON-safe decimal strings for chain and financial integers. Persist
+the full versioned record with `JSON.stringify` and validate parsed JSON with the
+matching parser. Keep the original revision, digest, limits and acceptance fields.
+Application callbacks and storage can still fail independently of collection;
+handle their rejected promises instead of interpreting them as an empty report.

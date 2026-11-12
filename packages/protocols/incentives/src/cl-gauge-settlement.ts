@@ -1,4 +1,4 @@
-import { resolveEvent } from "@mezo-dev-kit/contracts";
+import { getNativeAssetProfile, resolveEvent } from "@mezo-dev-kit/contracts";
 import type { ResolvedContract } from "@mezo-dev-kit/contracts";
 import { getReceiptLogs } from "@mezo-dev-kit/core";
 import type { ExecutionReceipt } from "@mezo-dev-kit/core";
@@ -204,33 +204,64 @@ export function verifyCLGaugeSettlement(input: {
       "CL gauge collection exceeds accounting",
     );
   } else exact(collected, null, "unexpected CL gauge collection");
-  for (const [token, from, amount] of [
+  const flows = [
     [before.key.token0, before.pool, fee0],
     [before.key.token1, before.pool, fee1],
     [b.reward.target.address, b.gauge, forecast.reward],
-  ] as const) {
+  ] as const;
+  // A pool asset can also be the reward token. Match all physical movements once,
+  // while retaining fees and rewards as separate protocol outcomes.
+  for (const token of new Set(flows.map(([address]) => address))) {
     const touched = [before.account, b.gauge, before.pool, before.manager.address],
       transfers = decodeTokenTransfers(receipt, token).filter(
         (row) => touched.includes(row.from) || touched.includes(row.to),
-      );
+      ),
+      expected = flows.filter(([address, , amount]) => address === token && amount > 0n);
     requireMatch(
-      amount === 0n
-        ? transfers.length === 0
-        : transfers.length === 1 &&
-            transfers[0]?.from === from &&
-            transfers[0].to === before.account &&
-            transfers[0].amount === amount,
+      transfers.length === expected.length &&
+        expected.every(
+          ([, from, amount]) =>
+            transfers.filter(
+              (row) => row.from === from && row.to === before.account && row.amount === amount,
+            ).length === 1,
+        ),
       "CL gauge token transfer differs",
     );
   }
+  const nativeToken = getNativeAssetProfile({
+    networkId: before.coordinate.networkId,
+    asset: "btc",
+  }).tokenAddress;
+  const received = (token: `0x${string}`) =>
+    flows.reduce(
+      (sum, [address, , amount]) => (address === token ? parseUint(sum + amount) : sum),
+      0n,
+    );
+  const balances = new Map<`0x${string}`, readonly [bigint, bigint]>();
+  for (const [previous, current] of [
+    [before.token0, after.token0],
+    [before.token1, after.token1],
+    [b.reward, a.reward],
+  ] as const) {
+    const token = previous.target.address,
+      prior = balances.get(token);
+    requireMatch(
+      current.target.address === token &&
+        (prior === undefined || (prior[0] === previous.balance && prior[1] === current.balance)) &&
+        current.balance ===
+          previous.balance + received(token) - (token === nativeToken ? gasFee : 0n),
+      "CL gauge physical wallet balance differs",
+    );
+    balances.set(token, [previous.balance, current.balance]);
+  }
+  const nativeWallet = balances.get(nativeToken);
   requireMatch(
-    after.token0.balance === before.token0.balance + fee0 &&
-      after.token1.balance === before.token1.balance + fee1 &&
+    (nativeWallet === undefined ||
+      (nativeWallet[0] === before.nativeBalance && nativeWallet[1] === after.nativeBalance)) &&
       after.poolBalance0 === before.poolBalance0 - fee0 &&
       after.poolBalance1 === before.poolBalance1 - fee1 &&
-      a.reward.balance === b.reward.balance + forecast.reward &&
       a.rewardCustody === b.rewardCustody - forecast.reward &&
-      after.nativeBalance === before.nativeBalance - gasFee,
+      after.nativeBalance === before.nativeBalance + received(nativeToken) - gasFee,
     "CL gauge wallet, custody or native gas differs",
   );
   return Object.freeze({ forecast, fee0, fee1, reward: forecast.reward });

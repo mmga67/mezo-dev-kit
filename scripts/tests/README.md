@@ -29,6 +29,10 @@ Target one Vitest suite:
 pnpm test:quality scripts/tests/test-local-tasks.test.ts
 ```
 
+The [refresh recipe regressions](test-refresh-recipes.test.ts) cover historical
+ABI boundaries, Native configuration changes, provider failure/redaction, changed
+anchors and stale review packets. They use injected providers and perform no live RPC.
+
 ## Vitest suites
 
 The compiler container suite checks checksum rejection, self-contained inputs,

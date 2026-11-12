@@ -4,7 +4,12 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the basic liquidity walkthrough](../../../examples/provide-basic-liquidity/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup).
+Contributors can use the [workspace setup guide](../../../docs/guides/SDK_DEVELOPMENT.md).
+Start with a [basic pool read](REFERENCE.md#pool-identity-and-reads) or
+[CL pool/position read](REFERENCE.md#cl-pool-and-position-reads), using Core's transport and an
+explicit account/key. Both paths work without a signer. The
+[basic liquidity walkthrough](../../../examples/provide-basic-liquidity/README.md) adds transactions.
 
 For concentrated liquidity, use the [position walkthrough](../../../examples/manage-cl-position/README.md).
 
@@ -23,9 +28,10 @@ supply the account, pool or NFT selection, transport, and explicit execution.
 ## Amounts and scope
 
 The private writer profile covers checked MUSD, mUSDC, and mUSDT generations in
-existing initialized pools. Other pools may be readable without being writable.
-Native BTC, fee-on-transfer/rebasing assets, and new-pool creation are outside
-this writer profile.
+existing initialized pools. With an explicit native-client assertion it also covers
+the [bounded BTC and MEZO pool keys](REFERENCE.md#native-btc-and-mezo-pools).
+Other pools may be readable without being writable. Payable native-value funding,
+fee-on-transfer/rebasing assets and new-pool creation remain outside this profile.
 
 Approvals are independent transactions. Token minimums and deadlines can be
 on-chain constraints; minimum LP output and fee-claim minimums are preflight

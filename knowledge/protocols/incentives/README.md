@@ -38,6 +38,12 @@ all reward claims work alike.
 
 ## Limits to keep in mind
 
+The [November 12 observations](artifacts/incentives-reverification-observations-2026-11-12.json)
+retain current configuration comparisons, 50 historical checks using the correct
+contract generations, and a separate supplement for six metadata strings. Supply,
+voting-power and count changes describe evolving state. The renewal preserves original observation coordinates and
+versioned models; it does not approve a writer.
+
 - **Rewards on other chains:** the third-party voting reference distinguishes
   rules checked against Mezo contracts from destinations described in published
   guides. Delivery to recipients on other chains has not been verified.

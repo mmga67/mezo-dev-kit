@@ -76,6 +76,7 @@ function fixture() {
     record,
     receipt,
     outcome: {
+      gasFee: null,
       amountIn: 100n,
       amountOut: 90n,
       amounts: [100n, 90n],

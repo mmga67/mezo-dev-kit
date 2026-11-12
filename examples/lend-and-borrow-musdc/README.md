@@ -1,7 +1,13 @@
 # Supply or borrow mUSDC
 
 mUSDC is the loan asset in the verified BTC/mUSDC market; it is distinct from
-MUSD. Start with [supplyMusdc](supply.ts) or [borrowMusdc](borrow.ts). Supply a
+MUSD. Start with [readLending](read.ts): supply Core's RPC transport, an account and a maximum
+price age in seconds. An optional block pins the read; omission selects a head. No signer or
+custom codec is needed. Inspect `supplyAssets`, `debt` and `health` separately for availability;
+known zero debt can be healthy without a price, but unknown debt is not zero. Preserve each
+amount's unit tag. See [read connections](../SETUP.md) for transport setup.
+
+For a transaction, use [supplyMusdc](supply.ts) or [borrowMusdc](borrow.ts). Supply a
 [write connection](../SETUP.md), operation ID, mUSDC base units and
 `LendingBounds`. Borrowing requires sufficient existing market collateral.
 The functions retain separate approval, fresh preparation, simulation, consent

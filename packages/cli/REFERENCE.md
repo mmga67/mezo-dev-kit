@@ -117,13 +117,19 @@ None is an EVM provider or
 signer. `CommandResult` contains `exitCode` and `data: unknown`; inspect/narrow the structured
 result for the selected command.
 
+`now` is a `Date`, not the bigint clock callback used by the portable Evidence
+API. Evidence capture converts the supplied fixed date to Unix seconds; omitting
+it uses the system clock. `signal` cancels evidence capture and is not a general
+filesystem rollback mechanism. `DistributionInput.sourceRoot`, used below, has a
+different meaning: it identifies the contributor checkout used to build a bundle.
+
 Interactive menus are a binary-only presentation layer. `runCommand` remains noninteractive;
 it never prompts, builds the workspace or runs application scripts. An explicit
 `add` installs qualified private dependencies with pnpm and synchronizes guidance;
 other commands do not implicitly install dependencies. The console previews and
 confirms additions before invoking the same command.
 
-Commands that mutate files are `init`, `create`, `add`, `sync`, `docs fetch`,
+Project commands that mutate files are `init`, `create`, `add`, `sync`, `docs fetch`,
 `memory save` and `recover`. Their
 `--dry-run` path does not write or fetch. Local search/show and diagnostics do not implicitly
 download. `sync --locked --check` verifies selected guidance without changing it. Applications own
@@ -204,6 +210,20 @@ Command failures can throw; diagnostic commands can instead return a nonzero
 terminals, preserves structured output with `--json`, and redacts unexpected internal failures.
 Console cancellation exits with code 130 and preserves completed work.
 
+| Code               | Caller action                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `InvalidInput`     | Correct command arguments or the versioned input before retrying.                                                               |
+| `Incompatible`     | Reconcile the selected bundle, installed package bytes and artifact set. Matching version text alone is insufficient.           |
+| `Conflict`         | Inspect application or managed-file changes; do not overwrite them to force synchronization.                                    |
+| `Unavailable`      | Supply the missing local artifact or an explicitly configured retrieval source. Offline mode never invents a download fallback. |
+| `Integrity`        | Stop using the mismatched content and restore it from the intended trusted artifact source.                                     |
+| `RecoveryRequired` | Wait for the original process to exit, inspect recovery with `--dry-run`, and use one recovery process.                         |
+
+Programmatic callers must catch rejections and inspect returned nonzero exit
+codes. `CliError` messages and causes are diagnostics, not a versioned JSON
+error schema; preserve codes for application decisions. The binary owns its
+output envelope and redaction policy.
+
 Compatibility compares installed target SDK metadata and exact built-file inventories. Equal private
 version strings are insufficient. Cached references must match declared sizes/digests. Recovery
 preserves subsequent edits and requires a single recovery process; normal project directories are
@@ -211,6 +231,21 @@ assumed. Individual atomic replacements do not imply universal multi-file or pow
 File discovery, live protocol evidence and public release approval remain distinct qualifications.
 Rollback may leave empty generated directories. Hostile concurrent replacement of filesystem
 ancestors is outside the private pilot's qualification.
+
+## Canonical inputs
+
+Consumer selections and templates belong to `agents/consumer`; package exports,
+built inventories and references describe the APIs actually shipped. Knowledge
+indexes select protocol evidence for the reference corpus. `buildReferenceBundle`
+records source hashes and dependency links while preserving evidence dates and
+limitations. It does not embed contributor procedures in application skills or
+make the consuming application part of the MDK repository.
+
+Schemas and parsers own persisted configuration, bundle, lock, artifact and
+recovery contracts. Preserve their format versions and exact inventories across
+round trips; the runtime parsers enforce semantics beyond JSON Schema. This
+Node/filesystem tooling boundary intentionally differs from portable protocol
+packages and needs no parallel Core transport or wallet abstraction.
 
 ## Verification scope
 

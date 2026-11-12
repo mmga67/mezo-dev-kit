@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "status": "candidate",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T16:21:03.803Z",
+  "reviewAfter": "2026-12-11T00:00:00Z",
+  "scope": {
+    "networkIds": ["mezo-mainnet"]
+  },
+  "limitations": [
+    "Private bounded implementation candidate. This record does not authorize transactions, admit a generic router, renew module freshness or establish qualified release."
+  ],
+  "kind": "atomic-swap-router-profile",
+  "id": "atomic-swap-router",
+  "owner": "contracts-registry",
+  "sourceReference": {
+    "moduleId": "contracts",
+    "resourceId": "legacy-swap-candidate-qualification-2026-10-06"
+  },
+  "sourceSha256": "6c626ff24336343400d2d7f495304bdb0c4ba9a4bcdf6dd725a19f3139832f68",
+  "observationReference": {
+    "moduleId": "contracts",
+    "resourceId": "atomic-swap-observation-2026-11-11"
+  },
+  "observationSha256": "07a4c63c84eb4bf852b65fc07e2a03978440829543ffb49b3acd923d11d8f96f",
+  "anchorContractId": "mezo-earn.cl-factory",
+  "targetRole": "atomic-mixed-router",
+  "functionSignature": "execute(bytes,bytes[],uint256)",
+  "factories": [
+    {
+      "getter": "VELODROME_CL_FACTORY",
+      "parameter": "veloCLFactory",
+      "contractId": "mezo-earn.cl-factory"
+    },
+    {
+      "getter": "VELODROME_V2_FACTORY",
+      "parameter": "veloV2Factory",
+      "contractId": "mezo-earn.pool-factory"
+    }
+  ],
+  "initCodeHashes": [
+    {
+      "getter": "VELODROME_CL_POOL_INIT_CODE_HASH",
+      "parameter": "veloCLInitCodeHash"
+    },
+    {
+      "getter": "VELODROME_V2_INIT_CODE_HASH",
+      "parameter": "veloV2InitCodeHash"
+    }
+  ]
+}

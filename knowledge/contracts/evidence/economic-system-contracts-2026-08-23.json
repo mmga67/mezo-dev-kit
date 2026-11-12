@@ -6,8 +6,8 @@
   "status": "verified",
   "supportStatus": "none",
   "reviewStatus": "accepted",
-  "verifiedAt": "2026-10-06T14:04:51.613Z",
-  "reviewAfter": "2026-11-05T00:00:00Z",
+  "verifiedAt": "2026-11-12T14:34:56.414Z",
+  "reviewAfter": "2026-12-12T14:34:56.414Z",
   "scope": {
     "networkIds": [
       "mezo-mainnet"
@@ -866,12 +866,12 @@
     }
   ],
   "reverification": {
-    "previousVerifiedAt": "2026-08-24T15:30:07Z",
-    "previousReviewAfter": "2026-09-24T00:00:00Z",
-    "basis": "Exact source/ABI/runtime continuity, 65 historical observation replays with the PCV supplement, complete bounded mainnet proxy scans and explicit migration correction; historical testnet replay excluded.",
+    "previousVerifiedAt": "2026-10-06T14:04:51.613Z",
+    "previousReviewAfter": "2026-11-05T00:00:00Z",
+    "basis": "November 12: 66 current mainnet runtime identities, 76 pinned source files, 12 evidence references, 52 explorer source/ABI/compiler identities, 75 historical observations with archive/same-transaction supplements, and complete anchored proxy continuations on three mainnets. No unrecorded selected proxy events. Original observations and historical testnet limits remain intact; no new executable build, writer or release qualification.",
     "evidenceReference": {
       "moduleId": "contracts",
-      "resourceId": "contract-maintenance-reverification-2026-10-06"
+      "resourceId": "contract-reverification-observations-2026-11-12"
     }
   }
 }

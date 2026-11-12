@@ -4,7 +4,16 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPMENT.md), then follow [the lending walkthrough](../../../examples/lend-and-borrow-musdc/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup)
+to install the private artifacts. Contributors can use the
+[workspace quickstart](../../../docs/guides/SDK_DEVELOPMENT.md).
+
+Start with the [signer-free read recipe](../../../examples/lend-and-borrow-musdc/read.ts).
+`createLendingRpcReader` needs Core's RPC transport, a Contracts registry and an explicit network;
+pass the account and maximum price age to `read`. Inspect debt and health availability separately.
+Use [custom ports](REFERENCE.md#ports) only when integrating another transport or codec.
+The [lending walkthrough](../../../examples/lend-and-borrow-musdc/README.md) adds transactions;
+the [API reference](REFERENCE.md) covers exact inputs, results and failures.
 
 ## What you can do
 
@@ -12,8 +21,8 @@ Build the workspace with the [SDK setup guide](../../../docs/guides/SDK_DEVELOPM
 - Calculate accrued interest, share conversions, debt, and price-dependent health.
 - Prepare and reconcile supply, withdrawal, collateral, borrowing, and repayment operations.
 
-The [API reference](REFERENCE.md#ports) describes explicit transport and codec
-inputs. Writers use Core execution and separate token approvals; applications
+The [standard reader](REFERENCE.md#createlendingrpcreader--use-core-rpc) supplies the ABI adapter.
+Writers use Core execution and separate token approvals; applications
 own consent, RPC policy, and durable storage.
 
 ## Values and scope

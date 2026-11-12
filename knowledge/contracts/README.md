@@ -26,7 +26,20 @@ from the records in this directory. For operations such as swaps or borrowing,
 check the relevant protocol package's documentation as well: a contract's
 presence in the registry does not by itself mean the SDK supports that operation.
 
+The [native asset candidate profiles](records/native-asset-runtime.json) separately
+record BTC and MEZO wrapper/source observations. These precompiles execute native
+client logic; matching their ERC20-shaped interface is insufficient to qualify a
+pool or swap. The records retain their pending review and execution limits.
+
 ## Choose the right contract version
+
+The [November Native Bridge upgrade observation](records/native-bridge-upgrade-2026-11-11.json)
+records two admitted Ethereum upgrades. Their exact independent builds and full
+ABIs are linked from the [generation evidence](evidence/native-generations-2026-11-11.json).
+The registry preserves seven activations and selects the latest generation for
+current resolution. [MEZO NTT admission](evidence/mezo-ntt-admission-2026-11-11.json)
+separately covers its four Mezo/Ethereum roots and two NTT 1.3.1 ABIs. Neither
+admission creates route, relayer, writer or production-release support.
 
 An address alone may not tell you which code was running. Some contracts use a
 **proxy**, which keeps the same address while forwarding calls to an
@@ -91,6 +104,18 @@ introduced above.
 | [MEZO Gauge voting and rewards](../protocols/incentives/generated/reference.md#mezo-gauges-vemezo-voting-and-remote-incentives) | How votes and rewards relate to the ThirdPartyVoter contract.                           |
 
 ## Contributing
+
+The [retained emissions sources](artifacts/emissions-distribution-sources.json) bind the chain
+splitter, ecosystem splitter and minter source bundles to their existing reproduction digests.
+The [bounded November observation](artifacts/emissions-distribution-observation-2026-11-11.json)
+records current topology, runtime and no-op simulations. These narrow observations do not renew
+the module's catalog freshness or establish operation release approval.
+
+The [November 12 re-verification observations](artifacts/contract-reverification-observations-2026-11-12.json)
+cover current mainnet identities, pinned source and explorer continuity, historical
+boundaries and bounded proxy-event scans. Successful archive and same-transaction
+supplements resolve the initial replay failures, which remain recorded. Qualified
+review and catalog renewal remain separate from these observations.
 
 To update these records, follow the
 [knowledge authoring guide](../../docs/guides/KNOWLEDGE_AUTHORING.md) and the

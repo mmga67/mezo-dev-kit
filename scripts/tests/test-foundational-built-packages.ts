@@ -3,6 +3,10 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
+import { build, createLogger } from "vite";
+import { SDK_BUNDLE_BUDGETS } from "../lib/sdk-bundle-budgets.ts";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const packageNames = ["evm", "chains", "contracts", "core"] as const;
@@ -55,7 +59,7 @@ runNode(
     "]);",
     "const expected = [",
     "  ['ChainRegistryError', 'createChainRegistry', 'getNetwork', 'isNetworkId', 'listNetworks'],",
-    "  ['ContractRegistryError', 'createContractRegistry', 'getNativeBridgeCalldataAbi', 'getNativeTokenProfile', 'getTokenInterface', 'isContractId', 'listContractIds', 'resolveBasicPoolInterface', 'resolveContract', 'resolveEvent', 'resolveHistoricalContractEvidence', 'resolveOperation', 'resolveRoleInterface', 'resolveRuntimeIdentity', 'resolveVotingInterface', 'resolveVotingRewardInterface'],",
+    "  ['ContractRegistryError', 'createContractRegistry', 'getAtomicSwapRouterProfile', 'getNativeAssetProfile', 'getNativeBridgeCalldataAbi', 'getNativeTokenProfile', 'getTokenInterface', 'isContractId', 'listContractIds', 'resolveBasicPoolInterface', 'resolveContract', 'resolveEvent', 'resolveHistoricalContractEvidence', 'resolveOperation', 'resolveRoleInterface', 'resolveRuntimeIdentity', 'resolveVotingInterface', 'resolveVotingRewardInterface'],",
     "  ['CoreReadError', 'EventScanError', 'ExecutionError', 'createCoreReadClient', 'createEventScanner', 'createExecutionClient', 'createMemorySubmissionStore', 'createRpcSigner', 'createRpcTransport', 'getReceiptExecutionFee', 'getReceiptLogs', 'parseSubmissionRecord', 'serializeCoreReadError', 'verifyContractRuntime'],",
     "];",
     "for (let index = 0; index < packages.length; index += 1) {",
@@ -126,7 +130,62 @@ try {
   await rm(temporaryRoot, { recursive: true, force: true });
 }
 
-process.stdout.write("Foundational built package boundaries passed.\n");
+// Run bundle budgets without browser engines as part of the ordinary built check.
+// The browser suite repeats these against extracted package artifacts.
+const bundleRoot = await mkdtemp(join(tmpdir(), "mdk-bundle-budget-"));
+try {
+  for (const fixture of SDK_BUNDLE_BUDGETS) {
+    const entry = join(bundleRoot, `${fixture.name}.ts`);
+    await writeFile(entry, fixture.code);
+    const logger = createLogger("silent");
+    logger.warn = (message) => {
+      throw new Error(message);
+    };
+    const result = await build({
+      configFile: false,
+      root: bundleRoot,
+      logLevel: "silent",
+      customLogger: logger,
+      resolve: {
+        alias: Object.fromEntries(
+          [...packageNames, "musd-savings"].map((name) => [
+            `@mezo-dev-kit/${name}`,
+            resolve(
+              repositoryRoot,
+              "packages",
+              name === "musd-savings" ? "protocols/musd-savings" : name,
+              "dist/index.js",
+            ),
+          ]),
+        ),
+      },
+      build: { target: "es2022", minify: true, write: false, lib: { entry, formats: ["es"] } },
+    });
+    const code = (Array.isArray(result) ? result : [result])
+      .flatMap((output) => {
+        assert("output" in output);
+        return output.output.flatMap((item) => {
+          if (item.type !== "chunk") return [];
+          assert.deepEqual(item.imports, []);
+          assert(
+            !Object.keys(item.modules).some(
+              (path) =>
+                path.endsWith("contracts/dist/data.generated.js") &&
+                item.modules[path]!.renderedLength > 16384,
+            ),
+            `${fixture.name} retains deployment data`,
+          );
+          return [item.code];
+        });
+      })
+      .join("\n");
+    assert(Buffer.byteLength(code) < fixture.maxBytes, `${fixture.name} byte budget`);
+    assert(gzipSync(code).byteLength < fixture.maxGzip, `${fixture.name} gzip budget`);
+  }
+} finally {
+  await rm(bundleRoot, { recursive: true, force: true });
+}
+process.stdout.write("Foundational built package boundaries and bundle budgets passed.\n");
 
 function parseManifest(text: string): Readonly<{ exports: unknown }> {
   const value: unknown = JSON.parse(text);

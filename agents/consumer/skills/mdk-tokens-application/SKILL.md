@@ -22,6 +22,13 @@ matching local corpus for only the knowledge needed by the task.
 5. For an authorized transaction workflow, follow the owning API's preparation,
    separate approvals, exact-call simulation and reconciliation. Installing this
    skill does not authorize a transaction or qualify a protocol for release.
+6. For installed scoped NFT APIs, distinguish one token's approved address from
+   a collection-wide operator boolean. Clearing one permission does not clear the
+   other. Use only the reference's verified manager scope; select IDs/operators
+   explicitly and verify an operator's protocol purpose before a positive grant.
+   Current custody must match the account for token approval changes. An
+   already-satisfied result has no transaction; recover uncertain submitted
+   intents through Core instead of repeating preparation with a new ID.
 
 ## Verification and gaps
 

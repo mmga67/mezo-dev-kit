@@ -269,15 +269,17 @@ export async function nttEndpoint(
   });
   // Both remote identities must resolve at that remote chain's own coordinate (checked by the caller).
   const token = parseAddress(endpoint.token);
-  for (const contract of [manager, transceiver]) {
-    signal?.throwIfAborted();
-    try {
-      await verifyContractRuntime({ transport, contract, coordinate });
-    } catch (cause) {
+  await Promise.all(
+    [manager, transceiver].map(async (contract) => {
       signal?.throwIfAborted();
-      throw new NttTransferError("RuntimeMismatch", "NTT registered runtime differs", { cause });
-    }
-  }
+      try {
+        await verifyContractRuntime({ transport, contract, coordinate });
+      } catch (cause) {
+        signal?.throwIfAborted();
+        throw new NttTransferError("RuntimeMismatch", "NTT registered runtime differs", { cause });
+      }
+    }),
+  );
   signal?.throwIfAborted();
   const tokenCode = parseHexData(await transport.getCode(token, coordinate));
   nttRequire(
@@ -307,30 +309,34 @@ export async function nttEndpoint(
       args,
       signal,
     );
+  const [managerToken, managerMode, managerChain] = await Promise.all([
+    m("token"),
+    m("mode"),
+    m("chainId"),
+  ]);
   nttRequire(
-    parseAddress((await m("token"))[0]) === token &&
-      parseUint((await m("mode"))[0], 8) === BigInt(endpoint.mode) &&
-      parseUint((await m("chainId"))[0], 16) === BigInt(endpoint.wormholeChainId),
+    parseAddress(managerToken[0]) === token &&
+      parseUint(managerMode[0], 8) === BigInt(endpoint.mode) &&
+      parseUint(managerChain[0], 16) === BigInt(endpoint.wormholeChainId),
     "InvalidConfiguration",
     "NTT token, mode or Wormhole chain differs",
   );
+  const [managerDecimals, tokenDecimals] = await Promise.all([
+    m("tokenDecimals"),
+    nttRead(
+      transport,
+      coordinate,
+      endpoint.managerId,
+      token,
+      getTokenInterface(),
+      "decimals",
+      [],
+      signal,
+    ),
+  ]);
   nttRequire(
-    parseUint((await m("tokenDecimals"))[0], 8) === BigInt(endpoint.decimals) &&
-      parseUint(
-        (
-          await nttRead(
-            transport,
-            coordinate,
-            endpoint.managerId,
-            token,
-            getTokenInterface(),
-            "decimals",
-            [],
-            signal,
-          )
-        )[0],
-        8,
-      ) === BigInt(endpoint.decimals),
+    parseUint(managerDecimals[0], 8) === BigInt(endpoint.decimals) &&
+      parseUint(tokenDecimals[0], 8) === BigInt(endpoint.decimals),
     "InvalidConfiguration",
     "NTT token decimals differ",
   );
@@ -339,17 +345,45 @@ export async function nttEndpoint(
     "InvalidConfiguration",
     "NTT profile requires exactly one attesting transceiver",
   );
-  const enabled = array((await m("getTransceivers"))[0], 1);
-  const info = array(array((await m("getTransceiverInfo"))[0], 1)[0], 3);
+  for (const permission of endpoint.tokenPermissionAbi) {
+    nttRequire(
+      bool(
+        (
+          await nttRead(
+            transport,
+            coordinate,
+            endpoint.managerId,
+            token,
+            endpoint.tokenPermissionAbi,
+            permission.name,
+            [parseAddress(manager.address)],
+            signal,
+          )
+        )[0],
+      ),
+      "InvalidConfiguration",
+      "NTT manager token mint/burn permission is missing",
+    );
+  }
+  const [enabledValues, infoValues] = await Promise.all([
+    m("getTransceivers"),
+    m("getTransceiverInfo"),
+  ]);
+  const enabled = array(enabledValues[0], 1);
+  const info = array(array(infoValues[0], 1)[0], 3);
   nttRequire(
     parseAddress(enabled[0]) === transceiver.address && bool(info[0]) && bool(info[1]),
     "InvalidConfiguration",
     "NTT enabled transceiver differs",
   );
   const transceiverIndex = parseUint(info[2], 8);
+  const [transceiverManager, transceiverToken] = await Promise.all([
+    t("nttManager"),
+    t("getNttManagerToken"),
+  ]);
   nttRequire(
-    parseAddress((await t("nttManager"))[0]) === manager.address &&
-      parseAddress((await t("getNttManagerToken"))[0]) === token,
+    parseAddress(transceiverManager[0]) === manager.address &&
+      parseAddress(transceiverToken[0]) === token,
     "InvalidConfiguration",
     "NTT transceiver manager/token binding differs",
   );
@@ -359,35 +393,45 @@ export async function nttEndpoint(
     "InvalidConfiguration",
     "NTT peer decimals differ",
   );
+  const [timestamp, managerPaused, transceiverPaused, outboundCapacity, inboundCapacity] =
+    await Promise.all([
+      transport.getBlockTimestamp(coordinate),
+      m("isPaused"),
+      t("isPaused"),
+      m("getCurrentOutboundCapacity"),
+      m("getCurrentInboundCapacity", [BigInt(peer.wormholeChainId)]),
+    ]);
+  const [rateLimitDuration, nextSequence, standardRelaying, specialRelaying, evmChain] =
+    await Promise.all([
+      m("rateLimitDuration"),
+      m("nextMessageSequence"),
+      t("isWormholeRelayingEnabled", [BigInt(peer.wormholeChainId)]),
+      t("isSpecialRelayingEnabled", [BigInt(peer.wormholeChainId)]),
+      t("isWormholeEvmChain", [BigInt(peer.wormholeChainId)]),
+    ]);
   const snapshot = Object.freeze({
     coordinate,
-    timestamp: parseUint(await transport.getBlockTimestamp(coordinate)),
+    timestamp: parseUint(timestamp),
     manager: parseAddress(manager.address),
     transceiver: parseAddress(transceiver.address),
     token,
     decimals: endpoint.decimals,
     mode: endpoint.mode === 0 ? ("locking" as const) : ("burning" as const),
-    managerPaused: bool((await m("isPaused"))[0]),
-    transceiverPaused: bool((await t("isPaused"))[0]),
+    managerPaused: bool(managerPaused[0]),
+    transceiverPaused: bool(transceiverPaused[0]),
     transceiverIndex,
-    outboundCapacity: parseUint((await m("getCurrentOutboundCapacity"))[0]),
-    inboundCapacity: parseUint(
-      (await m("getCurrentInboundCapacity", [BigInt(peer.wormholeChainId)]))[0],
-    ),
-    rateLimitDuration: parseUint((await m("rateLimitDuration"))[0], 64),
-    nextSequence: parseUint((await m("nextMessageSequence"))[0], 64),
-    standardRelayingEnabled: bool(
-      (await t("isWormholeRelayingEnabled", [BigInt(peer.wormholeChainId)]))[0],
-    ),
-    specialRelayingEnabled: bool(
-      (await t("isSpecialRelayingEnabled", [BigInt(peer.wormholeChainId)]))[0],
-    ),
-    wormholeEvmChain: bool((await t("isWormholeEvmChain", [BigInt(peer.wormholeChainId)]))[0]),
+    outboundCapacity: parseUint(outboundCapacity[0]),
+    inboundCapacity: parseUint(inboundCapacity[0]),
+    rateLimitDuration: parseUint(rateLimitDuration[0], 64),
+    nextSequence: parseUint(nextSequence[0], 64),
+    standardRelayingEnabled: bool(standardRelaying[0]),
+    specialRelayingEnabled: bool(specialRelaying[0]),
+    wormholeEvmChain: bool(evmChain[0]),
   });
   return snapshot;
 }
 /**
- * Create current-state inspection and quoting for one explicit MUSD NTT route.
+ * Create current-state inspection and quoting for one explicit token-specific NTT route.
  *
  * @remarks
  * Methods verify both endpoints, runtime, peers, token precision, capacity and fees
@@ -398,7 +442,7 @@ export function createNttTransferReader(
   config: NttTransferReaderConfig,
 ): Readonly<NttTransferReader> {
   const route = NTT_ROUTES.find((r) => r.id === config.routeId);
-  nttRequire(route, "UnknownRoute", "unknown MUSD NTT route");
+  nttRequire(route, "UnknownRoute", "unknown NTT route");
   const { sourceTransport, destinationTransport } = config;
   return Object.freeze<NttTransferReader>({
     async quote(input) {
@@ -423,34 +467,26 @@ export function createNttTransferReader(
             ? undefined
             : parseUint(input.destinationBlockNumber),
         signal = input.signal;
-      const sourceCoordinate = await nttCoordinate(
-        route.source,
-        sourceTransport,
-        sourceNumber,
-        maxSourceAgeBlocks,
-        signal,
-      );
-      const destinationCoordinate = await nttCoordinate(
-        route.destination,
-        destinationTransport,
-        destinationNumber,
-        maxDestinationAgeBlocks,
-        signal,
-      );
-      const source = await nttEndpoint(
-        route.source,
-        route.destination,
-        sourceTransport,
-        sourceCoordinate,
-        signal,
-      );
-      const destination = await nttEndpoint(
-        route.destination,
-        route.source,
-        destinationTransport,
-        destinationCoordinate,
-        signal,
-      );
+      const [sourceCoordinate, destinationCoordinate] = await Promise.all([
+        nttCoordinate(route.source, sourceTransport, sourceNumber, maxSourceAgeBlocks, signal),
+        nttCoordinate(
+          route.destination,
+          destinationTransport,
+          destinationNumber,
+          maxDestinationAgeBlocks,
+          signal,
+        ),
+      ]);
+      const [source, destination] = await Promise.all([
+        nttEndpoint(route.source, route.destination, sourceTransport, sourceCoordinate, signal),
+        nttEndpoint(
+          route.destination,
+          route.source,
+          destinationTransport,
+          destinationCoordinate,
+          signal,
+        ),
+      ]);
       for (const [endpoint, remote, transport, side, other] of [
         [route.source, route.destination, sourceTransport, source, destination],
         [route.destination, route.source, destinationTransport, destination, source],
@@ -515,66 +551,65 @@ export function createNttTransferReader(
       });
       // The view manager quote uses the enabled count; _prepareForTransfer uses registered count.
       // Reproduce the latter's sole enabled transceiver quote with explicit manual instruction.
-      const nativeFee = parseUint(
-        (
-          await nttRead(
-            sourceTransport,
-            sourceCoordinate,
-            route.source.transceiverId,
-            source.transceiver,
-            transceiver.readAbi,
-            "quoteDeliveryPrice",
-            [BigInt(route.destination.wormholeChainId), [source.transceiverIndex, "0x01"]],
-            signal,
-          )
-        )[0],
-      );
-      const tokenBalance = parseUint(
-        (
-          await nttRead(
-            sourceTransport,
-            sourceCoordinate,
-            route.source.managerId,
-            source.token,
-            getTokenInterface(),
-            "balanceOf",
-            [account],
-            signal,
-          )
-        )[0],
-      );
-      const allowance = parseUint(
-        (
-          await nttRead(
-            sourceTransport,
-            sourceCoordinate,
-            route.source.managerId,
-            source.token,
-            getTokenInterface(),
-            "allowance",
-            [account, source.manager],
-            signal,
-          )
-        )[0],
-      );
       signal?.throwIfAborted();
-      const nativeBalance = parseUint(await sourceTransport.getBalance(account, sourceCoordinate));
-      await nttCoordinate(
-        route.source,
-        sourceTransport,
-        sourceCoordinate.blockNumber,
-        maxSourceAgeBlocks,
-        signal,
-      );
-      await nttCoordinate(
-        route.destination,
-        destinationTransport,
-        destinationCoordinate.blockNumber,
-        maxDestinationAgeBlocks,
-        signal,
-      );
-      await nttCheckAnchor(sourceTransport, sourceCoordinate, signal);
-      await nttCheckAnchor(destinationTransport, destinationCoordinate, signal);
+      const [feeValues, balanceValues, allowanceValues, nativeValue] = await Promise.all([
+        nttRead(
+          sourceTransport,
+          sourceCoordinate,
+          route.source.transceiverId,
+          source.transceiver,
+          transceiver.readAbi,
+          "quoteDeliveryPrice",
+          [BigInt(route.destination.wormholeChainId), [source.transceiverIndex, "0x01"]],
+          signal,
+        ),
+        nttRead(
+          sourceTransport,
+          sourceCoordinate,
+          route.source.managerId,
+          source.token,
+          getTokenInterface(),
+          "balanceOf",
+          [account],
+          signal,
+        ),
+        nttRead(
+          sourceTransport,
+          sourceCoordinate,
+          route.source.managerId,
+          source.token,
+          getTokenInterface(),
+          "allowance",
+          [account, source.manager],
+          signal,
+        ),
+        sourceTransport.getBalance(account, sourceCoordinate),
+      ]);
+      signal?.throwIfAborted();
+      const nativeFee = parseUint(feeValues[0]),
+        tokenBalance = parseUint(balanceValues[0]),
+        allowance = parseUint(allowanceValues[0]),
+        nativeBalance = parseUint(nativeValue);
+      await Promise.all([
+        nttCoordinate(
+          route.source,
+          sourceTransport,
+          sourceCoordinate.blockNumber,
+          maxSourceAgeBlocks,
+          signal,
+        ),
+        nttCoordinate(
+          route.destination,
+          destinationTransport,
+          destinationCoordinate.blockNumber,
+          maxDestinationAgeBlocks,
+          signal,
+        ),
+      ]);
+      await Promise.all([
+        nttCheckAnchor(sourceTransport, sourceCoordinate, signal),
+        nttCheckAnchor(destinationTransport, destinationCoordinate, signal),
+      ]);
       return Object.freeze({
         routeId: route.id,
         account,

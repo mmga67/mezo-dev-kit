@@ -1,0 +1,422 @@
+{
+  "observedAt": "2026-11-11T17:50:14.046Z",
+  "contracts": [
+    {
+      "network": "mezo",
+      "role": "manager",
+      "coordinate": {
+        "chainId": "31612",
+        "blockNumber": "13158755",
+        "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "blockTimestamp": "1794416181"
+      },
+      "implementation": "0x88bb0769d753295de61d8ff8ad07f2909ac438c3",
+      "creationTransaction": "0x9995133f0002c818db2486a4236bacb9ce3a7de7201bdebf6a49fde9f45ab7f2",
+      "fullAbiEqual": true,
+      "abiEntries": 123,
+      "immutableBindings": [
+        {
+          "id": "7374",
+          "name": "token",
+          "value": "704971157215950058750227126034960003927052910593",
+          "occurrences": 8
+        },
+        {
+          "id": "7377",
+          "name": "deployer",
+          "value": "103979013158148988456329151182168449294818954415",
+          "occurrences": 1
+        },
+        { "id": "7381", "name": "mode", "value": "0", "occurrences": 7 },
+        { "id": "7384", "name": "chainId", "value": "50", "occurrences": 5 },
+        { "id": "7387", "name": "evmChainId", "value": "31612", "occurrences": 4 },
+        {
+          "id": "11605",
+          "name": "_this",
+          "value": "780593629986033269594685394625044194538903845059",
+          "occurrences": 1
+        },
+        { "id": "12202", "name": "rateLimitDuration", "value": "86400", "occurrences": 11 }
+      ],
+      "runtimeComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "dfed2a140dc9ce816189643e1286873c3f3884e8c52b827cc593ac2d76266a0b",
+        "observedSha256": "dea01d8a878a89f2c1e89767f9db2b40c24394b60a07b81836aa2454702e0d3a"
+      },
+      "creationComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "7e48eb623b4d0af8c877262bfdcd965f4e6d11136736c12b5d2dda557a3367a5",
+        "observedSha256": "4c339013dd8cce5ba8210ced839c8ba6cddaebef2532fe9730d44cd747544b0a"
+      },
+      "compilerReceipt": {
+        "observedAt": "2026-11-11T17:38:53.447Z",
+        "disposition": "compiled",
+        "compiler": {
+          "version": "0.8.19+commit.7dd6d404",
+          "runtime": "glibc",
+          "sha256": "7a5c1d3dc9a8eba62bb2ec37192c9178ae5fe8a54a56e5573fd3c9c17cd9eb48",
+          "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.19+commit.7dd6d404"
+        },
+        "reportedVersion": "solc, the solidity compiler commandline interface\nVersion: 0.8.19+commit.7dd6d404.Linux.g++",
+        "image": "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+        "dockerServer": "29.4.2",
+        "dockerfile": "FROM mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 AS runtime\nFROM scratch\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libc.so.6 /lib/x86_64-linux-gnu/libc.so.6\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libdl.so.2 /lib/x86_64-linux-gnu/libdl.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libpthread.so.0 /lib/x86_64-linux-gnu/libpthread.so.0\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libm.so.6 /lib/x86_64-linux-gnu/libm.so.6\nCOPY --chmod=0555 solc /solc\nUSER 65534:65534\nENTRYPOINT [\"/solc\"]\n",
+        "dockerfileSha256": "1911fef82ad3661da48cb470f204836a0dacb6a1a8def7a893c30b5958b8ce4b",
+        "inputSha256": "d49a01ea054532148dbadfad65cb47f103de696a2f0016fb644559f6c9f1e27b",
+        "outputSha256": "3e00bef3c01f069b625b9f637c0d9ee01b8c5188bde98f5ca0f609ff769c2367",
+        "runtimeArguments": [
+          "run",
+          "--rm",
+          "--interactive",
+          "--name",
+          "mdk-solc-14e1d904-c438-4310-8eb9-a9a3feb7cb06",
+          "--platform=linux/amd64",
+          "--network=none",
+          "--read-only",
+          "--user=65534:65534",
+          "--cap-drop=ALL",
+          "--security-opt=no-new-privileges",
+          "--memory=2g",
+          "--memory-swap=2g",
+          "--cpus=2",
+          "--pids-limit=32",
+          "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+          "--standard-json"
+        ],
+        "scope": "Compiler reproduction only; does not establish deployed identity or contract security"
+      }
+    },
+    {
+      "network": "mezo",
+      "role": "transceiver",
+      "coordinate": {
+        "chainId": "31612",
+        "blockNumber": "13158755",
+        "blockHash": "0x523424f01fced942152bc64160f5ed79425c05588e062f2d21897b0c962bbcbd",
+        "blockTimestamp": "1794416181"
+      },
+      "implementation": "0x22788bc8813fa550096c43736b4f09b15dd983d8",
+      "creationTransaction": "0xa459455942a9f2d5ed866ff6d380cad89683d149460156acef21a82508b7a14a",
+      "fullAbiEqual": true,
+      "abiEntries": 82,
+      "immutableBindings": [
+        {
+          "id": "9295",
+          "name": "nttManager",
+          "value": "538932140703973969974121519902649382354124182929",
+          "occurrences": 7
+        },
+        {
+          "id": "9297",
+          "name": "nttManagerToken",
+          "value": "704971157215950058750227126034960003927052910593",
+          "occurrences": 5
+        },
+        {
+          "id": "9299",
+          "name": "deployer",
+          "value": "103979013158148988456329151182168449294818954415",
+          "occurrences": 1
+        },
+        { "id": "10214", "name": "consistencyLevel", "value": "202", "occurrences": 7 },
+        {
+          "id": "10217",
+          "name": "wormhole",
+          "value": "981781761863148034230082853449847230023251332520",
+          "occurrences": 10
+        },
+        { "id": "10220", "name": "wormholeRelayer", "value": "0", "occurrences": 6 },
+        { "id": "10223", "name": "specialRelayer", "value": "0", "occurrences": 4 },
+        {
+          "id": "10226",
+          "name": "wormholeTransceiver_evmChainId",
+          "value": "31612",
+          "occurrences": 1
+        },
+        { "id": "10229", "name": "gasLimit", "value": "500000", "occurrences": 3 },
+        {
+          "id": "11768",
+          "name": "_this",
+          "value": "196793952467852996559983444451329787202159346648",
+          "occurrences": 1
+        }
+      ],
+      "runtimeComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "de42a7e6d61123155183b0ad380dad8bb310fd05e01b292ed42529740680a519",
+        "observedSha256": "aa8f0d792a87c4d1a0fdf05c22397aa15c706c2561de9a3d200114d35ed902a5"
+      },
+      "creationComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "0bd7b74f6743c51157c9ff70d38b2ce5d477e174eae1e7cd88b037dff118808c",
+        "observedSha256": "05fc1e3d5187ce12495613025831fda2db4d48a46f7e4977acb30d9e8ca78ec1"
+      },
+      "compilerReceipt": {
+        "observedAt": "2026-11-11T17:40:02.051Z",
+        "disposition": "compiled",
+        "compiler": {
+          "version": "0.8.19+commit.7dd6d404",
+          "runtime": "glibc",
+          "sha256": "7a5c1d3dc9a8eba62bb2ec37192c9178ae5fe8a54a56e5573fd3c9c17cd9eb48",
+          "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.19+commit.7dd6d404"
+        },
+        "reportedVersion": "solc, the solidity compiler commandline interface\nVersion: 0.8.19+commit.7dd6d404.Linux.g++",
+        "image": "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+        "dockerServer": "29.4.2",
+        "dockerfile": "FROM mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 AS runtime\nFROM scratch\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libc.so.6 /lib/x86_64-linux-gnu/libc.so.6\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libdl.so.2 /lib/x86_64-linux-gnu/libdl.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libpthread.so.0 /lib/x86_64-linux-gnu/libpthread.so.0\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libm.so.6 /lib/x86_64-linux-gnu/libm.so.6\nCOPY --chmod=0555 solc /solc\nUSER 65534:65534\nENTRYPOINT [\"/solc\"]\n",
+        "dockerfileSha256": "1911fef82ad3661da48cb470f204836a0dacb6a1a8def7a893c30b5958b8ce4b",
+        "inputSha256": "9f638022635c34bf27a41a35a848eb7ed36c1f0f541d0fc48374473f457ee972",
+        "outputSha256": "51cceb7bbe2dc9c11c138719857dc6044eee4735520ae5a4ce8a1da96750f9d9",
+        "runtimeArguments": [
+          "run",
+          "--rm",
+          "--interactive",
+          "--name",
+          "mdk-solc-f96ca5cd-0521-40ad-950a-759909f8bb26",
+          "--platform=linux/amd64",
+          "--network=none",
+          "--read-only",
+          "--user=65534:65534",
+          "--cap-drop=ALL",
+          "--security-opt=no-new-privileges",
+          "--memory=2g",
+          "--memory-swap=2g",
+          "--cpus=2",
+          "--pids-limit=32",
+          "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+          "--standard-json"
+        ],
+        "scope": "Compiler reproduction only; does not establish deployed identity or contract security"
+      }
+    },
+    {
+      "network": "ethereum",
+      "role": "manager",
+      "coordinate": {
+        "chainId": "1",
+        "blockNumber": "26393019",
+        "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "blockTimestamp": "1794416183"
+      },
+      "implementation": "0xce09df3d866af4ab6dc6503b2732221cde85ce32",
+      "creationTransaction": "0xea169e92662b1a4831480decaa65e1907e3521da10b02e13bd598f4f274932d6",
+      "fullAbiEqual": true,
+      "abiEntries": 123,
+      "immutableBindings": [
+        {
+          "id": "7374",
+          "name": "token",
+          "value": "812387905576075562934533025072454279558751093899",
+          "occurrences": 8
+        },
+        {
+          "id": "7377",
+          "name": "deployer",
+          "value": "103979013158148988456329151182168449294818954415",
+          "occurrences": 1
+        },
+        { "id": "7381", "name": "mode", "value": "1", "occurrences": 7 },
+        { "id": "7384", "name": "chainId", "value": "2", "occurrences": 5 },
+        { "id": "7387", "name": "evmChainId", "value": "1", "occurrences": 4 },
+        {
+          "id": "11605",
+          "name": "_this",
+          "value": "1176272252472156779704666040594108692480022400562",
+          "occurrences": 1
+        },
+        { "id": "12202", "name": "rateLimitDuration", "value": "86400", "occurrences": 11 }
+      ],
+      "runtimeComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "a62ac9dd380dfb0321bf3740a25658d814ae4a326255a2071e17c95eedf2d716",
+        "observedSha256": "86fd43069c50b188aa269c4104379a17c23cf4e1ea6a6d56d37eab709a40ebb1"
+      },
+      "creationComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "d8dcdbf1b684c89b9c64eb6663cb0d5e472f69d4637d351f4af6eb62859510f0",
+        "observedSha256": "4c339013dd8cce5ba8210ced839c8ba6cddaebef2532fe9730d44cd747544b0a"
+      },
+      "compilerReceipt": {
+        "observedAt": "2026-11-11T17:45:41.237Z",
+        "disposition": "compiled",
+        "compiler": {
+          "version": "0.8.19+commit.7dd6d404",
+          "runtime": "glibc",
+          "sha256": "7a5c1d3dc9a8eba62bb2ec37192c9178ae5fe8a54a56e5573fd3c9c17cd9eb48",
+          "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.19+commit.7dd6d404"
+        },
+        "reportedVersion": "solc, the solidity compiler commandline interface\nVersion: 0.8.19+commit.7dd6d404.Linux.g++",
+        "image": "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+        "dockerServer": "29.4.2",
+        "dockerfile": "FROM mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 AS runtime\nFROM scratch\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libc.so.6 /lib/x86_64-linux-gnu/libc.so.6\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libdl.so.2 /lib/x86_64-linux-gnu/libdl.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libpthread.so.0 /lib/x86_64-linux-gnu/libpthread.so.0\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libm.so.6 /lib/x86_64-linux-gnu/libm.so.6\nCOPY --chmod=0555 solc /solc\nUSER 65534:65534\nENTRYPOINT [\"/solc\"]\n",
+        "dockerfileSha256": "1911fef82ad3661da48cb470f204836a0dacb6a1a8def7a893c30b5958b8ce4b",
+        "inputSha256": "cb865357113ccd0be11a0762112dca3fac03a03437cf1ce102a26982c752e684",
+        "outputSha256": "8ed20efb86353f6445e49617d9f1341bf2d74393cb73c41beafc6c33e1af6ebe",
+        "runtimeArguments": [
+          "run",
+          "--rm",
+          "--interactive",
+          "--name",
+          "mdk-solc-9d4bf4f1-19c2-4cd2-b673-a095b6fbd510",
+          "--platform=linux/amd64",
+          "--network=none",
+          "--read-only",
+          "--user=65534:65534",
+          "--cap-drop=ALL",
+          "--security-opt=no-new-privileges",
+          "--memory=2g",
+          "--memory-swap=2g",
+          "--cpus=2",
+          "--pids-limit=32",
+          "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+          "--standard-json"
+        ],
+        "scope": "Compiler reproduction only; does not establish deployed identity or contract security"
+      }
+    },
+    {
+      "network": "ethereum",
+      "role": "transceiver",
+      "coordinate": {
+        "chainId": "1",
+        "blockNumber": "26393019",
+        "blockHash": "0x646da5874d41ed600d9312ffcf8f7aef21b011b8873fafb93f4e55c9b59fe925",
+        "blockTimestamp": "1794416183"
+      },
+      "implementation": "0xeff1ef9f43baa6b73a8aff77961f02900a005a06",
+      "creationTransaction": "0x686d62ef865695299d6a602894e3fb5565553a69b05facd567812bc21e99c07d",
+      "fullAbiEqual": true,
+      "abiEntries": 82,
+      "immutableBindings": [
+        {
+          "id": "9295",
+          "name": "nttManager",
+          "value": "111713932589852953604916378229183633203365177450",
+          "occurrences": 7
+        },
+        {
+          "id": "9297",
+          "name": "nttManagerToken",
+          "value": "812387905576075562934533025072454279558751093899",
+          "occurrences": 5
+        },
+        {
+          "id": "9299",
+          "name": "deployer",
+          "value": "103979013158148988456329151182168449294818954415",
+          "occurrences": 1
+        },
+        { "id": "10214", "name": "consistencyLevel", "value": "202", "occurrences": 7 },
+        {
+          "id": "10217",
+          "name": "wormhole",
+          "value": "873203266385920236502535739307761665026134648971",
+          "occurrences": 10
+        },
+        { "id": "10220", "name": "wormholeRelayer", "value": "0", "occurrences": 6 },
+        { "id": "10223", "name": "specialRelayer", "value": "0", "occurrences": 4 },
+        { "id": "10226", "name": "wormholeTransceiver_evmChainId", "value": "1", "occurrences": 1 },
+        { "id": "10229", "name": "gasLimit", "value": "500000", "occurrences": 3 },
+        {
+          "id": "11768",
+          "name": "_this",
+          "value": "1369844147851004981927138685139273069671263263238",
+          "occurrences": 1
+        }
+      ],
+      "runtimeComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "1f5bc13fc0b3bd6b7140c47b856bc2a45aeb9e89b21bdb39b6ff79e875bdaa67",
+        "observedSha256": "906fa3adc87fe1d25c5ddbfd01170ad705a1da336df17e736c0fa61bd44323ac"
+      },
+      "creationComparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "0bd7b74f6743c51157c9ff70d38b2ce5d477e174eae1e7cd88b037dff118808c",
+        "observedSha256": "05fc1e3d5187ce12495613025831fda2db4d48a46f7e4977acb30d9e8ca78ec1"
+      },
+      "compilerReceipt": {
+        "observedAt": "2026-11-11T17:48:47.805Z",
+        "disposition": "compiled",
+        "compiler": {
+          "version": "0.8.19+commit.7dd6d404",
+          "runtime": "glibc",
+          "sha256": "7a5c1d3dc9a8eba62bb2ec37192c9178ae5fe8a54a56e5573fd3c9c17cd9eb48",
+          "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.19+commit.7dd6d404"
+        },
+        "reportedVersion": "solc, the solidity compiler commandline interface\nVersion: 0.8.19+commit.7dd6d404.Linux.g++",
+        "image": "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+        "dockerServer": "29.4.2",
+        "dockerfile": "FROM mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 AS runtime\nFROM scratch\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libc.so.6 /lib/x86_64-linux-gnu/libc.so.6\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libdl.so.2 /lib/x86_64-linux-gnu/libdl.so.2\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libpthread.so.0 /lib/x86_64-linux-gnu/libpthread.so.0\nCOPY --from=runtime /usr/lib/x86_64-linux-gnu/libm.so.6 /lib/x86_64-linux-gnu/libm.so.6\nCOPY --chmod=0555 solc /solc\nUSER 65534:65534\nENTRYPOINT [\"/solc\"]\n",
+        "dockerfileSha256": "1911fef82ad3661da48cb470f204836a0dacb6a1a8def7a893c30b5958b8ce4b",
+        "inputSha256": "9195bdf8b679eebeae6e69437bbe9df4557d06316c1a50c935d7eac67b382099",
+        "outputSha256": "51cceb7bbe2dc9c11c138719857dc6044eee4735520ae5a4ce8a1da96750f9d9",
+        "runtimeArguments": [
+          "run",
+          "--rm",
+          "--interactive",
+          "--name",
+          "mdk-solc-79c88efe-54e0-4633-bba8-ad1bc2080432",
+          "--platform=linux/amd64",
+          "--network=none",
+          "--read-only",
+          "--user=65534:65534",
+          "--cap-drop=ALL",
+          "--security-opt=no-new-privileges",
+          "--memory=2g",
+          "--memory-swap=2g",
+          "--cpus=2",
+          "--pids-limit=32",
+          "sha256:a306deec160ef0b14dfadf17a92256057e00f37dda6109f1e39ed778e08e4bfc",
+          "--standard-json"
+        ],
+        "scope": "Compiler reproduction only; does not establish deployed identity or contract security"
+      }
+    }
+  ],
+  "libraries": [
+    {
+      "network": "mezo",
+      "address": "0x90890fb14e2cab5a42b5028da85e4beb4f1f9410",
+      "comparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "42bbe2134407e7cb693ea6ceb1316afdc04abb23ac80dca38b8ad2f7e17dd67f",
+        "observedSha256": "b5a00dd4cc56d928cbc626260820e6c2e338786597f3225293a211cb4b7d02b4"
+      },
+      "sourcePath": "src/libraries/TransceiverStructs.sol"
+    },
+    {
+      "network": "ethereum",
+      "address": "0x90890fb14e2cab5a42b5028da85e4beb4f1f9410",
+      "comparison": {
+        "exact": false,
+        "executable": true,
+        "metadata": false,
+        "compiledSha256": "0b41380c87d0eed0e2f95cb5121c961473d5a7eb3c72fcb8b26a8cd952aa0552",
+        "observedSha256": "b5a00dd4cc56d928cbc626260820e6c2e338786597f3225293a211cb4b7d02b4"
+      },
+      "sourcePath": "src/libraries/TransceiverStructs.sol"
+    }
+  ],
+  "limitations": [
+    "Build evidence only; no canonical deployment/ABI/route admission, human qualification, source transaction, or delivery proof.",
+    "Executable comparisons exclude only the separately reported Solidity CBOR metadata suffix. Metadata differences remain explicit and are not reported as full runtime equality."
+  ]
+}

@@ -8,6 +8,88 @@ import type { CoreReadTransport, CoreTransportReadRequest } from "../src/index.t
 const BLOCK_NUMBER = 12_000_000n;
 const BLOCK_HASH = `0x${"ab".repeat(32)}` as const;
 
+test("large coherent batches honor the logical limit and preserve input order", async () => {
+  let active = 0,
+    maximum = 0;
+  const client = createCoreReadClient({
+    network: getNetwork("mezo-mainnet"),
+    registry: createContractRegistry(),
+    maxConcurrentReads: 3,
+    transport: transport({
+      onRead: async () => {
+        active++;
+        maximum = Math.max(maximum, active);
+        await new Promise<void>((resolve) => {
+          queueMicrotask(() => {
+            resolve();
+          });
+        });
+        active--;
+        return "0x01";
+      },
+    }),
+  });
+  const calls = Array.from({ length: 11 }, (_, i) => ({
+    id: `item-${i}`,
+    contractId: "musd.token" as const,
+    data: "0x" as const,
+  }));
+  const result = await client.readCoherent({ calls });
+  expect(maximum).toBe(3);
+  expect(Object.keys(result.reads)).toEqual(calls.map((call) => call.id));
+});
+test("cancelled coherent batches do not start another group or return optional success", async () => {
+  const abort = new AbortController();
+  let reads = 0;
+  const client = createCoreReadClient({
+    network: getNetwork("mezo-mainnet"),
+    registry: createContractRegistry(),
+    maxConcurrentReads: 1,
+    transport: transport({
+      onRead: () => {
+        reads++;
+        abort.abort();
+        return "0x";
+      },
+    }),
+  });
+  await expect(
+    client.readCoherent({
+      signal: abort.signal,
+      calls: Array.from({ length: 3 }, (_, i) => ({
+        id: `read-${i}`,
+        contractId: "musd.token",
+        data: "0x",
+        required: false,
+      })),
+    }),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  expect(reads).toBe(1);
+});
+test("a required failure prevents dispatch of later coherent groups", async () => {
+  let reads = 0;
+  const client = createCoreReadClient({
+    network: getNetwork("mezo-mainnet"),
+    registry: createContractRegistry(),
+    maxConcurrentReads: 1,
+    transport: transport({
+      onRead: () => {
+        reads++;
+        throw new Error("failed");
+      },
+    }),
+  });
+  await expect(
+    client.readCoherent({
+      calls: [
+        { id: "first", contractId: "musd.token", data: "0x" },
+        { id: "second", contractId: "musd.token", data: "0x" },
+      ],
+    }),
+  ).rejects.toMatchObject({ code: "PartialReadFailure" });
+  expect(reads).toBe(1);
+});
+
 describe("Core read client", () => {
   test("injects the transport and registry while pinning every call to one coordinate", async () => {
     const requests: CoreTransportReadRequest[] = [];

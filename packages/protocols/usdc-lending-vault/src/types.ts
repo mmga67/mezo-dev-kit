@@ -66,6 +66,7 @@ export interface VaultSnapshot {
   readonly wrapper: ContractAddress;
   readonly adapter: ContractAddress;
   readonly evidence: Readonly<{ inputDigest: string; verifiedAt: string; reviewAfter: string }>;
+  /** The adapter's Morpho position, not the depositor's direct lending position. */
   readonly underlyingMarket: Readonly<LendingSnapshot>;
   readonly vaultState: VaultReadValue<VaultPreviewState>;
   readonly adapterAssets: VaultReadValue<VaultAmount<"mUSDC">>;
@@ -75,6 +76,7 @@ export interface VaultSnapshot {
     receiptSupply: VaultAmount<"vault-wrapper-receipts">;
     vaultShareBalance: VaultAmount<"VaultV2-shares">;
     accumulatedYield: VaultAmount<"VaultV2-shares">;
+    /** Aggregate wrapper backing before projected harvest, not this account's shares. */
     userVaultShares: VaultAmount<"VaultV2-shares">;
     lastShareRatio: bigint;
   }>;
@@ -106,7 +108,11 @@ export interface VaultSnapshot {
 export interface VaultReader {
   /**
    * Read vault/lending/wrapper/gauge state and preview the supplied asset/share quantities at
-   * one block under the price-age policy.
+   * one block under the price-age policy. Omitted blockNumber selects the head.
+   * previewAssets uses mUSDC base units; previewShares uses raw VaultV2 shares.
+   * Both accept zero without skipping preview calls. maxPriceAgeSeconds is
+   * forwarded to Lending and evaluated at block time. Required failures reject;
+   * optional groups retain explicit unavailable results.
    */
   read(input: {
     readonly account: ContractAddress;

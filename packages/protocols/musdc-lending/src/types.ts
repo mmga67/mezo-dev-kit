@@ -148,7 +148,9 @@ export interface LendingSnapshot {
 export interface LendingReader {
   /**
    * Read and accrue market/account state at one block, with explicit maximum oracle age in
-   * seconds. Optional failures remain visible.
+   * seconds. Omission of blockNumber selects one head; age is evaluated at its timestamp.
+   * Zero age requires an equal publication timestamp. Optional failures remain visible;
+   * available zero-debt health does not establish additional borrowing capacity.
    */
   read(input: {
     readonly account: ContractAddress;

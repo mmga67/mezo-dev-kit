@@ -6,8 +6,8 @@ capabilities. Lookups use the package's generated catalog and make no RPC reques
 
 A **network ID**, such as `mezo-mainnet`, is MDK's stable name. Its `evmChainId` is the bigint
 identifier used by EVM clients. The catalog also carries evidence dates and limitations; selecting a
-network does not configure an RPC provider. See [workspace setup](../../docs/reference/sdk.md) and
-[package scope](README.md).
+network does not configure an RPC provider. See [application setup](../../docs/guides/MDK_CLI.md#guided-setup)
+for standalone artifacts, or [workspace setup](../../docs/reference/sdk.md) for contributor usage.
 
 On this page:
 
@@ -21,38 +21,79 @@ On this page:
 
 ### `getNetwork`
 
-Resolve a known network in an accepted, supported, verified state. Throws otherwise.
+Resolve one catalog record for client configuration. The input is an exact stable MDK ID such as
+`"mezo-mainnet"`; numeric EVM IDs, Cosmos IDs, RPC URLs, whitespace and different casing are not
+normalized into that ID.
 
 **Call:** `getNetwork(networkId)`
 
 **Input → result:** `unknown → Readonly<Network>`
 
+```ts
+import { getNetwork } from "@mezo-dev-kit/chains";
+
+const network = getNetwork("mezo-mainnet");
+
+console.log(network.evmChainId, network.nativeCurrency.decimals);
+```
+
+The returned record and its nested metadata are frozen. `evmChainId` is a bigint; native currency
+precision describes native base units, not every token on that network. The method requires
+`status: "verified"`, `supportStatus: "supported"` and `reviewStatus: "accepted"`.
+
+An unknown or malformed ID throws `InvalidNetworkId`; a known record outside those lifecycle
+states throws `UnsupportedNetworkState`. Handle these through `ChainRegistryError`, as in the
+[input-handling example](#example). Neither a successful lookup nor `reviewAfter` performs a live
+check. Use an application-owned transport to verify the provider's chain before operating.
+
 ### `listNetworks`
 
-List supported records.
+List records in the same verified/supported/accepted lifecycle required by `getNetwork`. Use this
+for choices offered to a user; unlike direct lookup, it omits other lifecycle states without throwing.
 
 **Call:** `listNetworks()`
 
 **Input → result:** none → readonly `Network[]`
 
+```ts
+import { listNetworks } from "@mezo-dev-kit/chains";
+
+const choices = listNetworks().map(({ id, displayName }) => ({ id, displayName }));
+
+console.log(choices);
+```
+
+The list is frozen and can be empty. Key choices by `id`, not by array position or an assumed fixed
+count. Records come from the installed artifact; listing does not discover networks or RPCs online.
+
 ### `isNetworkId`
 
-Test membership in generated identities; use resolution to check support.
+Narrow an untrusted value to the generated `NetworkId` union. It returns `false` for an unknown ID
+or a non-string, without throwing. It tests exact catalog membership, not support, evidence freshness
+or endpoint availability. A `true` result still requires `getNetwork` to enforce the lifecycle.
 
 **Call:** `isNetworkId(value)`
 
 **Input → result:** `unknown → value is NetworkId`
 
+The [input-handling example](#example) keeps unknown IDs distinct from known records that cannot
+be resolved. Do not use this predicate alone as an eligibility check for a transaction.
+
 ### `createChainRegistry`
 
-Create an immutable registry exposing `getNetwork` and `listNetworks` with the same signatures.
+Create an immutable registry exposing `getNetwork` and `listNetworks` with the same signatures and
+behavior as the top-level functions. Use this factory when another MDK API accepts a `ChainRegistry`
+port. The top-level functions already use a default registry; simple lookups need no extra factory.
 
 **Call:** `createChainRegistry()`
 
 **Input → result:** none → `Readonly<ChainRegistry>`
 
 There is no public custom-data constructor. To implement a test or integration port, satisfy
-`ChainRegistry` explicitly.
+`ChainRegistry` explicitly. Construction takes no configuration and performs no I/O. Invalid
+generated identities fail with `MalformedGeneratedNetwork`; the default registry is constructed
+at module import, so a damaged artifact may fail before a lookup. Restore a matching artifact or
+repair the canonical input as a contributor, rather than retrying an RPC.
 
 ## Network result
 
@@ -136,6 +177,11 @@ Public types: `ChainRegistry`, `Network`, `NetworkEnvironment`, `NetworkId`, `Ne
 `ChainRegistryErrorCode`, `ChainRegistryErrorContext`. See the [export list](src/index.ts),
 [type definitions](src/registry.ts), and built declarations (`dist/index.d.ts`). Import types
 through the package root.
+
+`NetworkId` follows the generated catalog. A new artifact can add IDs, remove IDs or change their
+lifecycle. Revalidate persisted selections with `getNetwork`, and review exhaustive switches when
+upgrading. Use `listNetworks` for currently usable choices; keep application preferences separate
+from the canonical catalog. No consumer migration is required by this documentation alignment.
 
 ## Canonical generation
 

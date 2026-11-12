@@ -20,7 +20,6 @@ import {
   parseAddress,
   parseHash32,
   parseHexData,
-  parseRpcQuantity,
   toRpcQuantity,
 } from "@mezo-dev-kit/evm";
 import type { AbiValue } from "@mezo-dev-kit/evm";
@@ -37,11 +36,12 @@ export function nttReturn(entry: ContractAbiEntry, results: readonly AbiValue[])
   );
 }
 async function buildNttTransferFixture(routeId: NttRouteId = "wormhole-ntt-musd-mezo-to-ethereum") {
+  const mezoToken = routeId.startsWith("wormhole-ntt-mezo-");
   const capture = object(
     (
       await loadKnowledgeReference(fileURLToPath(new URL("../../../", import.meta.url)), {
         moduleId: "workflows/bridges",
-        resourceId: "ntt-current-2026-09-13",
+        resourceId: mezoToken ? "bridge-current-read-capture-2026-11-11" : "ntt-current-2026-09-13",
       })
     ).document,
     "capture",
@@ -64,15 +64,18 @@ async function buildNttTransferFixture(routeId: NttRouteId = "wormhole-ntt-musd-
     maxDestinationAgeBlocks: 2n,
   };
   function side(endpoint: (typeof NTT_ROUTES)[number]["source" | "destination"]) {
-    const record = objects(capture.records, "records").find(
-      (r) => r.networkId === endpoint.networkId,
-    );
+    const record = mezoToken
+      ? object(object(capture.anchors, "anchors")[endpoint.networkId], "anchor")
+      : objects(capture.records, "records").find((r) => r.networkId === endpoint.networkId);
     assert(record);
-    const blockNumber = BigInt(String(record.blockNumber));
-    const blockHash = parseHash32(record.blockHash);
-    const probes = objects(capture.requests, "requests").filter(
-      (p) => p.networkId === endpoint.networkId,
-    );
+    const blockNumber = BigInt(String(mezoToken ? record.number : record.blockNumber));
+    const blockHash = parseHash32(mezoToken ? record.hash : record.blockHash);
+    const probes = mezoToken
+      ? objects(
+          capture[endpoint.networkId === "mezo-mainnet" ? "mezoRequests" : "ethereumRequests"],
+          "requests",
+        ).filter((p) => object(p.response, "response").error === undefined)
+      : objects(capture.requests, "requests").filter((p) => p.networkId === endpoint.networkId);
     const manager = resolveContract({
       contractId: endpoint.managerId,
       networkId: endpoint.networkId,
@@ -122,7 +125,7 @@ async function buildNttTransferFixture(routeId: NttRouteId = "wormhole-ntt-musd-
         if (p.method !== input.method) return false;
         const params = values(p.params, "params");
         if (input.method === "eth_getBlockByNumber")
-          return parseRpcQuantity(params[0]) === blockNumber;
+          return params[0] === toRpcQuantity(blockNumber);
         if (input.method === "eth_call") {
           const expected = object(params[0], "call"),
             actual = object(input.params[0], "call");

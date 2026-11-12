@@ -90,13 +90,50 @@ relaying mode, yet all four messages were later delivered. Therefore:
 
 ## Native Bridge
 
+The [November generation observation](../../../contracts/records/native-bridge-upgrade-2026-11-11.json)
+identifies two Ethereum implementation upgrades after the retained October
+observation. Slot reads on both sides of each activation agree with the upgrade
+events. Both successor generations now have exact isolated creation/runtime
+reproduction and full ABI comparisons. Qualified maintainer admission covers their
+source/storage, history and generation identities. Current Native workflows select
+the latest generation; older accepted evidence remains historical.
+USDT's finite minimum and permissive checked settings do not prove bridge
+liveness or mUSDT delivery. No USDT route is enabled by this observation.
+
+The subsequent [USDT candidate capture](../records/native-usdt-delivery-2026-11-11.json)
+scans the current generation's activation-to-observation range and finds five
+source deposits. Its latest deposit has a matching system tuple, sequence and
+recipient balance transition with single-transaction consensus coverage. This
+bounded historical proof supplements the earlier empty recent scan. The private
+USDT source workflow and current observer use its own token profile. Public SDK
+replay proves the retained recipient settlement, and an exact historical source
+simulation passes without state overrides. Qualified route/release review remains
+distinct from generation admission; current transfer eligibility still requires
+the operation's live checks.
+
 The [October 6 configuration capture](../artifacts/current-configuration-2026-10-06.json)
 retains its original supplemental disposition. The [October 7 continuity capture](../artifacts/private-scope-reverification-2026-10-07.json)
-rechecks the minimum policy for all ten mappings under the accepted private review scope. All ten Mezo mappings remain,
+rechecked the minimum policy for all ten mappings under the accepted private review scope. At those October blocks, all ten Mezo mappings remained,
 but Ethereum deposit minima for SolvBTC, xSolvBTC, swBTC and USDe equal
 `uint256.max`; ordinary deposit amounts therefore fail the source minimum check.
 Mapping membership and token count must not be presented as deposit availability.
 The observed Mezo withdrawal mappings, minima and capacity remain separate facts.
+
+The [November 12 observations](../artifacts/bridge-reverification-observations-2026-11-12.json)
+supersede that configuration as a current-state description. Independent providers
+agree at the same recorded blocks: Mezo returns six mappings, and Ethereum reports
+six registry entries. USDe, SolvBTC, swBTC and xSolvBTC are absent from the Mezo
+mapping list and have zero Ethereum registry values. The current source rejects
+a zero registry value as an unenabled token; zero is not a free deposit minimum.
+DAI and FBTC remain mapped but have `uint256.max` Ethereum minima, which ordinary
+deposit amounts cannot meet. USDC, USDT, cbBTC and T retain finite recorded minima.
+Remaining capacity values do not override missing mapping membership.
+
+Qualified review covers these fixed-block observations and their bounded renewal;
+it does not approve a new route. The exact removal/minimum-update transactions and their dates have not
+been established by this capture. It does not resolve the notice's inconsistent
+wording, establish a motive, or prove current withdrawal or deposit eligibility.
+The historical route records and their original observations remain intact.
 
 [Mezo's September 29 notice](https://x.com/MezoNetwork/status/2104909462599557387)
 names SolvBTC and xSolvBTC for immediate deposit suspension and withdrawal
@@ -183,6 +220,12 @@ preconditions.
 
 Official `ntt-bridge-mezo-mainnet` and testnet repositories were discovered.
 The mainnet configuration includes Mezo, Ethereum, Base, BSC, and Solana. It is
-not promoted here because the initial evidence slice deliberately covers MUSD
-only; MEZO route histories, Solana program/account identity, and every selected
-direction still require provider-appropriate proof.
+not promoted as a complete supported route matrix. The
+[private Mezo/Ethereum profile](../records/mezo-ntt-private-routes.json) now uses
+separate admitted NTT 1.3.1 contracts, bounded proxy histories and reproduced
+executable/ABI evidence with the retained metadata limitations. Both directional
+quotes pass at recorded coordinates; one historical Mezo-to-Ethereum message is
+joined to its exact Ethereum digest. Source and queue/recovery tests preserve
+token-specific identity and manual delivery. Qualified route/release review,
+opposite-direction historical delivery, other destinations and Solana
+program/account identity remain separate coverage or review gaps.

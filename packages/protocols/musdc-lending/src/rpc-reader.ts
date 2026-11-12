@@ -14,6 +14,8 @@ import { LendingReadError } from "./errors.ts";
  * @param config - Explicit mainnet identity, Contracts registry and RpcTransport.
  * @returns The same LendingReader contract as createLendingReader; the application
  * still owns endpoint selection, request policy and the maximum accepted price age.
+ * Construction performs no RPC and needs no signer. Supply maxPriceAgeSeconds
+ * to read; required failures reject and optional results retain availability.
  */
 export function createLendingRpcReader(config: {
   readonly networkId: LendingReaderConfig["networkId"];
@@ -22,7 +24,14 @@ export function createLendingRpcReader(config: {
 }): Readonly<LendingReader> {
   return createLendingReader(createLendingRpcConfig(config));
 }
-/** The vault reader composes these same typed ABI, timestamp and token-balance ports. */
+/**
+ * Assemble Lending's ABI, timestamp and token-balance adapters over Core RPC.
+ *
+ * @remarks
+ * This local composition performs no reads or market verification. Pass it to
+ * createLendingReader for the validated reader contract. Vault reuses these ports
+ * through this public helper; ordinary applications can use createLendingRpcReader.
+ */
 export function createLendingRpcConfig(config: {
   readonly networkId: LendingReaderConfig["networkId"];
   readonly registry: ContractRegistry;
@@ -44,17 +53,25 @@ export function createLendingRpcConfig(config: {
       ...transport,
       getBlock: async (number) => {
         const block = await transport.getBlock(number);
-        return block
-          ? {
-              ...block,
-              timestamp: await transport.getBlockTimestamp({
-                networkId: config.networkId,
-                chainId: parseUint(await transport.getChainId()),
-                blockNumber: number,
-                blockHash: parseHash32(block.hash),
-              }),
-            }
-          : null;
+        if (!block) return null;
+        if (parseUint(block.number) !== number)
+          throw new LendingReadError("InconsistentCoordinate", "block number");
+        const blockHash = parseHash32(block.hash);
+        const chainId = parseUint(await transport.getChainId());
+        return {
+          ...block,
+          timestamp:
+            block.timestamp === undefined
+              ? parseUint(
+                  await transport.getBlockTimestamp({
+                    networkId: config.networkId,
+                    chainId,
+                    blockNumber: number,
+                    blockHash,
+                  }),
+                )
+              : parseUint(block.timestamp),
+        };
       },
       getCode: (input) => transport.getCode(input.address, input),
       getStorage: (input) => transport.getStorage(input.address, input.slot, input),
@@ -80,7 +97,12 @@ export function createLendingRpcConfig(config: {
     },
   };
 }
-/** Resolve token approval destinations through the verified current Morpho market tuple. */
+/**
+ * Resolve token approval destinations through the verified current Morpho market tuple.
+ * Construction performs no RPC; invocation rereads the configured account at Core's
+ * requested block and checks network/chain/hash. Only the loan-token and collateral-token
+ * roles on lending.morpho are accepted. This resolver supplies no transaction consent.
+ */
 export function createLendingTargetResolver(config: {
   readonly reader: LendingReader;
   readonly account: `0x${string}`;

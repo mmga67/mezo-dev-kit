@@ -4,7 +4,14 @@
 
 ## Start here
 
-Build the workspace with the [SDK setup guide](../../docs/guides/SDK_DEVELOPMENT.md), then follow [the Core client example](../../examples/core/README.md) for a focused walkthrough. The [API reference](REFERENCE.md) covers exact methods, inputs, results, and errors.
+For a separate application, use the [standalone project setup](../../docs/guides/MDK_CLI.md#guided-setup)
+to obtain a matching private package set. Contributors can build this checkout
+with the [SDK setup guide](../../docs/guides/SDK_DEVELOPMENT.md).
+
+Start with [`createRpcTransport`](REFERENCE.md#createrpctransport) and pass the
+result to a domain reader or `createCoreReadClient`; neither requires a signer.
+The [Core client example](../../examples/core/README.md) shows a focused workflow,
+and the [API reference](REFERENCE.md) covers exact inputs, results and failures.
 
 ## Choose a client
 
@@ -16,6 +23,11 @@ Build the workspace with the [SDK setup guide](../../docs/guides/SDK_DEVELOPMENT
 | Scan a bounded event range and resume from a checkpoint      | `createEventScanner`                                     |
 
 Applications supply the transport and its timeouts/cancellation policy.
+The standard transport caps provider requests at eight by default; tune
+`maxConcurrentRequests` for the endpoint. Generic coherent reads also run in
+groups of eight, configurable with `maxConcurrentReads`. See
+[request scheduling](REFERENCE.md#rpc-requests-and-application-policy) for
+queued block lookup sharing and cancellation.
 Execution also requires an explicit signer, confirmation policy, and submission
 store. The [transport contract](REFERENCE.md#implementing-the-transport) explains
 how every request preserves its chain, block number, and hash.

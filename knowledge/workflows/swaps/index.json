@@ -154,6 +154,18 @@
       "role": "artifact",
       "kind": "retained-official-documentation",
       "path": "artifacts/mezo-pools-2026-10-07.html"
+    },
+    {
+      "id": "musdc-musd-musdt-atomic",
+      "role": "canonical-record",
+      "kind": "bounded-atomic-swap-recipe",
+      "path": "records/atomic-recipe.json"
+    },
+    {
+      "id": "atomic-swap-fork-proof",
+      "role": "artifact",
+      "kind": "isolated-anvil-atomic-swap-proof",
+      "path": "artifacts/atomic-fork-2026-11-11.json"
     }
   ],
   "checks": [

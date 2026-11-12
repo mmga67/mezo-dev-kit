@@ -63,6 +63,13 @@ async function scratch(action: (directory: string) => Promise<void>): Promise<vo
     await mkdir(dirname(resolve(directory, generator)), { recursive: true });
     await cp(resolve(root, generator), resolve(directory, generator));
     await cp(
+      resolve(root, "scripts/lib/generator-inputs.ts"),
+      resolve(directory, "scripts/lib/generator-inputs.ts"),
+    );
+    const manifest = "scripts/generated/input-dependencies/vault.json";
+    await mkdir(dirname(resolve(directory, manifest)), { recursive: true });
+    await cp(resolve(root, manifest), resolve(directory, manifest));
+    await cp(
       resolve(root, "scripts/lib/knowledge-reference.ts"),
       resolve(directory, "scripts/lib/knowledge-reference.ts"),
     );

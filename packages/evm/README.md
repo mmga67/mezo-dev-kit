@@ -6,6 +6,10 @@ Use it at user and RPC boundaries before passing values to a protocol package.
 
 ## Start here
 
+For a separate application, use [MDK application setup](../../docs/guides/MDK_CLI.md#guided-setup)
+to install the private artifacts. Contributors can use the
+[workspace quickstart](../../docs/guides/SDK_DEVELOPMENT.md). Once the package is installed:
+
 ```ts
 import { parseUserAddress, parseUnitsExact, formatUnitsExact } from "@mezo-dev-kit/evm";
 
@@ -60,8 +64,8 @@ without hiding unexpected errors. See [errors and types](REFERENCE.md#errors-and
 The package performs no I/O. Protocols still validate asset precision, positive
 amounts, zero-address restrictions, deployments, and financial bounds. ABI
 encoding alone proves neither contract identity nor transaction success.
-This is a private workspace package; MDK keeps its Ox implementation behind
-its own types and errors.
+This package is available through private MDK artifacts, not a public npm release.
+MDK keeps its Ox implementation behind its own types and errors.
 
 `keccak256` and `sha256` are synchronous byte-hashing primitives that work in Node and the
 browser. `sha256` also accepts `Uint8Array`; callers encode text explicitly with `TextEncoder`.

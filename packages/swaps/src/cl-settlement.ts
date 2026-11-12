@@ -1,12 +1,11 @@
-import { resolveEvent } from "@mezo-dev-kit/contracts";
-import { getReceiptLogs } from "@mezo-dev-kit/core";
 import type { ExecutionReceipt, RpcTransport } from "@mezo-dev-kit/core";
-import { createAbiCodec, parseUint, parseHash32 } from "@mezo-dev-kit/evm";
+import { parseUint, parseHash32 } from "@mezo-dev-kit/evm";
 import type { CLPoolSnapshot } from "@mezo-dev-kit/pools";
 import { decodeTokenTransfers } from "@mezo-dev-kit/tokens";
 import { swapRequire } from "./reader.ts";
+import { verifyCLSwapPoolState } from "./cl-pool-settlement.ts";
+import { swapGasAsset } from "./native.ts";
 import type { CLSwapQuote } from "./cl-types.ts";
-const codec = createAbiCodec();
 export async function verifyCLSwapSettlement(input: {
   readonly quote: CLSwapQuote;
   readonly after: readonly CLPoolSnapshot[];
@@ -16,6 +15,13 @@ export async function verifyCLSwapSettlement(input: {
   readonly transport: RpcTransport;
 }): Promise<void> {
   const { quote, after, receipt, gasFee, transport } = input;
+  const btc = swapGasAsset(),
+    nativePrincipalDelta =
+      quote.inputToken.target.address === btc
+        ? -quote.amountIn
+        : quote.outputToken.target.address === btc
+          ? quote.estimatedAmountOut
+          : 0n;
   const requireMatch = (condition: boolean, message: string) => {
     swapRequire(condition, "ReconciliationMismatch", message);
   };
@@ -46,100 +52,18 @@ export async function verifyCLSwapSettlement(input: {
       hop = quote.route[i];
     requireMatch(current !== undefined && hop !== undefined, "CL swap pool result missing");
     if (!current || !hop) throw new Error("unreachable CL route");
-    const zeroForOne = hop.tokenIn === before.key.token0,
-      delta0 = zeroForOne ? row.amountIn : -row.amountOut,
-      delta1 = zeroForOne ? -row.amountOut : row.amountIn;
-    requireMatch(
-      current.coordinate.blockNumber === receipt.blockNumber &&
-        current.coordinate.blockHash === receipt.blockHash &&
-        current.coordinate.chainId === quote.coordinate.chainId &&
-        current.coordinate.networkId === quote.coordinate.networkId &&
-        current.account === quote.account &&
-        current.pool === before.pool &&
-        current.factory.address === before.factory.address &&
-        current.implementation.address === before.implementation.address &&
-        current.manager.address === before.manager.address &&
-        current.key.token0 === before.key.token0 &&
-        current.key.token1 === before.key.token1 &&
-        current.key.tickSpacing === before.key.tickSpacing &&
-        current.writeCompatible,
-      "CL swap post-state identity differs",
-    );
+    const zeroForOne = hop.tokenIn === before.key.token0;
     const recipient = i === quote.pools.length - 1 ? quote.account : quote.router.address,
-      payer = i === 0 ? quote.account : quote.router.address,
-      abi = resolveEvent({
-        ...current.coordinate,
-        contractId: current.implementation.contractId,
-        eventName: "Swap",
-      });
-    const swaps = getReceiptLogs(receipt, current.pool)
-        .map((log) => codec.decodeEvent(abi, log))
-        .filter((row) => row !== null),
-      expected = [
-        quote.router.address,
-        recipient,
-        delta0,
-        delta1,
-        row.sqrtPriceX96,
-        row.liquidity,
-        BigInt(row.tick),
-      ];
-    requireMatch(
-      swaps.length === 1 &&
-        swaps[0]?.length === expected.length &&
-        swaps[0].every((value, j) => value === expected[j]),
-      "CL Swap event differs from receipt predecessor quote",
-    );
-    requireMatch(
-      current.sqrtPriceX96 === row.sqrtPriceX96 &&
-        current.tick === row.tick &&
-        current.liquidity === row.liquidity &&
-        current.stakedLiquidity === row.stakedLiquidity &&
-        current.globalFee0X128 === row.globalFee0X128 &&
-        current.globalFee1X128 === row.globalFee1X128 &&
-        current.poolBalance0 === before.poolBalance0 + delta0 &&
-        current.poolBalance1 === before.poolBalance1 + delta1 &&
-        current.fee === before.fee &&
-        current.unstakedFee === before.unstakedFee &&
-        current.gauge?.address === before.gauge?.address &&
-        current.gauge?.alive === before.gauge?.alive &&
-        current.gauge?.stakeCount === before.gauge?.stakeCount &&
-        current.ownedCount === before.ownedCount &&
-        current.nftSupply === before.nftSupply &&
-        current.unlocked,
-      "CL pool price, liquidity, fees or custody differs",
-    );
-    const feeAbi = current.implementation.readAbi.find(
-      (row) => row.type === "function" && row.name === "gaugeFees",
-    );
-    requireMatch(feeAbi !== undefined, "CL gauge fee getter missing");
-    const fees = codec.decodeFunction(
-      feeAbi,
-      await transport.read({
-        ...current.coordinate,
-        contractId: current.implementation.contractId,
-        address: current.pool,
-        data: codec.encodeFunction(feeAbi, []),
-      }),
-    );
-    requireMatch(
-      parseUint(fees[0], 128) === row.gaugeFeeAfter0 &&
-        parseUint(fees[1], 128) === row.gaugeFeeAfter1,
-      "CL gauge fee custody accounting differs",
-    );
-    for (const crossed of row.crossings) {
-      const tick = current.ticks.find((t) => t.tick === crossed.tick);
-      requireMatch(
-        tick !== undefined &&
-          tick.initialized &&
-          tick.liquidityGross === crossed.liquidityGross &&
-          tick.liquidityNet === crossed.liquidityNet &&
-          tick.stakedLiquidityNet === crossed.stakedLiquidityNet &&
-          tick.feeGrowthOutside0X128 === crossed.feeOutsideAfter0X128 &&
-          tick.feeGrowthOutside1X128 === crossed.feeOutsideAfter1X128,
-        "CL crossed tick accounting differs",
-      );
-    }
+      payer = i === 0 ? quote.account : quote.router.address;
+    await verifyCLSwapPoolState({
+      row,
+      current,
+      zeroForOne,
+      router: quote.router.address,
+      recipient,
+      receipt,
+      transport,
+    });
     for (const [beforeToken, afterToken] of [
       [before.token0, current.token0],
       [before.token1, current.token1],
@@ -153,12 +77,16 @@ export async function verifyCLSwapSettlement(input: {
               ? quote.estimatedAmountOut
               : 0n;
       requireMatch(
-        afterToken.target.address === address && afterToken.balance === beforeToken.balance + delta,
+        afterToken.target.address === address &&
+          afterToken.balance === beforeToken.balance + delta - (address === btc ? gasFee : 0n) &&
+          (address !== btc ||
+            (beforeToken.balance === before.nativeBalance &&
+              afterToken.balance === current.nativeBalance)),
         "CL wallet asset delta differs",
       );
     }
     requireMatch(
-      current.nativeBalance === before.nativeBalance - gasFee,
+      current.nativeBalance === before.nativeBalance + nativePrincipalDelta - gasFee,
       "CL native gas accounting differs",
     );
     addTransfer(hop.tokenIn, payer, before.pool, row.amountIn);

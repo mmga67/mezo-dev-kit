@@ -7,9 +7,9 @@ This reference follows recorded routes from source transfer to destination deliv
 - Module: `workflows/bridges`
 - Support: `none`
 - Review: `accepted`
-- Verified: `2026-10-06T14:04:51.613Z`
-- Review after: `2026-11-05T00:00:00Z`
-- Input digest: `sha256:ff7c95ce2fab9c65a59dd9c995b04bc8d821893a058b72890302b4d50735e001`
+- Verified: `2026-11-12T14:34:56.414Z`
+- Review after: `2026-12-12T14:34:56.414Z`
+- Input digest: `sha256:5dade7df06231065e1d7b51c7ab806416307d7e8cc8d727d4f8e7bbf6bb40531`
 
 ## Inventory
 

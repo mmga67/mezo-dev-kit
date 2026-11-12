@@ -17,6 +17,8 @@ export interface CLPoolReaderConfig {
   readonly networkId: "mezo-mainnet";
   readonly registry: Readonly<ContractRegistry>;
   readonly transport: RpcTransport;
+  /** Optional provider client assertion for bounded BTC/MEZO pairs. Without it those pools remain read-only. */
+  readonly getMezoClientVersion?: () => Promise<unknown>;
 }
 /**
  * Sorted key/account plus bounded explicit NFT IDs and ticks at one optional block; no

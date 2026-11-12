@@ -20,7 +20,8 @@ Amounts are bigint token base units. LP quantities and NFT liquidity have their 
 units. `sqrtPriceX96` stores a square-root price in Q64.96 fixed point; `X128` fields represent
 fixed-point fee growth. The calculation sections specify rounding and bounds.
 
-See [package scope](README.md) and [Pools knowledge](../../../knowledge/protocols/pools/README.md).
+See [standalone application setup](../../../docs/guides/MDK_CLI.md#guided-setup),
+[package scope](README.md) and [Pools knowledge](../../../knowledge/protocols/pools/README.md).
 Pool creation is outside this API. [Incentives](../incentives/REFERENCE.md) owns gauge custody and
 streamed rewards.
 
@@ -35,6 +36,7 @@ On this page:
 - [CL pool and position reads](#cl-pool-and-position-reads)
 - [CL position operations](#cl-position-operations)
 - [CL swap calculations](#cl-swap-calculations)
+- [Canonical inputs](#canonical-inputs)
 
 ## Pool identity and reads
 
@@ -52,8 +54,14 @@ reorder addresses independently of associated amounts. Stable and volatile pools
 Read an explicitly selected pool and the account’s wallet holdings.
 
 `createBasicPoolReader(config: BasicPoolReaderConfig): BasicPoolReader` requires
-`networkId: 'mezo-mainnet'`, a Contracts `registry` and Core `RpcTransport`. The returned method
-`read(input: BasicPoolReadInput): Promise<BasicPoolSnapshot>` requires sorted `key` and `account`,
+`networkId: 'mezo-mainnet'`, a Contracts `registry` and Core `RpcTransport`. Construction performs
+local configuration/interface checks without RPC. Use
+[Core's `createRpcTransport`](../../core/REFERENCE.md#createrpctransport) with your request function;
+endpoint, timeout and retry policy remain application-owned.
+
+### `basicReader.read` — inspect the pool and wallet
+
+`basicReader.read(input: BasicPoolReadInput): Promise<BasicPoolSnapshot>` requires sorted `key` and `account`,
 plus optional bigint `blockNumber`. Otherwise one head is selected. The reader verifies both roots
 and getter-discovered runtime dependencies, standard clone implementation, factory membership,
 Router prediction, pool factory/tokens/stable mode, and final block hash/chain. Missing pools or
@@ -82,13 +90,53 @@ token0 and token1 can have different precision.
 
 A readable pool can still be outside the private writer’s accepted token profile.
 
-`writeCompatible` requires both tokens to belong to the private MUSD, mUSDC, mUSDT profile. For each
-token present, the reader verifies its runtime and precision; each mapped ERC-20 uses its own
+`writeCompatible` requires both tokens to belong to the private MUSD, mUSDC, mUSDT profile or
+one of the explicitly configured [native pool keys](#native-btc-and-mezo-pools). When
+both tokens are eligible, the reader verifies their runtime and precision; each mapped ERC-20 uses its own
 proxy/implementation hashes and slot. The mUSDT profile references its indexed Contracts source,
 current Native mapping and six-decimal evidence; it does not authorize Native Bridge writes. Other
 factory-created tokens are not assumed to have ordinary transfer behavior. Discovery alone does not
 qualify an asset for a writer. Pool gauge positions and streamed rewards are separate beneficial
 ownership, outside these wallet LP reads.
+
+`writeCompatible: true` establishes only the token profile checks. Current liquidity, custody,
+funding, approvals and action bounds still have to pass the forecast and writer. A false result
+keeps the readable snapshot and does not authorize bypassing those checks.
+
+### Native BTC and MEZO pools
+
+Both readers accept optional `getMezoClientVersion: () => Promise<unknown>`. Supply a callback
+that requests `web3_clientVersion` from the same Mezo provider. Without it native pools remain
+readable with `writeCompatible: false`. With it, only these factory keys are eligible:
+
+| Family | Pair      | Discriminator       |
+| ------ | --------- | ------------------- |
+| Basic  | BTC/MUSD  | `stable: false`     |
+| CL     | BTC/MUSD  | `tickSpacing: 200`  |
+| CL     | MEZO/MUSD | `tickSpacing: 200`  |
+| CL     | BTC/MEZO  | `tickSpacing: 2000` |
+
+Resolve BTC/MEZO addresses through Contracts' `getNativeAssetProfile`; resolve MUSD through
+the registry. Sort the key and its amounts together. The reader checks the native wrapper hash,
+precision, provider-reported client generation and, for BTC, token/native wallet balance equality.
+An incompatible configured client, wrapper or precision throws `IdentityMismatch`. A different
+pair/spacing stays read-only. Native history before the retained observation is unqualified and
+rejects; the observation is not a claimed activation boundary. Client version is a provider assertion,
+not proof of its native execution engine. These private profiles still require qualified review.
+
+All calls send zero `value` and use explicit token authorization. BTC and MEZO approvals are
+native denomination grants: a maximum grant can be consumed, and updating a grant does not
+necessarily reset its expiry. Re-read allowance and simulate the exact spender call. CL mint/increase
+requires empty manager native custody so a third party's BTC cannot substitute for the payer.
+
+For every BTC-pool action, `BasicLiquidityBounds`, `BasicPoolFeeBounds` and `CLPositionBounds`
+require positive `sourceGasReserve` in BTC base units. This caller policy requires the wallet to
+cover desired BTC maxima plus reserve before submission; withdrawals and claims cannot use future
+proceeds to prepay gas. It is not encoded in calldata, a fee estimate or a signer fee cap.
+Basic liquidity/fee writers also require `transport` for receipt gas validation. Existing ERC20-only
+callers may omit it; their new `gasFee` outcome is then `null`, otherwise it is verified bigint BTC units.
+CL `walletDelta0/1` includes gas when that token is BTC; principal `amount0/1` and pool custody exclude it.
+Incentives keeps gauge fees and MEZO rewards separate even when they share one wallet asset.
 
 Read a basic stable pool with an application-supplied transport, account and token pair:
 
@@ -173,16 +221,20 @@ itself prohibit the source contract's ordinary mint/burn paths.
 Use one writer instance for preparation and simulation, then retain the submission identity for
 tracking.
 
-`createBasicLiquidityWriter({reader, execution}): BasicLiquidityWriter` has:
+`createBasicLiquidityWriter({reader, execution, transport?}): BasicLiquidityWriter` has:
 
-### `prepare`
+<a id="prepare"></a>
+
+### `writer.prepare`
 
 Fresh verified snapshot, forecast, explicit approvals and exact zero-value Router call. Direct self
 recipient only. Returns `PreparedBasicLiquidity`.
 
 **Call:** `prepare({operationId, key, account, action, bounds})`
 
-### `simulate`
+<a id="simulate"></a>
+
+### `writer.simulate`
 
 Requires preparations owned by this writer and sufficient confirmed allowance. Core decodes/rechecks
 the token and LP output bounds in both initial and final simulations. Returns
@@ -190,14 +242,18 @@ the token and LP output bounds in both initial and final simulations. Returns
 
 **Call:** `simulate(prepared)`
 
-### `submit`
+<a id="submit"></a>
+
+### `writer.submit`
 
 Checks the matching owned simulation, rereads identities, state, wallet budgets, allowances,
 deadline and block age, then delegates exact submission to Core. Returns `SubmissionRecord`.
 
 **Call:** `submit(prepared, simulated)`
 
-### `reconcile`
+<a id="reconcile"></a>
+
+### `writer.reconcile`
 
 Verifies durable intent, confirmations, Mint/Burn and LP/token transfers, receipt-block
 account/reserve/supply changes. Returns Core's reconciled record/receipt plus
@@ -279,7 +335,7 @@ value-bearing action.
 Use actual token amounts and minted or burned LP shares when reporting the operation.
 
 `BasicLiquidityOutcome` returns `kind`, actual token `amount0`/`amount1`, actual minted/burned
-`liquidity`, and the receipt-block `snapshot`. Reconciliation reads the preceding block as baseline
+`liquidity`, `gasFee` (bigint or null as described above), and the receipt-block `snapshot`. Reconciliation reads the preceding block as baseline
 rather than the old quote block. Other activity in the same receipt block can prevent exact
 account/reserve/supply attribution and produces a mismatch for investigation. A successful receipt
 alone is not an accepted outcome. Minimum LP output is a simulation bound; a later inclusion state
@@ -292,6 +348,18 @@ can change it because the Router has no on-chain LP-minimum argument.
 Contracts and Core execution errors can also propagate. Rebuild stale preparations after fresh
 reads/confirmed approvals; resolve identity failures and reconciliation mismatches before another
 action.
+
+| Code                     | Caller action                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `InvalidInput`           | Correct sorted keys, quantities, tick/NFT selections or caller policy.                                                                    |
+| `UnavailablePool`        | Select an existing factory pool; this API does not create one.                                                                            |
+| `IdentityMismatch`       | Resolve changed runtime, mapping, custody or block identity before using state.                                                           |
+| `UnsafeState`            | Inspect the action's eligibility, funding, liquidity and ownership requirements; preserve read results without treating them as writable. |
+| `BoundExceeded`          | Obtain a new preparation or let the caller revise explicit bounds; never silently widen them.                                             |
+| `ReconciliationMismatch` | Retain the submitted transaction and inspect receipt/post-state before any replacement action.                                            |
+
+`PoolError` has no package-defined JSON serializer. Branch on its code or the owning upstream
+error type rather than message text. None of these errors grants permission to retry a write.
 
 Exported types: `BasicPoolKey`, `BasicPoolReaderConfig`, `BasicPoolReadInput`, `BasicPoolSnapshot`,
 `BasicPoolReader`, `BasicLiquidityAction`, `BasicLiquidityBounds`, `BasicLiquidityForecast`,
@@ -324,7 +392,7 @@ canonical basis-point denominator. This is fee accounting, not a swap output quo
 
 A fee claim can remain available after the wallet has withdrawn all LP tokens.
 
-`createBasicPoolFeeWriter({reader, execution}): BasicPoolFeeWriter` supplies the same `prepare`,
+`createBasicPoolFeeWriter({reader, execution, transport?}): BasicPoolFeeWriter` supplies the same `prepare`,
 `simulate`, `submit`, `reconcile` lifecycle as liquidity, with no approval required.
 `prepare({operationId, key, account, bounds})` returns `PreparedBasicPoolFeeClaim` containing the
 verified `snapshot`, cloned/frozen `bounds` and Core `transaction`. `BasicPoolFeeBounds` has
@@ -337,7 +405,7 @@ minimums are client preflight bounds because `claimFees()` has no amount or dead
 Submission rechecks current fees, generation and age. Reconciliation verifies one self-recipient
 Claim event, each nonzero token payment from PoolFees, wallet balance changes and zero remaining
 pending fees, with unchanged reserves, supply and LP balance. It returns Core's reconciled
-record/receipt plus `BasicPoolFeeOutcome` (`amount0`, `amount1`, receipt-block `snapshot`). Stored
+record/receipt plus `BasicPoolFeeOutcome` (`amount0`, `amount1`, `gasFee`, receipt-block `snapshot`). Stored
 claims can be collected after fully withdrawing LP tokens. The same-block attribution limitation of
 liquidity reconciliation also applies.
 
@@ -462,10 +530,21 @@ Supply explicit NFT IDs and any extra tick boundaries you need; the reader does 
 whole pool.
 
 `createCLPoolReader(config: CLPoolReaderConfig): CLPoolReader` requires mainnet `networkId`,
-Contracts `registry` and Core `transport`. Its `read(CLPoolReadInput)` accepts sorted `key`,
+Contracts `registry` and Core `transport`. Construction performs local configuration checks without
+RPC or signer access. The optional native-client callback and exact eligible keys are described
+under [native pools](#native-btc-and-mezo-pools); existing ERC20-only configurations need no extra port.
+
+### `clReader.read` — inspect selected NFTs and ticks
+
+`clReader.read(CLPoolReadInput)` accepts sorted `key`,
 `account`, optional `blockNumber`, up to 16 unique positive `tokenIds`, and up to 32 unique
 additional `ticks`. NFT boundaries are added automatically, for at most 64 tick reads. No collection
 is silently truncated. The explicit NFTs must belong to the selected pool.
+
+Omitted `tokenIds` and `ticks` select empty lists; omitted `blockNumber` selects one head. Counts
+such as `ownedCount`, `nftSupply` and gauge `stakeCount` are observations, not proof that the
+returned position list is complete. Preserve null gauge/depositor/reward values as absence or
+unverified ownership, never as a discovered owner or a zero earned reward.
 
 ### CL pool snapshot
 
@@ -771,3 +850,24 @@ console.log(step.amountIn, step.amountOut, step.feeAmount);
 
 `amountIn` is the net input used by this step; `feeAmount` is separate and uses the same input
 token. A complete swap quote must also account for all remaining steps and route limits.
+
+## Canonical inputs
+
+`scripts/generate/generate-pools-package.ts` derives `src/model.generated.ts` from indexed basic
+pool accounting and CL math, Contracts token/runtime evidence and Lending's market identity.
+The generator validates source/runtime digests and preserves the distinct review states of the
+private writer profiles. Contracts owns reusable roots and role interfaces; factory reads verify
+dynamic instances. Runtime code uses these projections and public packages, never repository
+knowledge or an application's pool catalog.
+
+The public CL step, fee-split and bitmap types are intentional calculation boundaries used by
+Swaps. Keeping them in Pools gives liquidity math one owner; a low-level calculation does not
+establish a complete route, writable asset profile or executable transaction.
+
+Contributors check retained input/output agreement with:
+
+```sh
+node scripts/generate/generate-pools-package.ts --check
+```
+
+Generation checks retained evidence, not current deployment freshness or release qualification.

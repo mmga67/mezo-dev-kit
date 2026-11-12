@@ -15,6 +15,59 @@ const call = {
   inputs: [{ type: "address" }, { type: "uint256" }],
   outputs: [{ type: "bool" }],
 };
+test("mutable ABI entries are revalidated on every decode without a stale definition cache", () => {
+  const entry = { ...call, outputs: [{ type: "uint8" }] };
+  expect(codec.decodeFunction(entry, `0x${word(2n)}`)).toEqual([2n]);
+  entry.outputs[0]!.type = "bool";
+  expect(() => codec.decodeFunction(entry, `0x${word(2n)}`)).toThrow(EvmValueError);
+  entry.outputs[0]!.type = "uint8";
+  expect(codec.decodeFunction(entry, `0x${word(2n)}`)).toEqual([2n]);
+});
+
+test.for([4095, 4096])(
+  "decoded aggregate work preserves the boundary across four %i-item outputs",
+  (length) => {
+    const entry = {
+      ...call,
+      inputs: [],
+      outputs: Array.from({ length: 4 }, () => ({ type: "uint256[]" })),
+    };
+    const tail = word(BigInt(length)) + word(0n).repeat(length);
+    const data = `0x${Array.from({ length: 4 }, (_, i) => word(128n + BigInt(i * (length + 1) * 32))).join("")}${tail.repeat(4)}`;
+    if (length === 4096)
+      expect(() => codec.decodeFunction(entry, data)).toThrow(
+        expect.objectContaining({ code: "InvalidAbi", field: "aggregate byte limit" }),
+      );
+    else {
+      const values = codec.decodeFunction(entry, data);
+      expect(values).toEqual(Array.from({ length: 4 }, () => Array.from({ length }, () => 0n)));
+      expect(Object.isFrozen(values)).toBe(true);
+      expect(values.every(Object.isFrozen)).toBe(true);
+    }
+  },
+);
+
+test("return decoding keeps empty and narrow signed outputs canonical", () => {
+  const empty = { ...call, outputs: [] };
+  expect(codec.decodeFunction(empty, "0x")).toEqual([]);
+  expect(() => codec.decodeFunction(empty, `0x${word(0n)}`)).toThrow(EvmValueError);
+  const signed = { ...call, outputs: [{ type: "int8" }] };
+  expect(codec.decodeFunction(signed, `0x${"f".repeat(64)}`)).toEqual([-1n]);
+  expect(() => codec.decodeFunction(signed, `0x${word(255n)}`)).toThrow(EvmValueError);
+});
+test.for([1_048_480, 1_048_512])(
+  "return bytes preserve the existing encoded-size limit at %i bytes",
+  (length) => {
+    const entry = { ...call, outputs: [{ type: "bytes" }] };
+    const value = `0x${"ab".repeat(length)}`;
+    const data = `0x${word(32n)}${word(BigInt(length))}${value.slice(2)}`;
+    if (length === 1_048_512)
+      expect(() => codec.decodeFunction(entry, data)).toThrow(
+        expect.objectContaining({ code: "InvalidAbi", field: "byte limit" }),
+      );
+    else expect(codec.decodeFunction(entry, data)).toEqual([value]);
+  },
+);
 test("calldata decoding checks the selector and canonical independently specified arguments", () => {
   const data = `0x095ea7b3${word(1n)}${word(50n)}`;
   expect(codec.decodeCalldata(call, data)).toEqual([account, 50n]);

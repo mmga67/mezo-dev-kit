@@ -6,6 +6,15 @@ compatibility promises. Earlier history remains available in Git.
 
 ## Unreleased
 
+### Added
+
+- Private native-asset pool and swap workflows, a bounded atomic mixed-swap
+  recipe, MEZO NTT and Native USDT bridge preparation, scoped CL NFT approvals
+  and revocations, and permissionless emissions distribution. Package references
+  and [cookbook examples](examples/PACKAGES.md) describe injected inputs,
+  settlement checks and qualification limits; implementation and release review
+  remain separate.
+
 - Added offline `context impact` reports and coordinated observed-change
   maintenance across knowledge, human guidance and skills. Reports distinguish
   declared dependencies, review candidates and unresolved coverage.
@@ -18,6 +27,35 @@ compatibility promises. Earlier history remains available in Git.
   retrieve parameters and capability state from their owners.
 
 ### Changed
+
+- Aligned all 18 package references, examples and consumer skills with
+  [practical SDK conventions](docs/guides/SDK_PACKAGE_DEVELOPMENT.md#practical-package-conventions).
+  Clarified public entrypoints, caller-owned dependencies, failure handling and
+  generated knowledge inputs.
+- Reduced registry and ABI codec initialization work and added bounded Core
+  request/read scheduling, block timestamp reuse, concurrent independent bridge
+  reads and opt-in concurrent swap quotes. Final identity and freshness checks
+  remain required; completed provider responses are not cached.
+
+- Exposed executed Lending, Vault, Bridges and Evidence generator inputs to offline
+  impact analysis through drift-checked generated manifests. Added bounded maintainer
+  refresh recipes with historical ABI binding, anchored provider retries, separate
+  Native configuration comparisons and digest/freshness checks for review packets.
+  Capture and verification do not accept evidence or renew review deadlines.
+
+- Retained November 12 network, contract, incentive and bridge re-verification
+  observations with bounded coverage. The reviewed renewal preserves original
+  observations and support limits, and updates Native bridge guidance for
+  independently confirmed mapping removals and DAI/FBTC deposit minimum changes.
+
+- Retained November 12 mainnet/testnet oracle current-state observations, with
+  stale Pyth results explicit and historical review windows unchanged. Corrected
+  Bitcoin deposit guidance to distinguish the closed direct entry from Ethereum
+  tBTC entry; the published-availability correction has scoped human acceptance.
+
+- Made atomic-swap recipe generation hash its inputs in declared asset order,
+  preventing intermittent generated-file drift from filesystem read completion
+  order. Recipe values and transaction behavior are unchanged.
 
 - Reorganized the [CLI guide](docs/guides/MDK_CLI.md) around application setup,
   capability additions and local documentation. Connected explanations and

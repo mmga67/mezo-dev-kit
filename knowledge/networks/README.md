@@ -37,6 +37,13 @@ subscriptions, batching, or methods that were not tested. Read the selected
 observation's date and limitations before relying on it; provider behavior can
 change more quickly than chain identity.
 
+The [November 12 capture](artifacts/reverification-2026-11-12.json) records eight
+successful Mezo endpoint probes and the two previously documented Imperator
+failures, plus Ethereum/Base identity checks. Eight pinned source files matched;
+the old Base connection-page URL returned 404. The current official Base page
+confirms the unchanged network details. The dated renewal covers only the recorded
+identity and endpoint scope; it does not establish continuous provider availability.
+
 ## Quick links
 
 | Link                                                                    | What you will find                                              |

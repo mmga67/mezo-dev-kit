@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "0.4",
+  "id": "native-client-v13-0-1-compatibility",
+  "kind": "private-native-client-compatibility",
+  "owner": "workflows/bridges",
+  "status": "verified",
+  "supportStatus": "proposed",
+  "reviewStatus": "pending-qualified-review",
+  "verifiedAt": "2026-11-11T19:51:24.063Z",
+  "reviewAfter": null,
+  "baseQualificationReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-transfer-qualification-2026-09-15"
+  },
+  "previousSourceReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-transfer-client-source"
+  },
+  "sourceReference": {
+    "moduleId": "workflows/bridges",
+    "resourceId": "native-client-v13-0-1-source"
+  },
+  "sourceSha256": "a772c18c293bb5d8ea88434585cf1594159c2e64e75a9ec75d6016d9f53306e7",
+  "previousCommit": "42ddabe17f20580d145441d8f607f6306d753311",
+  "commit": "62a7d228efccc49885e49856b599c027d6eaba7b",
+  "reportedVersionPrefix": "Mezod/13.0.1/",
+  "toolchain": "go1.26.10",
+  "limitations": [
+    "All ten retained Mezo bridge, module-account and token-precompile files are byte-identical. go.mod only adds the toolchain declaration; dependency requirements and replacements remain unchanged, preserving the retained Cosmos/CometBFT source scope.",
+    "Source compatibility and an RPC-reported version do not prove the running native engine or current delivery. Existing runtime, mapping, recipient, tuple and settlement checks remain required.",
+    "This private implementation profile does not extend the prior accepted review or approve production release."
+  ],
+  "scope": {
+    "networkIds": ["mezo-mainnet"],
+    "clientVersion": "13.0.1",
+    "operations": ["native-inbound-token-delivery", "native-outbound-btc-authorization"]
+  }
+}
