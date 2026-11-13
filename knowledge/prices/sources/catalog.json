@@ -179,7 +179,7 @@
       "id": "manifest-price-ownership",
       "kind": "accepted-project-baseline",
       "path": "../../docs/manifest",
-      "sha256": "ec4aa6c9e6723b4b353a2a7f993ab1faf2ee445764cf1500d846a5dab589d4be",
+      "sha256": "b6105372f83fd9c90dd502a6ff507e34af015adb02d532cce852c88cf8832681",
       "establishes": "Accepted Prices ownership, taxonomy, dependency, datum, freshness, and no-substitution boundaries."
     },
     {

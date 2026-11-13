@@ -19,7 +19,7 @@ unrelated human changes, and make the smallest complete change.
 
 ## Branches and local records
 
-Work on `feat/next`; `main` is the canonical GitHub-synchronized source. Follow
+For source changes, work on `feat/next`; `main` is the canonical GitHub-synchronized source. Follow
 [the branch workflow](docs/guides/BRANCH_WORKFLOW.md). Both branches
 share publishable history and ignore rules. Keep legacy references, individual
 task/plan/review records, diagnostics and recovery archives in the documented
@@ -38,11 +38,17 @@ run `pnpm check:tasks` after updating them. Never invent a parallel note format
 because a directory is ignored or absent from search results.
 
 For `local/` artifacts, follow [local artifact order](docs/guides/BRANCH_WORKFLOW.md#local-artifact-order);
-read its README, then only the relevant owner and files.
+read its README if present, then only the relevant owner and files. Requested
+research traces have a task-free location there.
 
 ## Route the task once
 
-1. Identify the outcome, affected owners, risk, and nearest nested `AGENTS.md`.
+1. Choose the workflow before setup. For a read-only question, use the current
+   checkout and relevant evidence; do not switch branches, create a task record,
+   install discovery, or run maintenance checks just to answer it or save its
+   requested trace. [Contribution scope](CONTRIBUTING.md#before-starting) owns
+   this boundary. In skills, “task” means the current request; read an existing
+   task record only when relevant. Identify the affected owners and scoped instructions.
 2. Reuse instructions and sources already in context; reread only missing,
    stale, or changed inputs. Search relevant sections rather than loading
    whole manuals, catalogs, logs, knowledge modules, or all skills.
@@ -71,24 +77,13 @@ guides, and links. Keep human entry points independent of agent setup; current
 policy links use descriptive baseline/standard sections. Keep project decisions
 and useful rationale in the manifest and its delegated owners.
 
-Resolve before retrieving or calling. Discover paths with indexes or `rg --files`,
-records with their declared IDs/collection pointers, and methods/parameters with
-the matching ABI or package reference. Do not guess paths, JSON collections,
-getters, overloads, commands, or endpoints. `pnpm context --help` exposes offline
-catalog/search, record/field reads, retained-source inspection, ABI inspection,
-and selected memory retrieval; [the retrieval manual](scripts/agents/CONTEXT.md)
-owns commands and coverage. Filter before returning large output; narrow any
-truncated result. Reuse unchanged context and stop once the requested claims
-are supported within their scope.
-
-Follow [knowledge retrieval](docs/standards/knowledge-management.md#read-or-use-knowledge).
-Before an online request, identify the missing fact, why local evidence cannot
-establish it, and the authoritative source/endpoint that can. Retrieve only that
-gap, subject to the current task and higher-priority requirements. Ordinary
-lookup does not run maintenance checks or refresh unrelated evidence. Current
-transaction preparation still requires applicable live identity, mappings,
-liveness, balances, allowances and exact-call simulation; conceptual explanations
-and offline examples do not inherit those execution checks.
+Follow [knowledge retrieval](docs/standards/knowledge-management.md#read-or-use-knowledge)
+for claim scope, bounded reads, online gaps, stopping and requested action logs.
+Discover paths, record IDs and exact methods before using them; do not guess
+collections, getters, overloads or endpoints. Use `pnpm context --help` when
+command syntax is missing; [the retrieval manual](scripts/agents/CONTEXT.md)
+owns commands and coverage. Current transaction preparation retains its live
+identity, mappings, liveness, balances, allowances and exact-call simulation checks.
 
 Skills: `agents/skills/` owns contributor procedures; `agents/consumer/skills/`
 owns consumer procedures; `agents/catalog.json` inventories both. Names match
@@ -99,11 +94,10 @@ independently or ship contributor skills to apps. Use
 Fresh checkouts contain canonical skills only. The repository-root `.agents/`
 directory is ignored local setup output. Follow
 [`docs/guides/CONTRIBUTOR_AGENT_SETUP.md`](docs/guides/CONTRIBUTOR_AGENT_SETUP.md)
-to install or refresh contributor discovery before using an agent. If discovery
-is unavailable during bootstrap, read the relevant canonical `SKILL.md` paths
-directly; their absence from the runtime's skill list does not mean MDK lacks
-the procedure. Author changes under `agents/skills/`, then regenerate local
-copies. Do not commit `.agents/`.
+for contributor discovery setup or refresh. A read-only lookup can use canonical
+`SKILL.md` paths directly when discovery is unavailable; absence from the runtime's
+skill list does not mean MDK lacks the procedure. Author changes under
+`agents/skills/`, then regenerate local copies. Do not commit `.agents/`.
 
 ## Implementation invariants
 
@@ -167,7 +161,7 @@ uncertainty disclosure or review requirements.
 ## Verification and completion
 
 `CONTRIBUTING.md` owns task lifecycle and review. Architecture, migrations,
-multi-package features, and protocol-sensitive work need an agreed task/issue
+multi-package features, and protocol-sensitive changes need an agreed task/issue
 or PR. Planning records stay outside public source; humans own priorities and
 material scope. Record unrelated discoveries as follow-ups.
 

@@ -49,11 +49,12 @@ event field alone.
 
 ## Required Canonical Sources
 
-1. Root and nearest applicable `AGENTS.md`.
-2. Active task and accepted scope.
-3. `knowledge/protocols/musd/borrowing/index.json` and only the catalogs needed.
-4. Shared MUSD terminology in `knowledge/protocols/musd/`.
-5. Registry-owned contract/network identities.
+1. Reuse the current request and applicable instructions already in context.
+2. Resolve `protocols/musd/borrowing` through `pnpm context`; select only the
+   operation, position, parameter or formula records needed for the claim.
+3. Shared MUSD terminology only when a term needs clarification.
+4. Registry-owned contract/network identities when the answer depends on them.
+5. Package documentation and exports only for SDK capability questions.
 6. Pinned authoritative artifacts from resource
    `protocols/musd:musd-sources` whenever a sensitive rule changes.
 

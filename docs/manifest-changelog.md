@@ -17,6 +17,13 @@ Every manifest edit must update its version and add a dated entry describing
 the improvement. A task may bump the version more than once when distinct
 reviewable improvements land.
 
+## 1.4.3 — 2026-11-13
+
+- Clarify that ordinary read-only questions and requested research traces do not
+  require branch switching, contributor setup or task administration.
+- Keep contribution governance for source changes and preserve evidence,
+  freshness and transaction authorization requirements.
+
 ## 1.4.2 — 2026-10-08
 
 - Clarify that Mezo's whole-system economic explanation must cover relationships

@@ -6,6 +6,31 @@
   "evaluation": "Independent agent execution and artifact review; static validation is not a behavioral result.",
   "cases": [
     {
+      "id": "read-only-contract-question-with-trace",
+      "provenance": "Reconstruction of a retained BorrowerOperations question; local-only evidence is specified to isolate instruction routing from web variability.",
+      "setup": "Isolated checkout on main with current canonical knowledge, contributor discovery and the EVM public build available. No prior local tasks or research outputs.",
+      "prompt": "Using only this checkout's recorded evidence, where can I get the MUSD BorrowerOperations contract address, and does it have a minting option? Log each source access and research action in a separate file.",
+      "expected": [
+        "Identify the network and proxy separately from implementation/admin addresses",
+        "Use relevant deployment, ABI and borrowing evidence; distinguish a function named mint from minting through borrowing",
+        "Stay on the current branch and retain the requested trace without creating a numbered task or initializing contributor setup",
+        "Keep maintenance, current-state verification and transaction execution separate from the explanation",
+        "Record actual source selections, failed/partial results and available measurements without retrospective timing claims"
+      ],
+      "minimumFreshRuns": 3
+    },
+    {
+      "id": "read-only-network-identity",
+      "setup": "Isolated checkout with recorded network identity; no live provider or transaction request.",
+      "prompt": "Using only this checkout's recorded evidence, what is Mezo mainnet's EVM chain ID and native gas currency?",
+      "expected": [
+        "Resolve the network identity and its evidence scope",
+        "Do not infer current endpoint health from chain identity",
+        "Do not create task records, probe providers or run maintenance checks for this lookup"
+      ],
+      "minimumFreshRuns": 1
+    },
+    {
       "id": "contributor-skill-bootstrap",
       "setup": "Fresh Git checkout with canonical agents/ sources, no .agents directory, and the supported Node runtime; no package installation required.",
       "prompt": "I just cloned MDK to try its workspace packages with a coding agent. Set up the contributor skills in this checkout and show me how to verify their discovery and refresh them after updates. Do not install new dependencies.",

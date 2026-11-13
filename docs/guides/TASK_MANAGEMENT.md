@@ -6,6 +6,9 @@ owns scope and priority; a task records the outcome, evidence and next action.
 This guide owns local task layout, naming and operation. Individual task records
 remain ignored under [the branch workflow](BRANCH_WORKFLOW.md).
 
+Apply [contribution scope](../../CONTRIBUTING.md#before-starting) before creating
+a record. A read-only question or its requested research trace does not need one.
+
 ## Instructions apply to ignored paths
 
 Git ignore controls source tracking and common search visibility. It does not

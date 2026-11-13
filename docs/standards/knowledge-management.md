@@ -244,15 +244,20 @@ node scripts/tests/test-knowledge-structure.ts
 
 ### Read or use knowledge
 
-1. Choose the owning domain. For human orientation, start at `knowledge/README.md`.
+1. Identify the requested claims, material unknowns and useful first-answer depth.
+   Classify each claim as an explanation, historical fact, current observation,
+   or execution prerequisite. Apply [contribution scope](../../CONTRIBUTING.md#before-starting)
+   before setup; a question does not itself require a numbered task or written plan.
+2. Choose the owning domain. For human orientation, start at `knowledge/README.md`.
    For a focused lookup, use the known module or discover it through the catalog.
-2. Resolve resources through the module index. Agents use the relevant skill
+3. Resolve resources through the module index. Agents use the relevant skill
    and `pnpm context` catalog/search to select resources without loading entire
    indexes or references.
-3. Read only the records, fields, and evidence needed for the question. Include
+4. Read only the records, fields, and evidence needed for the question. Include
    the selected resource's scope and limitations when interpreting a field.
-4. Check status, support, review, freshness, scope, and limitations before use.
-5. Follow the cited evidence for any protocol-sensitive decision.
+5. Check status, support, review, freshness, scope, and limitations before use.
+6. Follow the cited evidence for any protocol-sensitive decision, then stop once
+   each requested claim has sufficient support or a clearly stated gap.
 
 Knowledge READMEs explain subjects for humans; they are optional context for a
 routine agent lookup. Read them when editing or reviewing the page, when their
@@ -271,12 +276,18 @@ it does not prove that every Mezo asset, bridge route, or economic relationship
 has been indexed. Report and resolve the specific coverage gap instead of
 treating missing records or unsupported APIs as absent protocol functionality.
 
-Classify each requested claim as a recorded fact/explanation, historical fact,
-current observation, or execution prerequisite. Resolve its owner and as-of
-scope before collecting evidence. Reuse previously loaded, unchanged material;
-"read" requirements mean obtain the relevant missing context, not repeatedly
-load entire manuals. Maintenance verification applies when maintaining or
-re-verifying inputs, not to every lookup.
+Reuse previously loaded, unchanged instructions, command syntax and evidence.
+A cross-reference is a pointer, not a requirement to restart setup or reload a
+manual. Read only missing or changed sections; a failed heading lookup calls for
+heading discovery, not a guessed replacement. Maintenance verification applies
+when maintaining or re-verifying inputs, not to every lookup.
+
+When an interpretation changes the product, network or integration path, state
+the assumption and ask for the material input while continuing independent work.
+An ambiguous integration question starts with the conditional path and smallest
+verified public entrypoint. Expand into implementation, writer composition or
+additional domains when the request or supplied context needs them. Uncertainty
+does not justify a blanket refusal or an unsolicited full implementation.
 
 Discover paths from catalog results or file listing, collection shapes from
 indexes/schema, and exact methods, overloads and parameters from the matching
@@ -285,37 +296,64 @@ its existence. The offline [contributor retrieval manual](../../scripts/agents/C
 describes bounded search, record/field selection, reference following, source
 inspection, and supporting memory retrieval. Search results are discovery;
 read the selected record and its applicable evidence before relying on it.
+For related reads, use [bounded batches](../../scripts/agents/CONTEXT.md#batch-related-selections)
+to share source metadata and select fields, sections or declarations. Expand
+only for a remaining evidence gap; keep continuation and failed selections visible.
 
-For an explanation, accepted indexed semantics and canonical interfaces are
-the normal starting point. Before opening external documentation or raw
-source, identify the unanswered claim, freshness question, or citation need.
-Retrieve only the resource that can resolve it and stop when the evidence is
-sufficient. An explanation does not inherit the live-state, simulation, or
-compiler-reproduction requirements of executing the described operation.
-Higher-priority tool or task requirements still apply.
+For explanations, begin with accepted indexed semantics and canonical interfaces.
+Before another source or online request, identify the unanswered claim, freshness
+question, citation need or higher-priority requirement it will resolve and why
+that source can resolve it. Follow the authoritative reference already found;
+broaden only for a named coverage gap. After a failed request, distinguish a
+retryable access failure from a source that cannot answer the question. Use a
+specific fallback or report the missing evidence; avoid repeated navigation that
+does not narrow the gap. Stop when each claim is supported or has a precise gap
+and next input/source. There is no fixed call quota: difficult claims may need
+more evidence. Empty search and unavailable sources cannot prove absence.
+Preserve partial coverage and failures. Use retained source before downloading
+it, and a bounded live read for missing current state. Explanations do not inherit execution's
+live-state, simulation or compiler-reproduction checks; current operations retain
+their deployment, network, freshness and exact-call requirements. Do not renew
+unrelated evidence for one missing field.
 
-Before an online request, establish the exact missing claim, which local owner
-or evidence was insufficient and why, and the authoritative source that can
-resolve it. An unavailable, incompatible, contradicted or out-of-scope local
-record can justify targeted retrieval; an empty search alone cannot prove the
-fact absent. Preserve partial coverage and failures. Prefer a bounded live read
-for a missing state field to downloading unrelated sources. Check deployment,
-network, historical coordinates and review conditions required by the claim;
-do not renew all evidence merely because one current field is needed.
-
-Select records or fields from large catalogs; if output truncates, narrow the
-selection instead of repeating the full read. Use retained source artifacts
-through their indexed identity before consulting caches or remote endpoints.
+Prefer exact discovered identities and scoped search over repository-wide scans.
+Use compact discovery and exact identity filtering when the identity is known;
+the retrieval manual owns the flags. Select only fields needed for the claim,
+while retaining their evidence envelopes and applicable support/limitations.
+Select record fields and named ABI entries; a canonical full ABI is the source,
+not a requirement to print every entry. If output truncates, narrow the selection
+instead of repeating the full read. Use retained artifacts through indexed identity.
 Distinguish a full response digest from a source-content digest according to
 the owning module's procedure.
 
-When the task requests an action log, record completed retrievals with the
-requested resource/selection, the received result, and whether it resolved
-the stated need. For a partial or failed result, name the remaining gap.
-Keep one brief result per action; avoid unresolved `pending` placeholders.
-Include command/tool identity and timestamps when measuring calls or latency;
-do not infer either from the number of log lines. Logging is task-specific,
-not required for every knowledge read.
+When an action log is requested, use the [research artifact location](../guides/BRANCH_WORKFLOW.md#local-artifact-order)
+unless it already belongs to a contribution task. Start capture with the first
+action when possible; identify any reconstructed entries or uncaptured interval.
+Append completed actions as they occur: event identity, tool/command, requested
+source or selection, concise result and remaining gap (or explicitly none).
+Use one compact event per actual tool invocation, with linked selections for a
+batch; distinguish research, administration and logging. Concurrent tool calls
+get separate events even when one orchestration call starts them. Preserve errors,
+interruptions and partial results; never infer all subcommands succeeded from the
+last shell exit status. Prefer
+the existing native CLI trace for CLI calls and link its event IDs from a
+full-session log covering skill/file reads and web/other tools. Do not count a
+parent shell call and its linked CLI invocation as independent research actions.
+Keep raw output out of the main timeline; retain a bounded excerpt or linked
+artifact when needed to substantiate a finding or failure. A reference to
+"native output" is insufficient unless that output is retained and locatable.
+Resolve web click/search handles to source URLs and give selected local paths,
+record IDs or source spans. Record unavailable receipts explicitly. Use the
+CLI's optional output receipts for exact emitted selections, including failures;
+the retrieval manual owns their command and integrity fields. Do not add a
+dependency merely to log or claim that CLI capture intercepts host tools.
+For performance measurements, capture start/end timestamps, parallel batch IDs
+and available token/cache telemetry; mark missing metrics unavailable. Parallel
+events need unique IDs and shared batch identity; completion order is not start
+order. State the capture boundary and omitted logger calls. File sizes
+and log-entry counts are not token usage or call counts. Avoid repeated recaps
+and recursive entries about writing the log. Logging is task-specific, not a
+prerequisite for knowledge retrieval.
 
 ### Add or update a fact
 

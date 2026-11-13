@@ -1,8 +1,8 @@
-# Mezo Development Kit — Manifest v1.4.2
+# Mezo Development Kit — Manifest v1.4.3
 
 **Status:** Accepted project baseline
 
-**Released:** 2026-10-08
+**Released:** 2026-11-13
 
 **Improvement log:** [Manifest changelog](./manifest-changelog.md)
 
@@ -449,10 +449,14 @@ maintained-document copies, and routine task history out of memory.
 
 ### Source workflow and governance
 
-Work on `feat/next`; `main` is the GitHub-synchronized canonical branch.
+Contribute source changes on `feat/next`; `main` is the GitHub-synchronized canonical branch.
 Both share publishable ancestry and one ignore policy. Promote complete reviewed
 commits and preserve ancestry. Do not reconstruct filtered snapshots or merge
 archived private development history.
+
+Read-only questions and their requested traces use the current checkout without
+contribution setup or task administration. The [contributor guide](../CONTRIBUTING.md#before-starting)
+owns this scope boundary; evidence and transaction requirements are unchanged.
 
 Legacy sources, individual tasks/plans/reviews, diagnostics, recovery archives,
 local memory, and agent state remain in their documented ignored roots.

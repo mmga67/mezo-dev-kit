@@ -8,6 +8,19 @@ compatibility promises. Earlier history remains available in Git.
 
 ### Added
 
+- Contributor context retrieval supports bounded batches, named Markdown sections
+  and TypeScript symbol selection. Shared metadata and invocation-local file
+  snapshots keep related evidence consistent within a batch.
+
+- Requested context traces can retain exact emitted output in separate immutable
+  local receipts with integrity metadata. Research guidance now makes answer depth,
+  unresolved claims and stopping explicit, with full-session capture limits.
+
+- Contributor context search can share evidence metadata with `--compact` and
+  restrict identity matches with `--exact`. Selector errors include recovery
+  guidance, and optional CLI traces identify invocations, correlation and partial
+  results. See the [retrieval manual](scripts/agents/CONTEXT.md).
+
 - Private native-asset pool and swap workflows, a bounded atomic mixed-swap
   recipe, MEZO NTT and Native USDT bridge preparation, scoped CL NFT approvals
   and revocations, and permissionless emissions distribution. Package references
@@ -27,6 +40,10 @@ compatibility promises. Earlier history remains available in Git.
   retrieve parameters and capability state from their owners.
 
 ### Changed
+
+- Routed read-only research directly to relevant evidence without contributor
+  setup or task administration. Advanced contract procedures load only when the
+  question requires them; requested research traces have a task-free local home.
 
 - Aligned all 18 package references, examples and consumer skills with
   [practical SDK conventions](docs/guides/SDK_PACKAGE_DEVELOPMENT.md#practical-package-conventions).

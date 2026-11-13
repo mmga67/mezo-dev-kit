@@ -33,10 +33,13 @@ Do not load every skill, package, or knowledge module.
    An explanation does not require trying a wallet, fetching live
    state, downloading source, or reproducing a deployment merely because those
    steps would be necessary to execute the described operation.
-2. Inspect the relevant package README, `package.json` export map, exported
-   types, implementation, and existing examples. Reuse the documented public
-   entrypoint where it serves the operation. Contributor access to internal
-   code is not permission to use it as a public example dependency.
+2. For a capability question, inspect the relevant README and declared exports;
+   follow signatures, implementation and examples only to settle the requested
+   interface behavior. Implementation work needs those deeper checks before use.
+   Apply the shared [answer-depth and stopping procedure](../../../docs/standards/knowledge-management.md#read-or-use-knowledge)
+   to ambiguous integration questions. Reuse the documented public entrypoint
+   where it serves the operation. Contributor access to internal code is not
+   permission to use it as a public example dependency.
 3. Route each operation using the table below. Read the selected skill's
    required context and apply it; mentioning a skill is not evidence of use.
 4. Resolve needed knowledge through `knowledge/index.json` and the owning

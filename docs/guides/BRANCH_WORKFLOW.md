@@ -1,12 +1,14 @@
 # Main and feature development
 
 MDK uses two long-lived branches. `main` is the canonical source synchronized
-with GitHub. `feat/next` is the daily working branch and starts from `main`.
+with GitHub. `feat/next` is the source contribution branch and starts from `main`.
 Completed feature commits merge into `main` together. Both branches use the
 same ignore policy and contain only publishable MDK source history.
 
 The [source workflow baseline](../manifest#source-workflow-and-governance)
 defines these boundaries. This guide owns the commands and local setup.
+Read-only questions stay on the current checkout under
+[contribution scope](../../CONTRIBUTING.md#before-starting).
 
 ## Source and local material
 
@@ -46,13 +48,17 @@ Use these locations for new material; create folders only when needed.
 | Location under `local/`             | Contents                                                | Keep until                                                                |
 | ----------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `task-NNN/`                         | Retained task evidence, receipts and original snapshots | Its owning task no longer requires it as evidence                         |
+| `research/<purpose>/`               | User-requested research traces without a contribution task | The originating request no longer needs the retained evidence          |
 | `scratch/<task-or-purpose>/`        | Reproducible builds, caches and experiments             | The run ends; move needed evidence to its owner first                     |
 | `archive/<purpose>/`                | Recovery material or history shared across tasks        | Its documented recovery or retention need ends                            |
 | `cli-kits/`, `agent-skill-backups/` | Existing tool-managed snapshots                         | Consumers no longer need the kit, or a verified replacement backup exists |
 
-1. **One owner.** Link retained artifacts from the task's `Verification` section.
+1. **One owner.** Link task artifacts from the task's `Verification` section.
    Keep artifact paths stable across status changes; task status and progress
-   belong only in `tasks/`.
+   belong only in `tasks/`. A research trace instead identifies its originating
+   request in the file and is linked in the answer; no task or separate README
+   is needed. Its event format follows [knowledge retrieval](../standards/knowledge-management.md#read-or-use-knowledge).
+   If later contribution work uses it, link the existing artifact from that task.
 2. **One entry point.** `local/README.md` maps directories and links here. Shared
    archives record purpose, owner and removal condition there or in their own
    README, once. Skip per-file catalogs and disposable-run inventories.

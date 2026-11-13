@@ -8,7 +8,11 @@ selects their audience. `.agents/skills/` is generated local discovery.
 
 For ordinary knowledge and memory retrieval, start with `pnpm context --help`
 and the [offline retrieval manual](CONTEXT.md). It provides bounded queries,
-record/field selection, retained-source/ABI inspection and memory validation.
+record/field selection, compact/exact search, bounded batches, section/symbol navigation,
+retained-source/ABI inspection and memory validation. Requested CLI traces are
+opt-in local artifacts with invocation identities, coverage summaries and optional
+exact-output receipts; the
+retrieval manual owns their scope.
 
 | Script                                                           | Invocation after `node scripts/agents/`                                   | Inputs, output, and effect                                                                                                          |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

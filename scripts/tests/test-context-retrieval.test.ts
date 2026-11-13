@@ -2,7 +2,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   contextAbi,
@@ -13,7 +14,11 @@ import {
   readContext,
 } from "../lib/context-retrieval.ts";
 import { checkMemory, memoryIndex, readMemory } from "../lib/memory-store.ts";
-import { readContextFile } from "../lib/context-files.ts";
+import { contextDigest, readContextFile, withContextSnapshot } from "../lib/context-files.ts";
+import { contextBatch, parseContextSelections } from "../lib/context-batch.ts";
+import { contextCode } from "../lib/context-code.ts";
+import { contextSection } from "../lib/context-sections.ts";
+import { appendContextTrace, writeContextTraceOutput } from "../lib/context-trace.ts";
 import { contextImpact } from "../lib/context-impact.ts";
 import { readGeneratorInput, withGeneratorInputs } from "../lib/generator-inputs.ts";
 import { loadKnowledgeModule } from "../lib/knowledge-reference.ts";
@@ -106,6 +111,571 @@ async function fixture() {
   });
   return root;
 }
+test("batch fields share sources and preserve conflicting enclosing evidence and null values", async () => {
+  const root = await fixture();
+  await put(root, "knowledge/widgets/records/observations.json", {
+    status: "accepted",
+    reviewAfter: "2000-01-01",
+    scope: { network: "synthetic" },
+    items: [
+      {
+        id: "small-widget",
+        status: "proposed",
+        limits: { status: "unverified", value: "12345678901234567890" },
+        optional: null,
+      },
+      { id: "large-widget" },
+    ],
+  });
+  const batch = await contextBatch(root, [
+    { id: "amount", kind: "record", reference, pointers: ["/limits/value", "/optional"] },
+    { id: "nested", kind: "record", reference: { ...reference, pointer: "/limits/value" } },
+  ]);
+  expect(Object.values(batch.sources)).toHaveLength(2);
+  expect(Object.values(batch.sources)).toContainEqual(
+    expect.objectContaining({
+      kind: "resource",
+      envelope: { status: "accepted", reviewAfter: "2000-01-01", scope: { network: "synthetic" } },
+    }),
+  );
+  expect(batch.items[0]?.source).toBe(batch.items[1]?.source);
+  expect(batch.items[0]).toMatchObject({
+    envelope: { status: "proposed" },
+    data: {
+      fields: [
+        {
+          pointer: "/limits/value",
+          value: "12345678901234567890",
+          envelopes: [{ pointer: "/limits", envelope: { status: "unverified" } }],
+        },
+        { pointer: "/optional", value: null },
+      ],
+    },
+  });
+  expect(batch.items[1]).toMatchObject({
+    envelope: { status: "proposed" },
+    pointerEnvelopes: [
+      { pointer: "", envelope: { status: "proposed" } },
+      { pointer: "/limits", envelope: { status: "unverified" } },
+    ],
+    data: { value: "12345678901234567890" },
+  });
+  expect(batch).toMatchObject({
+    complete: true,
+    hasErrors: false,
+    evidenceVerification: "not-performed",
+  });
+});
+
+test("batch rejects malformed plans before reading and reports failed selections alongside successful ones", async () => {
+  expect(() =>
+    parseContextSelections([{ id: "x", kind: "record", reference, fields: ["/detail"] }]),
+  ).toThrow("Unknown selection fields");
+  expect(() =>
+    parseContextSelections([{ id: "x", kind: "file", path: "local/private.ts" }]),
+  ).toThrow("scope");
+  expect(() =>
+    parseContextSelections([
+      { id: "x", kind: "file", path: "docs/guide.md", symbol: "x", section: "Y" },
+    ]),
+  ).toThrow("Choose");
+  const root = await fixture();
+  const result = await contextBatch(root, [
+    { id: "missing", kind: "record", reference, pointers: ["/not-present"] },
+    { id: "null", kind: "record", reference, pointers: ["/optional"] },
+  ]);
+  expect(result.items[0]?.error?.code).toBe("SelectionFailed");
+  expect(result.items[1]).toMatchObject({ data: { fields: [{ value: null }] } });
+  expect(result).toMatchObject({ hasErrors: true, complete: false, nextOffset: null });
+});
+
+test("batch pages whole selections and identifies an oversized value without cutting it", async () => {
+  const root = await fixture();
+  await put(root, "knowledge/widgets/records/observations.json", {
+    items: [
+      { id: "small-widget", detail: "x".repeat(900), huge: "y".repeat(5000) },
+      { id: "large-widget" },
+    ],
+  });
+  const plan = ["one", "two"].map((id) => ({
+    id,
+    kind: "record",
+    reference,
+    pointers: ["/detail"],
+  }));
+  const first = await contextBatch(root, plan, { maxOutputChars: 2000 });
+  expect(first.items).toHaveLength(1);
+  expect(first).toMatchObject({ nextOffset: 1, complete: false, hasErrors: false });
+  expect(JSON.stringify({ ok: true, data: first }).length).toBeLessThanOrEqual(2000);
+  expect(first.items[0]).toMatchObject({ data: { fields: [{ value: "x".repeat(900) }] } });
+  const second = await contextBatch(root, plan, { offset: 1, maxOutputChars: 2000 });
+  expect(second).toMatchObject({ nextOffset: null, hasErrors: false });
+  expect(second.items[0]?.id).toBe("two");
+  expect(second.requestSha256).toBe(first.requestSha256);
+  const oversized = await contextBatch(
+    root,
+    [{ id: "large", kind: "record", reference, pointers: ["/huge"] }],
+    { maxOutputChars: 2000 },
+  );
+  expect(oversized.items[0]).toMatchObject({ error: { code: "SelectionTooLarge" } });
+  expect(oversized.items[0]?.data).toBeUndefined();
+  expect(oversized.hasErrors).toBe(true);
+});
+
+test("batch ABI selection retains all overloads, absent names and explicit signature inventory", async () => {
+  const root = await fixture();
+  const abi = { moduleId: "widgets", resourceId: "widget-abi" };
+  const result = await contextBatch(root, [
+    { id: "methods", kind: "abi", reference: abi, names: ["transfer", "mint"] },
+    { id: "inventory", kind: "abi", reference: abi, view: "signatures" },
+  ]);
+  expect(result.items[0]).toMatchObject({
+    data: {
+      matches: [{ signature: "transfer(address,uint256)" }, { signature: "transfer(uint256)" }],
+      unmatchedNames: ["mint"],
+    },
+  });
+  expect(result.items[0]?.source).toBe(result.items[1]?.source);
+  const inventory = object(result.items[1]?.data, "inventory");
+  expect(objects(inventory.matches, "matches").every((match) => match.entry === undefined)).toBe(
+    true,
+  );
+});
+
+test("invocation reuse detects concurrent edits and subsequent reads see uncommitted content", async () => {
+  const root = await fixture();
+  const path = "knowledge/widgets/records/observations.json";
+  const snapshot = await withContextSnapshot(async () => [
+    await readContextFile(root, path),
+    await readContextFile(root, path),
+  ]);
+  expect(snapshot).toMatchObject({ snapshotFiles: 1, reusedReads: 1, verificationReads: 1 });
+  await expect(
+    withContextSnapshot(async () => {
+      await readContextFile(root, path);
+      await writeFile(resolve(root, path), "changed");
+    }),
+  ).rejects.toThrow("changed during retrieval");
+  expect((await withContextSnapshot(() => readContextFile(root, path))).value).toBe("changed");
+});
+
+test("section selection keeps subheadings, ignores code fences and rejects ambiguous headings", () => {
+  const source = "# Guide\n## Read\ntext\n```md\n## Fake\n```\n### Detail\nmore\n## C#\nlast\n";
+  expect(contextSection(source, "Read")).toMatchObject({
+    start: 2,
+    end: 8,
+    content: "## Read\ntext\n```md\n## Fake\n```\n### Detail\nmore",
+  });
+  expect(contextSection(source, "C#").content).toContain("last");
+  expect(() => contextSection(source, "Fake")).toThrow("found 0");
+  expect(() => contextSection(`${source}\n## Read\nagain`, "Read")).toThrow("found 2");
+});
+
+test("code navigation and selection preserve overloads, imports and package exports without executing source", async () => {
+  const root = await fixture();
+  await put(root, "packages/example/package.json", {
+    name: "synthetic-example",
+    exports: { ".": "./dist/index.js" },
+  });
+  await mkdir(resolve(root, "packages/example/src"));
+  await writeFile(
+    resolve(root, "packages/example/src/index.ts"),
+    'import type { Value } from "./value.js";\nexport function locate(value: string): string;\nexport function locate(value: number): number;\nexport function locate(value: string | number) { throw new Error("never execute"); }\nexport class Registry { read() { return 1; } }\n',
+  );
+  const map = await contextCode(root, "packages/example/src", { query: "locate", limit: 2 });
+  expect(map).toMatchObject({ totalMatches: 3, nextOffset: 2, complete: false });
+  expect(map.packages).toMatchObject({
+    "packages/example/package.json": {
+      name: "synthetic-example",
+      exports: { ".": "./dist/index.js" },
+    },
+  });
+  const result = await contextBatch(root, [
+    { id: "function", kind: "file", path: "packages/example/src/index.ts", symbol: "locate" },
+    { id: "method", kind: "file", path: "packages/example/src/index.ts", symbol: "Registry.read" },
+  ]);
+  expect(
+    objects(object(result.items[0]?.data, "symbol").declarations, "declarations"),
+  ).toHaveLength(3);
+  expect(Object.values(result.sources)).toContainEqual(
+    expect.objectContaining({ imports: [{ kind: "import", specifier: "./value.js" }] }),
+  );
+  expect(result.items[0]?.source).toBe(result.items[1]?.source);
+  expect(result.items[1]).toMatchObject({
+    data: { declarations: [{ name: "Registry.read", content: "read() { return 1; }" }] },
+  });
+  await symlink(resolve(root, "packages/example/src"), resolve(root, "packages/example/linked"));
+  await expect(contextCode(root, "packages/example/linked")).rejects.toThrow("symlink");
+});
+
+test("CLI trace appends measured outcomes and excludes retrieved source payloads", async () => {
+  const root = await fixture();
+  const command = resolve(repository, "scripts/agents/retrieve-context.ts");
+  const path = "local/research/synthetic/trace.jsonl";
+  const request = JSON.stringify([
+    { id: "detail", kind: "record", reference, pointers: ["/detail"] },
+  ]);
+  const output = execFileSync(
+    process.execPath,
+    [command, "batch", "--root", root, "--request", request, "--trace", path],
+    { encoding: "utf8" },
+  );
+  const first = object(parseJson(await readFile(resolve(root, path), "utf8"), "trace"), "trace");
+  expect(first).toMatchObject({
+    command: "batch",
+    outcome: "success",
+    outputBytes: Buffer.byteLength(output),
+    modelTokens: null,
+    selectionEvents: [{ id: "detail", outcome: "returned" }],
+  });
+  expect(first.elapsedMs).toEqual(expect.any(Number));
+  expect(JSON.stringify(first)).not.toContain("yellow rotary assembly");
+  const failed = spawnSync(
+    process.execPath,
+    [command, "batch", "--root", root, "--request", "bad JSON", "--trace", path],
+    { encoding: "utf8" },
+  );
+  expect(failed.status).toBe(1);
+  const events = (await readFile(resolve(root, path), "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => object(parseJson(line, "event"), "event"));
+  expect(events).toHaveLength(2);
+  expect(events[1]?.outcome).toBe("failed");
+  expect(events[1]?.result).toMatchObject({ emitted: false });
+  expect(events[1]?.stderrBytes).toEqual(expect.any(Number));
+  expect(Number(events[1]?.stderrBytes)).toBeGreaterThan(0);
+  await expect(appendContextTrace(root, "scripts/source.ts", {})).rejects.toThrow("Trace must");
+  await symlink(resolve(root, path), resolve(root, "local/research/synthetic/link.jsonl"));
+  await expect(
+    appendContextTrace(root, "local/research/synthetic/link.jsonl", {}),
+  ).rejects.toThrow();
+  expect((await readFile(resolve(root, path), "utf8")).trim().split("\n")).toHaveLength(2);
+});
+
+test("exact normalized record identity outranks incidental mentions", async () => {
+  const root = await fixture();
+  await put(root, "knowledge/widgets/records/observations.json", {
+    items: [
+      { id: "small-widget", detail: "exact identity" },
+      { id: "large-widget", detail: "smallwidget smallwidget" },
+    ],
+  });
+  const result = await findContext(root, { moduleId: "widgets", query: "smallwidget" });
+  expect(result.results[0]?.reference?.recordId).toBe("small-widget");
+  expect(result.results[1]?.reference?.recordId).toBe("large-widget");
+});
+
+test("compact search shares resource evidence without flattening record status or changing pagination", async () => {
+  const root = await fixture();
+  await put(root, "knowledge/widgets/records/observations.json", {
+    status: "verified",
+    reviewAfter: "2000-01-01",
+    scope: { network: "synthetic", details: "evidence scope ".repeat(100) },
+    items: [
+      { id: "small-widget", status: "proposed", detail: "yellow rotary assembly" },
+      { id: "large-widget", detail: "yellow fixed assembly" },
+    ],
+  });
+  const legacy = await findContext(root, { query: "yellow" });
+  const compact = await findContext(root, { query: "yellow", compact: true });
+  expect(compact.results.map(({ id, reference, excerpt }) => ({ id, reference, excerpt }))).toEqual(
+    legacy.results.map(({ id, reference, excerpt }) => ({ id, reference, excerpt })),
+  );
+  expect(compact.coverage).toEqual(legacy.coverage);
+  expect(compact.results[0]?.source).toBe(compact.results[1]?.source);
+  const resource = compact.sources?.[compact.results[0]?.source ?? ""];
+  expect(resource).toMatchObject({
+    kind: "resource",
+    envelope: { status: "verified", reviewAfter: "2000-01-01" },
+    sha256: legacy.results[0]?.metadata.sha256,
+  });
+  expect(
+    compact.results.find((hit) => hit.reference?.recordId === "small-widget")?.metadata,
+  ).toEqual({ status: "proposed" });
+  expect(compact.sources?.[String(resource?.module)]).toMatchObject({
+    kind: "module",
+    envelope: { status: "verified", supportStatus: "none" },
+  });
+  expect(JSON.stringify(compact).length).toBeLessThan(JSON.stringify(legacy).length);
+  const page = await findContext(root, { query: "yellow", compact: true, limit: 1 });
+  expect(page).toMatchObject({ totalMatches: 2, complete: false, nextOffset: 1 });
+  const next = await findContext(root, { query: "yellow", compact: true, limit: 1, offset: 1 });
+  expect(next.nextOffset).toBeNull();
+  expect(next.sources?.[next.results[0]?.source ?? ""]).toBeDefined();
+  expect(legacy.sources).toBeUndefined();
+});
+
+test("exact search excludes incidental content and discovers exact artifact identities", async () => {
+  const root = await fixture();
+  await put(root, "knowledge/widgets/records/observations.json", {
+    items: [{ id: "small-widget" }, { id: "large-widget", detail: "smallwidget" }],
+  });
+  const result = await findContext(root, { query: "smallwidget", exact: true, compact: true });
+  expect(result.results.map((hit) => hit.reference?.recordId)).toEqual(["small-widget"]);
+  expect(result.coverage).toMatchObject({ matchMode: "exact-identity" });
+  expect(
+    (
+      await findContext(root, {
+        query: "widgets:widget-observations#small-widget",
+        exact: true,
+      })
+    ).results.map((hit) => hit.reference?.recordId),
+  ).toEqual(["small-widget"]);
+  expect((await findContext(root, { query: "absent", exact: true })).results).toEqual([]);
+  const artifact = await findContext(root, { query: "widgetsource", exact: true, compact: true });
+  expect(artifact.results[0]).toMatchObject({
+    reference: { moduleId: "widgets", resourceId: "widget-source" },
+    metadata: { contentSearched: false },
+  });
+});
+
+test("undeclared artifact records and non-bundle source reads give usable recovery without accepting the wrong selector", async () => {
+  const root = await fixture();
+  await put(root, "knowledge/widgets/records/observations.json", {
+    items: [{ id: "small-widget" }, { id: "large-widget" }],
+    artifacts: [{ id: "source-widget", path: "Widget.sol" }],
+  });
+  await expect(readContext(root, { ...reference, recordId: "source-widget" })).rejects.toThrow(
+    /not declared.*\/items.*\/artifacts\/0/s,
+  );
+  const batch = await contextBatch(root, [
+    { id: "wrong", kind: "record", reference: { ...reference, recordId: "source-widget" } },
+  ]);
+  expect(batch.items[0]?.error?.code).toBe("UndeclaredRecord");
+  expect(batch.items[0]?.error?.message).toContain("pnpm context read --module widgets");
+  await expect(contextSource(root, reference, undefined, {})).rejects.toThrow(
+    /source.*retained.*bundle.*read --module widgets --resource widget-observations/s,
+  );
+  const recovered = await readContext(root, {
+    moduleId: "widgets",
+    resourceId: "widget-observations",
+    pointer: "/artifacts/0",
+  });
+  expect(JSON.parse(recovered.content)).toEqual({ id: "source-widget", path: "Widget.sol" });
+});
+
+test("CLI traces correlate invocations and expose pagination and partial failures without raw results", async () => {
+  const root = await fixture();
+  const command = resolve(repository, "scripts/agents/retrieve-context.ts");
+  const path = "local/research/synthetic/correlated.jsonl";
+  const run = (...args: string[]) =>
+    spawnSync(
+      process.execPath,
+      [
+        command,
+        ...args,
+        "--root",
+        root,
+        "--trace",
+        path,
+        "--trace-run",
+        "lookup-1",
+        "--trace-batch",
+        "parallel-a",
+      ],
+      { encoding: "utf8" },
+    );
+  const first = run("find", "--query", "yellow", "--compact", "--limit", "1");
+  expect(first.status).toBe(0);
+  const mixed = run(
+    "batch",
+    "--request",
+    JSON.stringify([
+      { id: "present", kind: "record", reference, pointers: ["/detail"] },
+      { id: "missing", kind: "record", reference, pointers: ["/absent"] },
+    ]),
+  );
+  expect(mixed.status).toBe(1);
+  const events = (await readFile(resolve(root, path), "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => object(parseJson(line, "trace"), "trace"));
+  expect(events[0]).toMatchObject({
+    version: 2,
+    runId: "lookup-1",
+    batchId: "parallel-a",
+    outcome: "success",
+    result: { emitted: true, complete: false, nextOffset: 1, totalMatches: 2, returnedMatches: 1 },
+  });
+  expect(events[1]).toMatchObject({
+    outcome: "partial",
+    error: "BatchSelectionFailed",
+    result: {
+      emitted: true,
+      complete: false,
+      nextOffset: null,
+      totalSelections: 2,
+      returnedSelections: 1,
+      failedSelections: 1,
+    },
+  });
+  expect(events[0]?.eventId).toEqual(expect.any(String));
+  expect(events[1]?.eventId).not.toBe(events[0]?.eventId);
+  expect(events[1]?.stderrBytes).toBe(0);
+  expect(JSON.stringify(events)).not.toContain("yellow rotary assembly");
+  const noTrace = spawnSync(
+    process.execPath,
+    [command, "find", "--query", "yellow", "--root", root, "--trace-run", "orphan"],
+    { encoding: "utf8" },
+  );
+  expect(noTrace.status).toBe(1);
+  expect(noTrace.stderr).toContain("require --trace");
+});
+
+test("parallel CLI invocations retain separate complete trace events with shared correlation", async () => {
+  const root = await fixture();
+  const command = resolve(repository, "scripts/agents/retrieve-context.ts");
+  const path = "local/research/synthetic/parallel.jsonl";
+  await Promise.all(
+    ["smallwidget", "largewidget"].map((query) =>
+      promisify(execFile)(process.execPath, [
+        command,
+        "find",
+        "--query",
+        query,
+        "--exact",
+        "--compact",
+        "--root",
+        root,
+        "--trace",
+        path,
+        "--trace-run",
+        "parallel-run",
+        "--trace-batch",
+        "a",
+        "--trace-output",
+      ]),
+    ),
+  );
+  const events = (await readFile(resolve(root, path), "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => object(parseJson(line, "trace"), "trace"));
+  expect(events).toHaveLength(2);
+  expect(new Set(events.map((event) => event.eventId)).size).toBe(2);
+  for (const event of events) {
+    expect(event).toMatchObject({
+      runId: "parallel-run",
+      batchId: "a",
+      outcome: "success",
+      result: { emitted: true, complete: true, returnedMatches: 1 },
+    });
+    expect(Date.parse(String(event.finishedAt))).toBeGreaterThanOrEqual(
+      Date.parse(String(event.startedAt)),
+    );
+    const artifact = object(event.outputArtifact, "output artifact");
+    const output = await readFile(resolve(root, String(artifact.path)), "utf8");
+    expect(artifact.sha256).toBe(contextDigest(output));
+    expect(object(parseJson(output, "output receipt"), "output receipt").stdout).toContain(
+      String(object(event.selection, "selection").query),
+    );
+  }
+});
+
+test("opt-in trace receipts preserve exact success, partial and failed CLI output", async () => {
+  const root = await fixture();
+  const command = resolve(repository, "scripts/agents/retrieve-context.ts");
+  const path = "local/research/synthetic/receipts.jsonl";
+  const selections = [
+    { id: "present", kind: "record", reference, pointers: ["/detail"] },
+    { id: "missing", kind: "record", reference, pointers: ["/absent"] },
+  ];
+  const attempts = [
+    { request: JSON.stringify(selections.slice(0, 1)), outcome: "success", status: 0 },
+    { request: JSON.stringify(selections), outcome: "partial", status: 1 },
+    { request: "bad JSON", outcome: "failed", status: 1 },
+  ];
+  for (const attempt of attempts) {
+    const result = spawnSync(
+      process.execPath,
+      [
+        command,
+        "batch",
+        "--root",
+        root,
+        "--request",
+        attempt.request,
+        "--trace",
+        path,
+        "--trace-output",
+      ],
+      { encoding: "utf8" },
+    );
+    expect(result.status).toBe(attempt.status);
+    const lines = (await readFile(resolve(root, path), "utf8")).trim().split("\n");
+    const event = object(parseJson(lines.at(-1) ?? "", "trace"), "trace");
+    expect(event.outcome).toBe(attempt.outcome);
+    expect(event.outputCapture).toBe("retained");
+    const receipt = object(event.outputArtifact, "output artifact");
+    const output = await readFile(resolve(root, String(receipt.path)), "utf8");
+    expect(receipt).toMatchObject({
+      bytes: Buffer.byteLength(output),
+      sha256: contextDigest(output),
+    });
+    expect(JSON.parse(output)).toEqual({ stdout: result.stdout, stderr: result.stderr });
+    expect(event.outputBytes).toBe(Buffer.byteLength(result.stdout));
+    expect(event.stderrBytes).toBe(Buffer.byteLength(result.stderr));
+    expect(JSON.stringify(event)).not.toContain("yellow rotary assembly");
+  }
+  const orphan = spawnSync(process.execPath, [command, "--help", "--trace-output"], {
+    encoding: "utf8",
+  });
+  expect(orphan.status).toBe(1);
+  expect(orphan.stderr).toContain("require --trace");
+});
+
+test("output receipts preserve UTF-8 bytes and reject replacement, oversized and escaping paths", async () => {
+  const root = await fixture();
+  const path = "local/research/synthetic/receipt.jsonl";
+  const id = "00000000-0000-4000-8000-000000000001";
+  const streams = { stdout: "λ\n", stderr: "é\n" };
+  const receipt = await writeContextTraceOutput(root, path, id, streams);
+  const bytes = await readFile(resolve(root, receipt.path));
+  expect(receipt.bytes).toBe(bytes.length);
+  expect(receipt.sha256).toBe(contextDigest(bytes.toString("utf8")));
+  expect(JSON.parse(bytes.toString("utf8"))).toEqual(streams);
+  await expect(
+    writeContextTraceOutput(root, path, id, { stdout: "replacement", stderr: "" }),
+  ).rejects.toThrow();
+  expect(await readFile(resolve(root, receipt.path))).toEqual(bytes);
+  await expect(
+    writeContextTraceOutput(root, "local/research/../escape.jsonl", id, streams),
+  ).rejects.toThrow("Trace must");
+  await expect(writeContextTraceOutput(root, path, "../escape", streams)).rejects.toThrow("UUID");
+  await expect(
+    writeContextTraceOutput(root, path, id, { stdout: "x".repeat(1024 * 1024), stderr: "" }),
+  ).rejects.toThrow("1 MiB");
+  await symlink(resolve(root, "local/research/synthetic"), resolve(root, "local/research/linked"));
+  await expect(
+    writeContextTraceOutput(root, "local/research/linked/trace.jsonl", id, streams),
+  ).rejects.toThrow("symlink");
+});
+
+test("failed output capture is surfaced without reporting a retained receipt", async () => {
+  const root = await fixture();
+  await mkdir(resolve(root, "local/research"), { recursive: true });
+  await symlink(resolve(root, "knowledge"), resolve(root, "local/research/linked"));
+  const result = spawnSync(
+    process.execPath,
+    [
+      resolve(repository, "scripts/agents/retrieve-context.ts"),
+      "--help",
+      "--root",
+      root,
+      "--trace",
+      "local/research/linked/trace.jsonl",
+      "--trace-output",
+    ],
+    { encoding: "utf8" },
+  );
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Offline contributor context");
+  expect(result.stderr).toContain("OutputArtifactWriteFailed");
+  expect(result.stderr).toContain("TraceWriteFailed");
+  await expect(readFile(resolve(root, "knowledge/trace.jsonl"))).rejects.toThrow();
+});
+
 test("impact follows source digests through indirect consumers and separates prose review", async () => {
   const root = await fixture();
   await mkdir(resolve(root, "docs"));

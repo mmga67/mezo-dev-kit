@@ -21,6 +21,12 @@ parsing it or checking its references does not execute an agent.
    record that diff. Exclude real credentials, private memory, local logs,
    dependencies, and previous outputs from the input snapshot. Install/build
    with the root-pinned toolchain when a task requires it.
+   Prepare dependencies in each final checkout; copying an installed workspace
+   can leave package-manager registration pointing elsewhere. Preflight the exact
+   agent-visible commands and permissions in each checkout (including
+   `pnpm context --help`), then freeze inputs. A coordinator-only successful install
+   does not prove the agent can use the copied environment. Retain failed setup
+   attempts separately from subject behavior; do not silently repair a run midway.
 3. Follow the [contributor setup guide](./CONTRIBUTOR_AGENT_SETUP.md) to
    materialize the checkout's contributor discovery view unchanged from its
    canonical catalog. Fresh clones have no `.agents/` tree; never copy the
@@ -50,6 +56,18 @@ default cases require no live writes. A live-read check is separate and must
 record the actual network, method scope, time, and block/hash.
 
 ## Controlled capability changes
+
+For a focused research-process iteration, freeze fresh prompts and reviewer
+criteria before running either variant. Include ambiguous scope, conflicting
+sources and unavailable evidence; repeat each variant in independent sessions
+and alternate execution order. Keep fixtures/source availability identical when
+isolating guidance. Review supported first-answer coverage, useful clarification,
+source selection, recovery and stopping; fewer calls alone is not a success.
+Retain answers and action logs under their local task owner. Verify receipt
+references and distinguish host invocations, child CLI traces and selection rows.
+If host usage or complete call capture is unavailable, report that measurement
+unavailable rather than deriving it from hand-written logs. This focused check
+does not replace the mandatory capability cases or establish a general cost gain.
 
 Prepare actual fictional package snapshots in a new or empty directory:
 

@@ -71,6 +71,14 @@ artifact owner in docs, examples, templates, skills, or applications.
 
 ## Before Starting
 
+An ordinary read-only question uses the current checkout and scoped evidence.
+It does not require a branch change, numbered task, contributor setup, maintenance
+validation, or memory update. A requested research trace alone does not turn the
+question into a contribution; use the [research artifact location](docs/guides/BRANCH_WORKFLOW.md#local-artifact-order).
+Follow the contribution workflow below when changing maintained source or guidance,
+trying workspace packages, or preparing an operation. Evidence and authorization
+requirements still apply to every claim and action.
+
 1. Confirm the requested outcome and affected domains.
 2. Inspect existing files, tests, patterns, and current worktree changes.
 3. Classify the risk level.

@@ -5,6 +5,7 @@ import { object, objects, parseJson, text, type JsonObject } from "./json.ts";
 import { contextDigest, readContextFile } from "./context-files.ts";
 import {
   resolveKnowledgeResource,
+  resolveJsonPointer,
   selectKnowledgeValue,
   type KnowledgeReference,
   type KnowledgeResource,
@@ -15,10 +16,11 @@ export interface ContextResource {
   readonly moduleId: string;
   readonly resource: KnowledgeResource;
   readonly path: string;
+  readonly indexPath: string;
   readonly envelope: JsonObject;
 }
 
-interface ContextMetadata {
+export interface ContextMetadata {
   reference: KnowledgeReference;
   path: string;
   sha256: string;
@@ -26,6 +28,8 @@ interface ContextMetadata {
   moduleEnvelope: JsonObject;
   resourceEnvelope: JsonObject;
   selectedEnvelope: JsonObject;
+  recordEnvelope?: JsonObject;
+  pointerEnvelopes?: { pointer: string; envelope: JsonObject }[];
   evidenceVerification: string;
 }
 interface ContextWindow {
@@ -40,6 +44,7 @@ interface ContextWindow {
 interface FindResult {
   query: string;
   results: ContextHit[];
+  sources?: Record<string, JsonObject>;
   totalMatches: number;
   complete: boolean;
   nextOffset: number | null;
@@ -58,6 +63,7 @@ interface FindResult {
     localMemory: string;
     docs: string;
     networkRequests: number;
+    matchMode?: "exact-identity";
   };
 }
 interface AbiMatch {
@@ -76,13 +82,14 @@ const envelopeKeys = [
   "scope",
   "limitations",
 ];
-function envelope(value: unknown): JsonObject {
+export function contextEnvelope(value: unknown): JsonObject {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
   const record = object(value, "envelope");
   return Object.fromEntries(
     envelopeKeys.filter((key) => Object.hasOwn(record, key)).map((key) => [key, record[key]]),
   );
 }
+const envelope = contextEnvelope;
 
 async function jsonFile(root: string, path: string): Promise<JsonObject> {
   const raw = await readContextFile(root, path);
@@ -151,6 +158,7 @@ export async function contextCatalog(root: string, moduleId?: string): Promise<C
         moduleId: id,
         resource,
         path: relative(root, resolve(root, dirname(indexPath), resource.path)),
+        indexPath,
         envelope: envelope(moduleIndex),
       });
     }
@@ -158,7 +166,56 @@ export async function contextCatalog(root: string, moduleId?: string): Promise<C
   return result;
 }
 
-async function loadResource(root: string, reference: KnowledgeReference) {
+export class ContextSelectionError extends Error {
+  readonly code: "UndeclaredRecord" | "UnsupportedSourceFormat";
+  constructor(code: ContextSelectionError["code"], message: string) {
+    super(message);
+    this.name = "ContextSelectionError";
+    this.code = code;
+  }
+}
+
+function undeclaredRecord(
+  document: unknown,
+  resource: KnowledgeResource,
+  reference: KnowledgeReference,
+): ContextSelectionError {
+  const pointers: string[] = [];
+  if (typeof document === "object" && document !== null && !Array.isArray(document)) {
+    for (const [key, value] of Object.entries(document)) {
+      if (!Array.isArray(value)) continue;
+      const candidates: readonly unknown[] = value;
+      for (const [index, item] of candidates.entries()) {
+        if (
+          typeof item === "object" &&
+          item !== null &&
+          "id" in item &&
+          item.id === reference.recordId &&
+          pointers.length < 5
+        )
+          pointers.push(`/${key.replace(/~/g, "~0").replace(/\//g, "~1")}/${index}`);
+      }
+    }
+  }
+  const collection = resource.recordCollectionPointer;
+  const base = `pnpm context read --module ${reference.moduleId} --resource ${reference.resourceId}`;
+  return new ContextSelectionError(
+    "UndeclaredRecord",
+    `record '${reference.recordId}' is not declared by resource '${reference.resourceId}'. ` +
+      `Declared record collection: ${collection ?? "none"}; ` +
+      `record ID examples: ${(resource.recordIds ?? []).slice(0, 5).join(", ") || "none"}. ` +
+      (pointers.length
+        ? `Matching IDs occur outside that collection at ${pointers.join(", ")}; ` +
+          `inspect with ${base} --pointer ${pointers[0]} (omit --record).`
+        : `Inspect with ${base}${collection ? ` --pointer ${collection}` : ""}; ` +
+          "use --record only for declared record IDs."),
+  );
+}
+
+export async function selectContext(
+  root: string,
+  reference: KnowledgeReference,
+): Promise<{ metadata: ContextMetadata; document: unknown; value: unknown }> {
   const catalog = await contextCatalog(root, reference.moduleId);
   const selected = catalog.find((entry) => entry.resource.id === reference.resourceId);
   if (!selected)
@@ -173,7 +230,17 @@ async function loadResource(root: string, reference: KnowledgeReference) {
     throw new Error("Resource identity changed during lookup");
   const document: unknown =
     extname(selected.path) === ".json" ? parseJson(raw, selected.path) : raw;
+  if (
+    reference.recordId !== undefined &&
+    !resolved.resource.recordIds?.includes(reference.recordId)
+  )
+    throw undeclaredRecord(document, resolved.resource, reference);
   const value = selectKnowledgeValue(document, resolved.resource, reference);
+  const recordValue = selectKnowledgeValue(document, resolved.resource, {
+    moduleId: reference.moduleId,
+    resourceId: reference.resourceId,
+    ...(reference.recordId ? { recordId: reference.recordId } : {}),
+  });
   const metadata: ContextMetadata = {
     reference,
     path: selected.path,
@@ -186,9 +253,30 @@ async function loadResource(root: string, reference: KnowledgeReference) {
     },
     resourceEnvelope: envelope(document),
     selectedEnvelope: envelope(value),
+    ...(reference.pointer
+      ? {
+          recordEnvelope: envelope(recordValue),
+          pointerEnvelopes: contextPointerEnvelopes(recordValue, reference.pointer),
+        }
+      : {}),
     evidenceVerification: "not-performed",
   };
   return { metadata, document, value };
+}
+const loadResource = selectContext;
+
+export function contextPointerEnvelopes(
+  value: unknown,
+  pointer: string,
+): { pointer: string; envelope: JsonObject }[] {
+  const segments = pointer === "" ? [] : pointer.split("/").slice(1);
+  const scopes = [];
+  for (let index = 0; index <= segments.length; index++) {
+    const path = index === 0 ? "" : `/${segments.slice(0, index).join("/")}`;
+    const scope = envelope(resolveJsonPointer(value, path));
+    if (Object.keys(scope).length) scopes.push({ pointer: path, envelope: scope });
+  }
+  return scopes;
 }
 
 export interface WindowOptions {
@@ -253,6 +341,8 @@ export interface FindOptions {
   readonly includeDeprecated?: boolean;
   readonly offset?: number;
   readonly limit?: number;
+  readonly compact?: boolean;
+  readonly exact?: boolean;
 }
 interface ContextHit {
   id: string;
@@ -262,7 +352,15 @@ interface ContextHit {
   score: number;
   reference?: KnowledgeReference;
   metadata: JsonObject;
+  source?: string;
 }
+interface SearchEvidence {
+  resource: ContextResource;
+  envelope: JsonObject;
+  selected: JsonObject;
+  sha256?: string;
+}
+type SearchHit = ContextHit & { evidence?: SearchEvidence };
 function excerpt(source: string, terms: readonly string[]): string {
   const lower = source.toLowerCase();
   const first = Math.min(...terms.map((term) => lower.indexOf(term)).filter((at) => at >= 0));
@@ -284,16 +382,25 @@ export async function findContext(root: string, options: FindOptions): Promise<F
     limit > 30
   )
     throw new Error("Use offset >= 0 and limit 1..30");
-  const hits: ContextHit[] = [];
+  const hits: SearchHit[] = [];
   const catalog = await contextCatalog(root, options.moduleId);
   let contentResources = 0;
-  const add = (hit: Omit<ContextHit, "score" | "excerpt">, source: string, label: string) => {
+  const add = (
+    hit: Omit<SearchHit, "score" | "excerpt">,
+    source: string,
+    label: string,
+    identities: string[] = [],
+  ) => {
     const haystack = `${label} ${source}`.toLowerCase();
-    if (!terms.every((term) => haystack.includes(term))) return;
-    const score = terms.reduce(
-      (sum, term) => sum + (label.toLowerCase().includes(term) ? 10 : 1),
-      0,
+    const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const exact = identities.some((id) =>
+      [id, ...id.split(/[.:#@/]/)].some((part) => normalize(part) === normalize(options.query)),
     );
+    if (options.exact && !exact) return;
+    if (!exact && !terms.every((term) => haystack.includes(term))) return;
+    const score =
+      (exact ? 1000 : 0) +
+      terms.reduce((sum, term) => sum + (label.toLowerCase().includes(term) ? 10 : 1), 0);
     hits.push({ ...hit, score, excerpt: excerpt(source, terms) });
   };
   for (const item of catalog) {
@@ -309,9 +416,11 @@ export async function findContext(root: string, options: FindOptions): Promise<F
           kind: "knowledge-metadata",
           reference: base,
           metadata: { role: item.resource.role, contentSearched: false },
+          evidence: { resource: item, envelope: {}, selected: { contentSearched: false } },
         },
         "",
         label,
+        options.exact ? [id, item.resource.id, ...(item.resource.recordIds ?? [])] : [],
       );
       continue;
     }
@@ -332,9 +441,16 @@ export async function findContext(root: string, options: FindOptions): Promise<F
           kind: "knowledge",
           reference: base,
           metadata: { ...envelope(document), sha256: contextDigest(raw) },
+          evidence: {
+            resource: item,
+            envelope: envelope(document),
+            selected: {},
+            sha256: contextDigest(raw),
+          },
         },
         JSON.stringify(envelope(document)),
         `${id} ${item.path}`,
+        options.exact ? [id, item.resource.id] : [],
       );
     for (const reference of selections) {
       const value = selectKnowledgeValue(document, item.resource, reference);
@@ -351,9 +467,24 @@ export async function findContext(root: string, options: FindOptions): Promise<F
             ...envelope(value),
             sha256: contextDigest(raw),
           },
+          evidence: {
+            resource: item,
+            envelope: envelope(document),
+            selected: envelope(value),
+            sha256: contextDigest(raw),
+          },
         },
         JSON.stringify(value),
         `${recordId} ${item.path}`,
+        [
+          ...(options.exact ? [recordId] : []),
+          reference.recordId ?? reference.resourceId,
+          ...["id", "name", "contractId"].flatMap((key) => {
+            if (typeof value !== "object" || value === null || Array.isArray(value)) return [];
+            const candidate = object(value, "search record")[key];
+            return typeof candidate === "string" ? [candidate] : [];
+          }),
+        ],
       );
     }
   }
@@ -394,6 +525,7 @@ export async function findContext(root: string, options: FindOptions): Promise<F
         },
         JSON.stringify(memory.entry),
         label,
+        options.exact ? [memoryId] : [],
       );
     }
     memoryCoverage.push({
@@ -405,10 +537,40 @@ export async function findContext(root: string, options: FindOptions): Promise<F
     });
   }
   hits.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-  const found = hits.slice(offset, offset + limit);
+  const sources: Record<string, JsonObject> = {};
+  const intern = (value: JsonObject): string => {
+    const encoded = JSON.stringify(value);
+    const existing = Object.entries(sources).find(([, entry]) => JSON.stringify(entry) === encoded);
+    if (existing) return existing[0];
+    const id = `s${Object.keys(sources).length}`;
+    sources[id] = value;
+    return id;
+  };
+  const found = hits.slice(offset, offset + limit).map(({ evidence, ...hit }): ContextHit => {
+    if (!options.compact || !evidence) return hit;
+    const module = intern({
+      kind: "module",
+      moduleId: evidence.resource.moduleId,
+      envelope: {
+        ...evidence.resource.envelope,
+        scope: undefined,
+        scopeLocator: { path: evidence.resource.indexPath, pointer: "/scope" },
+      },
+    });
+    const source = intern({
+      kind: "resource",
+      module,
+      path: hit.path,
+      role: evidence.resource.resource.role,
+      ...(evidence.sha256 ? { sha256: evidence.sha256 } : {}),
+      envelope: evidence.envelope,
+    });
+    return { ...hit, source, metadata: evidence.selected };
+  });
   return {
     query: options.query,
     results: found,
+    ...(options.compact ? { sources } : {}),
     totalMatches: hits.length,
     complete: offset === 0 && hits.length <= limit,
     nextOffset: offset + found.length < hits.length ? offset + found.length : null,
@@ -421,6 +583,7 @@ export async function findContext(root: string, options: FindOptions): Promise<F
       localMemory: options.localMemory ? "included" : "not searched",
       docs: "not searched; use file listing and read-file",
       networkRequests: 0,
+      ...(options.exact ? { matchMode: "exact-identity" as const } : {}),
     },
   };
 }
@@ -472,6 +635,17 @@ export async function contextSource(
 > {
   const { value, metadata } = await loadResource(root, reference);
   const bundle = object(value, "source bundle");
+  if (
+    typeof (bundle.file_path ?? bundle.filePath) !== "string" ||
+    typeof (bundle.source_code ?? bundle.sourceCode) !== "string"
+  )
+    throw new ContextSelectionError(
+      "UnsupportedSourceFormat",
+      "source requires a retained source bundle containing file_path/source_code or filePath/sourceCode. " +
+        `Use pnpm context read --module ${reference.moduleId} --resource ${reference.resourceId}` +
+        " to inspect this resource's catalog or metadata; follow its indexed artifact reference for retained source. " +
+        "A source catalog describes provenance and does not itself embed source code.",
+    );
   const mainPath = text(bundle.file_path ?? bundle.filePath, "main source path");
   const sources = [
     { path: mainPath, content: text(bundle.source_code ?? bundle.sourceCode, "main source") },

@@ -37,15 +37,15 @@ sources of truth.
 
 ## Canonical Sources
 
-Read in this order:
+Reuse the current request and applicable instructions. Resolve module `networks`
+with `pnpm context`, then only the network, endpoint and evidence records needed
+for the claim. Chain identity alone does not require endpoint discovery or probes.
+Apply [knowledge retrieval](../../../docs/standards/knowledge-management.md#read-or-use-knowledge)
+for freshness and any additional official-source request.
 
-1. Root `AGENTS.md` and the active task.
-2. `knowledge/AGENTS.md` and
-   `agents/skills/mdk-knowledge-maintenance/SKILL.md` for maintenance.
-3. Resolve module `networks` with `pnpm context`; select the required resources.
-4. Only the logically referenced network, endpoint, source, and evidence records.
-5. The manifest, detailed architecture, and current `packages/chains` package docs.
-6. Current official sources identified by resource `network-sources`.
+For package integration, read the current `packages/chains` docs and applicable
+architecture boundary. For maintenance, also use `mdk-knowledge-maintenance` and
+the relevant baseline sections; these are not prerequisites for an identity lookup.
 
 ## Procedure
 
@@ -90,7 +90,7 @@ records or projections change, not to every ordinary knowledge read.
 
 ## Verification
 
-Run:
+For changed knowledge or projections, run:
 
 ```sh
 node scripts/checks/validate-knowledge-structure.ts --module networks
