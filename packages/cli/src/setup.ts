@@ -15,6 +15,10 @@ export interface SetupOptions extends RetrievalOptions {
   readonly config?: ProjectConfig;
   /** Internal capability-addition preview: validates files before installing packages. */
   readonly previewConfig?: ProjectConfig;
+  /** Internal upgrade preparation retains exact before/after guidance for recovery. */
+  readonly captureChanges?: (changes: readonly FileChange[]) => void;
+  /** Only the process owning a pending upgrade may synchronize its guidance. */
+  readonly upgrade?: boolean;
 }
 export interface SetupResult {
   readonly changed: readonly string[];
@@ -30,7 +34,7 @@ export async function synchronizeProject(
   bundle: ReferenceBundle,
   options: SetupOptions = {},
 ): Promise<SetupResult> {
-  await assertNoOperation(project);
+  await assertNoOperation(project, options.upgrade);
   const configBytes = await readOptional(project, "mdk.config.json");
   const lockBytes = await readOptional(project, "mdk.lock.json");
   const previous = lockBytes ? parseLock(parseJson(lockBytes, "guidance lock")) : null;
@@ -175,8 +179,10 @@ export async function synchronizeProject(
       "Conflict",
       `Guidance drift: ${changes.map((item) => item.path).join(", ")}`,
     );
+  options.captureChanges?.(changes);
   await applyChanges(project, changes, {
     dryRun: options.dryRun === true || options.check === true,
+    upgrade: options.upgrade === true,
     precondition: async () => {
       const currentConfig = await readOptional(project, "mdk.config.json");
       if (configBytes && (!currentConfig || digest(configBytes) !== digest(currentConfig)))

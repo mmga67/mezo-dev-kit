@@ -2,11 +2,21 @@ import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, readFile, rm, readdir, mkdir, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, readdir, mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildReferenceBundle, packPrivateArtifacts } from "@mezo-dev-kit/cli";
+import {
+  buildReferenceBundle,
+  bundleDigest,
+  packPrivateArtifacts,
+  parseBundle,
+  parseArtifactSet,
+  runCommand,
+  CliError,
+} from "@mezo-dev-kit/cli";
+import type { ArtifactSet, ReferenceBundle } from "@mezo-dev-kit/cli";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporary = await mkdtemp(join(tmpdir(), "mdk-packed-proof-"));
@@ -24,6 +34,146 @@ function resultData(output: string): Record<string, unknown> {
   assert.ok(typeof value === "object" && value !== null && "data" in value);
   assert.ok(typeof value.data === "object" && value.data !== null);
   return value.data as Record<string, unknown>;
+}
+
+async function qualifyUpgrade(
+  artifacts: string,
+  project: string,
+  bundle: ReferenceBundle,
+  packed: ArtifactSet,
+): Promise<void> {
+  const target = join(temporary, "upgrade-kit");
+  await cp(artifacts, target, { recursive: true });
+  const staging = join(temporary, "upgrade-package-fixtures");
+  const sha = (bytes: string | Buffer): string => createHash("sha256").update(bytes).digest("hex");
+  const core = packed.packages.find((item) => item.name === "@mezo-dev-kit/core");
+  const cli = packed.packages.find((item) => item.name === "@mezo-dev-kit/cli");
+  assert.ok(core && cli);
+  for (const [id, artifact] of [
+    ["core", core],
+    ["cli", cli],
+  ] as const) {
+    await mkdir(join(staging, id), { recursive: true });
+    await promisify(execFile)("tar", [
+      "-xzf",
+      join(target, artifact.path),
+      "-C",
+      join(staging, id),
+    ]);
+  }
+  const coreFile = join(staging, "core/package/dist/index.js");
+  const oldCore = await readFile(coreFile);
+  // Synthetic second build: keep the public version and behavior, change executable
+  // bytes and the exact declared inventory. No maintained generated output is edited.
+  const nextCore = Buffer.concat([oldCore, Buffer.from("\n// packed upgrade fixture build\n")]);
+  await writeFile(coreFile, nextCore);
+  const changed = {
+    ...bundle,
+    source: {
+      revision: "b".repeat(40),
+      inputsDigest: sha(`${bundle.source.inputsDigest}:upgrade-fixture`),
+    },
+    packages: bundle.packages.map((item) =>
+      item.name !== core.name
+        ? item
+        : {
+            ...item,
+            files: item.files.map((file) =>
+              file.path === "dist/index.js"
+                ? { ...file, digest: sha(nextCore), size: nextCore.length }
+                : file,
+            ),
+          },
+    ),
+  };
+  const nextBundle = parseBundle({ ...changed, id: bundleDigest(changed) });
+  const bundleBytes = `${JSON.stringify(nextBundle, null, 2)}\n`;
+  await writeFile(join(staging, "cli/package/dist/assets/bundle.json"), bundleBytes);
+  await writeFile(join(target, "console/assets/bundle.json"), bundleBytes);
+  for (const [id, artifact] of [
+    ["core", core],
+    ["cli", cli],
+  ] as const)
+    await promisify(execFile)("tar", [
+      "-czf",
+      join(target, artifact.path),
+      "-C",
+      join(staging, id),
+      "package",
+    ]);
+  const nextArtifacts = parseArtifactSet({
+    ...packed,
+    bundleId: nextBundle.id,
+    packages: await Promise.all(
+      packed.packages.map(async (item) => {
+        const bytes = await readFile(join(target, item.path));
+        return { ...item, digest: sha(bytes), size: bytes.length };
+      }),
+    ),
+  });
+  await writeFile(join(target, "manifest.json"), JSON.stringify(nextArtifacts, null, 2));
+  await pnpm(project, ["install", "--offline", "--ignore-scripts"]);
+  await pnpm(project, ["exec", "mdk", "init", "--set", "base", "--offline", "--json"]);
+  const beforeManifest = await readFile(join(project, "package.json"));
+  const beforeInstructions = await readFile(join(project, "AGENTS.md"));
+  const args = ["upgrade", "--artifacts", join(target, "manifest.json"), "--offline", "--json"];
+  const preview = resultData(await pnpm(project, ["exec", "mdk", ...args, "--dry-run"]));
+  assert.equal(preview.complete, false);
+  assert.deepEqual(await readFile(join(project, "package.json")), beforeManifest);
+  // Fail after a real pnpm replacement, then prove that the packed recovery path
+  // restores both old package bytes and the previous manifest/lock references.
+  await assert.rejects(
+    runCommand(args, {
+      cwd: project,
+      runPnpm: async (cwd, command) => {
+        await pnpm(cwd, command);
+        if (command[0] === "install")
+          throw new Error("injected interruption after pnpm replacement");
+      },
+    }),
+    (error: unknown) => error instanceof CliError && error.code === "RecoveryRequired",
+  );
+  assert.deepEqual(
+    await readFile(join(project, "node_modules/@mezo-dev-kit/core/dist/index.js")),
+    nextCore,
+  );
+  const restored = resultData(
+    await pnpm(project, ["exec", "mdk", "upgrade", "--rollback", "--offline", "--json"]),
+  );
+  assert.equal(restored.rolledBack, true);
+  assert.deepEqual(await readFile(join(project, "package.json")), beforeManifest);
+  assert.deepEqual(
+    await readFile(join(project, "node_modules/@mezo-dev-kit/core/dist/index.js")),
+    oldCore,
+  );
+  const upgraded = resultData(await pnpm(project, ["exec", "mdk", ...args]));
+  assert.equal(upgraded.complete, true);
+  assert.deepEqual(
+    await readFile(join(project, "node_modules/@mezo-dev-kit/core/dist/index.js")),
+    nextCore,
+  );
+  assert.deepEqual(await readFile(join(project, "AGENTS.md")), beforeInstructions);
+  assert.deepEqual(resultData(await pnpm(project, ["exec", "mdk", ...args])).changed, []);
+  // Later additions must resolve the new content-specific retained artifact paths.
+  const added = resultData(
+    await pnpm(project, [
+      "exec",
+      "mdk",
+      "add",
+      "borrowing",
+      "savings",
+      "--skill",
+      "mdk-application-architecture",
+      "--offline",
+      "--json",
+    ]),
+  );
+  assert.equal(added.kind, "batch");
+  assert.equal(added.complete, true);
+  await pnpm(project, ["check"]);
+  process.stdout.write(
+    "Packed same-version SDK/CLI upgrade, interrupted-install rollback, repeat upgrade and subsequent batch addition passed.\n",
+  );
 }
 try {
   const source = resolve(root, "packages/cli/dist/assets");
@@ -397,6 +547,7 @@ try {
   );
   assert.equal(preview.complete, false);
   assert.deepEqual(await readFile(join(project, "package.json")), beforeAdd);
+  await qualifyUpgrade(artifacts, second, bundle, packed);
   // All additions use only the application's retained artifacts and installed CLI.
   await rm(artifacts, { recursive: true });
   for (const set of bundle.sets ?? []) {

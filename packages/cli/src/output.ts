@@ -20,6 +20,24 @@ export function formatError(error: unknown): string {
 export function formatResult(args: readonly string[], result: CommandResult): string {
   if (typeof result.data === "string") return result.data;
   const data = record(result.data, "command result");
+  if (args[0] === "upgrade") {
+    if (data.rolledBack === true)
+      return "Previous MDK installation restored. Run your application's checks.";
+    return [
+      `${data.dryRun ? "Upgrade preview" : "Upgrade complete"}${typeof data.project === "string" ? `: ${data.project}` : ""}`,
+      ...(data.from && data.to
+        ? [`Current: ${jsonText(data.from).trim()}`, `Target: ${jsonText(data.to).trim()}`]
+        : []),
+      ...(Array.isArray(data.packages) ? [`Packages: ${data.packages.join(", ")}`] : []),
+      ...(Array.isArray(data.changed) ? [`${data.changed.length} planned file change(s).`] : []),
+      ...(typeof data.stage === "string"
+        ? [`Recovery: ${String(data.action)} from ${data.stage}.`]
+        : []),
+      data.dryRun
+        ? "No project files changed."
+        : "Packages and guidance verified. Run your application's tests, typecheck and build.",
+    ].join("\n");
+  }
   if (args[0] === "sets" || args[0] === "skills")
     return arrayValue(data[args[0]], "catalog")
       .map((value) => {

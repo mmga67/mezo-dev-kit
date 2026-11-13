@@ -94,6 +94,11 @@ The CLI runs as a project-local development dependency; global installation
 is optional. The [utility guide](MDK_CLI.md) owns private artifact packaging,
 installation, offline reference retrieval, updates, and recovery.
 
+For an existing independent pnpm project, use the console's **Upgrade MDK**
+action or [the upgrade command](MDK_CLI.md#upgrade-a-project) with a complete
+private kit. **Add capabilities or skills** supports multiple selections and
+one combined preview; application code and instructions remain yours.
+
 Private versions alone do not identify an exact evolving source snapshot.
 The tooling pilot checks built inventories and matching bundle identities.
 Use the references delivered with the selected artifact rather than assuming

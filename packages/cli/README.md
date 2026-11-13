@@ -39,11 +39,15 @@ Choose **Add capabilities or skills** in the console, or use:
 pnpm exec mdk sets
 pnpm exec mdk add borrowing --dry-run
 pnpm exec mdk add borrowing
+pnpm exec mdk add borrowing savings --skill mdk-application-architecture --dry-run
 pnpm exec mdk skills
 pnpm exec mdk add --skill mdk-memory-application
 ```
 
 Each set combines matching package dependencies, portable skills and references.
+The console offers checkbox selection for several sets and optional extra skills,
+followed by one combined preview and installation. Repeat `--skill` to combine
+individual skills in the command-line form.
 Generated apps retain the private artifact manifest needed for later additions.
 An existing independent app can supply `--artifacts <manifest.json>` explicitly.
 Additions preserve unrelated dependencies, custom skills, memory and existing
@@ -73,6 +77,28 @@ pnpm exec mdk docs show "guide:docs/guides/mdk_cli.md" --offline
 
 Use `mdk --help` for commands and options. The [focused tooling example](../../examples/project-tooling/README.md)
 walks through creation, diagnostics, synchronization, and retrieval.
+
+## Upgrade an application
+
+In a current checkout's `pnpm cli`, choose **Upgrade an existing project** and
+select its directory. Prepare a fresh kit from the checkout or choose a complete
+private kit, then review and apply the upgrade. In an application, **Upgrade MDK**
+in `pnpm mdk` uses the same operation. Older CLIs can be upgraded through the
+current checkout or portable kit console.
+
+```sh
+pnpm exec mdk upgrade --artifacts /path/to/new-kit/manifest.json --dry-run
+pnpm exec mdk upgrade --artifacts /path/to/new-kit/manifest.json
+pnpm exec mdk doctor
+pnpm check
+```
+
+Upgrades support independent pnpm projects and require the kit's pinned pnpm
+and `tar`. They preserve application-owned content and use a staged CLI while
+replacing dependencies. `upgrade --resume` and `upgrade --rollback` recover an
+interrupted installation; both accept `--dry-run`. Keep its `.mdk/upgrade` runner
+and backups until recovery finishes. See the [upgrade walkthrough](../../docs/guides/MDK_CLI.md#upgrade-a-project)
+for limits and recovery when the installed CLI cannot start.
 
 ## Compatibility and recovery
 

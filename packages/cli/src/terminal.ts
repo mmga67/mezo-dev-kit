@@ -6,11 +6,13 @@ import { ConsoleCancelled } from "./console-process.ts";
 export interface ConsoleChoice {
   readonly value: string;
   readonly label: string;
+  readonly disabled?: boolean;
 }
 export interface ConsoleUI {
   write(message: string): void;
   input(label: string, initial?: string): Promise<string>;
   select(label: string, choices: readonly ConsoleChoice[]): Promise<string>;
+  multiselect(label: string, choices: readonly ConsoleChoice[]): Promise<readonly string[] | null>;
 }
 
 /** Terminal ownership stays at the binary edge; workflows accept a scripted UI in tests. */
@@ -43,6 +45,96 @@ export function terminalUI(plain: boolean): ConsoleUI {
   return {
     write,
     input: ask,
+    async multiselect(label, choices) {
+      write(`\n${label}`);
+      if (!choices.length) return [];
+      if (plain) {
+        choices.forEach((choice, index) => {
+          write(`  ${index + 1}. ${choice.label}`);
+        });
+        while (true) {
+          const answer = await ask("Numbers separated by commas (empty skips; b goes back)");
+          if (answer === "b") return null;
+          if (!answer) return [];
+          const indexes = answer.split(",").map((part) => part.trim());
+          if (
+            indexes.every(
+              (part) =>
+                /^\d+$/.test(part) &&
+                choices[Number(part) - 1] &&
+                !choices[Number(part) - 1]?.disabled,
+            )
+          )
+            return [...new Set(indexes.flatMap((part) => choices[Number(part) - 1]?.value ?? []))];
+          write(
+            "Choose available numbers separated by commas. Installed items cannot be removed here.",
+          );
+        }
+      }
+      return await new Promise<readonly string[] | null>((resolve, reject) => {
+        const selected = new Set<string>();
+        let cursor = 0;
+        const count = Math.min(8, choices.length);
+        const line = (message: string): void => {
+          const width = Math.max(1, (output.columns || 80) - 1);
+          write(`${Array.from(message).slice(0, width).join("")}\u001b[K`);
+        };
+        const render = (): void => {
+          const start = Math.min(Math.max(0, cursor - count + 1), choices.length - count);
+          choices.slice(start, start + count).forEach((choice, index) => {
+            line(
+              `${start + index === cursor ? "›" : " "} [${choice.disabled ? "✓" : selected.has(choice.value) ? "x" : " "}] ${choice.label}`,
+            );
+          });
+          line(`${selected.size} selected · ${start + 1}–${start + count} of ${choices.length}`);
+          line("↑/↓ move · Space toggle · Enter continue · Esc back");
+        };
+        const wasRaw = input.isRaw;
+        const finish = (value: readonly string[] | null, cancelled = false): void => {
+          input.off("keypress", keypress);
+          input.off("end", end);
+          input.setRawMode(wasRaw);
+          input.pause();
+          if (cancelled) reject(new ConsoleCancelled());
+          else resolve(value);
+        };
+        const end = (): void => {
+          finish(null, true);
+        };
+        const keypress = (_text: string, key: Key): void => {
+          if (key.ctrl && (key.name === "c" || key.name === "d")) {
+            finish(null, true);
+            return;
+          }
+          if (key.name === "escape") {
+            finish(null);
+            return;
+          }
+          if (key.name === "return") {
+            finish([...selected]);
+            return;
+          }
+          if (key.name === "up") cursor = (cursor + choices.length - 1) % choices.length;
+          else if (key.name === "down") cursor = (cursor + 1) % choices.length;
+          else if (key.name === "space") {
+            const choice = choices[cursor];
+            if (choice && !choice.disabled) {
+              if (selected.has(choice.value)) selected.delete(choice.value);
+              else selected.add(choice.value);
+            }
+          } else return;
+          moveCursor(output, 0, -(count + 2));
+          cursorTo(output, 0);
+          render();
+        };
+        emitKeypressEvents(input);
+        input.setRawMode(true);
+        input.on("keypress", keypress);
+        input.once("end", end);
+        render();
+        input.resume();
+      });
+    },
     async select(label, choices) {
       write(`\n${label}`);
       if (plain) {

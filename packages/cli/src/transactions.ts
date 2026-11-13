@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { digest, jsonText, record, arrayValue, safePath } from "./contracts.ts";
 import { CliError, isMissing } from "./errors.ts";
 import { atomicWrite, containedPath, parseJson, readOptional, readRequired } from "./filesystem.ts";
+import { loadUpgradeState } from "./upgrade-state.ts";
 
 export interface FileChange {
   readonly path: string;
@@ -59,7 +60,21 @@ export function parseRecoveryJournal(value: unknown): Journal {
     throw new CliError("Integrity", "Duplicate journal path");
   return { formatVersion: 1, pid: obj.pid, changes };
 }
-export async function assertNoOperation(project: string): Promise<void> {
+export async function assertNoUpgrade(project: string, owned = false): Promise<void> {
+  const { lstat } = await import("node:fs/promises");
+  const info = await lstat(await containedPath(project, ".mdk/upgrade")).catch((error: unknown) => {
+    if (isMissing(error)) return null;
+    throw error;
+  });
+  if (!info) return;
+  if (owned && (await loadUpgradeState(project)).pid === process.pid) return;
+  throw new CliError(
+    "RecoveryRequired",
+    "A project upgrade is pending. Use mdk upgrade --resume or --rollback (add --dry-run to preview).",
+  );
+}
+export async function assertNoOperation(project: string, upgrade = false): Promise<void> {
+  await assertNoUpgrade(project, upgrade);
   const path = await containedPath(project, journalPath);
   // The directory itself also blocks work if a process died before its journal was written.
   const { lstat } = await import("node:fs/promises");
@@ -80,6 +95,7 @@ export async function applyChanges(
     readonly dryRun?: boolean;
     readonly precondition?: () => Promise<void>;
     readonly afterWrite?: (index: number) => Promise<void>;
+    readonly upgrade?: boolean;
   } = {},
 ): Promise<void> {
   for (const item of changes) {
@@ -89,7 +105,7 @@ export async function applyChanges(
     if (!same(await readOptional(project, item.path), item.before))
       throw new CliError("Conflict", `File changed during planning: ${item.path}`);
   }
-  await assertNoOperation(project);
+  await assertNoOperation(project, options.upgrade);
   if (options.dryRun || !changes.length) return;
   let journal: Journal = {
     formatVersion: 1,

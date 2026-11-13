@@ -2,5 +2,7 @@ node_modules/
 dist/
 coverage/
 .mdk/operation/
+.mdk/upgrade/
+.mdk/.upgrade-*/
 .mdk/memory/
 .mdk/.pending-*/

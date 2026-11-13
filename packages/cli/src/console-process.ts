@@ -6,6 +6,7 @@ export class ConsoleCancelled extends Error {
   constructor() {
     super("Console closed. Completed work has been kept.");
     this.name = "ConsoleCancelled";
+    this.name = "ConsoleCancelled";
   }
 }
 

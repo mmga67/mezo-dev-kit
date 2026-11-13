@@ -249,6 +249,50 @@ test("corrupt artifacts fail before dependency or guidance mutation", async () =
   expect(await readOptional(f.project, ".mdk/artifacts/manifest.json")).toBeNull();
 });
 
+test("multiple sets and repeated skills share one installation and preserve all selected domains", async () => {
+  const f = await fixture();
+  const context = { cwd: f.project, sourceRoot: f.source, readPnpm: f.read, runPnpm: f.run };
+  const args = [
+    "add",
+    "synthetic",
+    "memory",
+    "synthetic",
+    "--skill",
+    "mdk-memory-application",
+    "--skill",
+    "mdk-memory-application",
+    "--artifacts",
+    f.artifactPath,
+  ];
+  const preview = await runCommand([...args, "--dry-run"], context);
+  expect(preview.data).toMatchObject({
+    kind: "batch",
+    packages: [f.pkg.name],
+    domains: ["typescript", "synthetic", "memory"],
+    skills: ["mdk-memory-application"],
+  });
+  expect(f.run).not.toHaveBeenCalled();
+  expect((await runCommand(args, context)).data).toMatchObject({ complete: true });
+  expect(f.run.mock.calls.filter((call) => call[1][0] === "add")).toHaveLength(1);
+  expect(
+    await readFile(join(f.project, ".agents/skills/mdk-memory-application/SKILL.md"), "utf8"),
+  ).toBe("memory");
+});
+
+test("an invalid selection rejects the complete batch before any installation", async () => {
+  const f = await fixture();
+  await expect(
+    runCommand(["add", "synthetic", "unknown", "--artifacts", f.artifactPath], {
+      cwd: f.project,
+      sourceRoot: f.source,
+      readPnpm: f.read,
+      runPnpm: f.run,
+    }),
+  ).rejects.toMatchObject({ code: "InvalidInput" });
+  expect(f.run).not.toHaveBeenCalled();
+  expect(f.read).not.toHaveBeenCalled();
+});
+
 test("modified managed files and conflicting overrides fail before installation", async () => {
   const f = await fixture();
   await write(f.project, ".mdk/reference/references/synthetic.md", "User edit");

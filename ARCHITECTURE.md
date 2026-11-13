@@ -528,6 +528,25 @@ manager changes are retained after failure and retried explicitly; the existing
 guidance journal does not roll back package installation. Additions do not select
 SDK upgrades or write to a parent workspace.
 
+Explicit `upgrade` selects a complete private kit independently of the project's
+installed bundle. The shared command engine previews selected domains, package
+changes and managed guidance before installation. It stages the target CLI and
+its runtime outside `node_modules`, then invokes a versioned private runner.
+SDK artifacts use content-specific paths, so prior tarballs remain available.
+The `.mdk/upgrade` state retains original files, expected replacement digests,
+runner identity and installation progress. Resume and rollback check for later
+edits; rollback restores recorded files and reinstalls from the original lock.
+The ordinary guidance journal keeps its existing scope. An unrecorded lockfile
+after a hard process termination requires explicit reconciliation rather than
+guessing whether pnpm or the application changed it. Application checks remain
+separate from package/guidance verification. Upgrade does not migrate source,
+select remote releases or mutate a parent workspace.
+
+Batch `add` resolves every set and repeated `--skill` selection before mutation,
+unions the domains and installs missing packages once. Console checkbox choices
+use the same command; installed and already-included skills cannot be removed
+through the additive picker.
+
 The CLI also owns application memory search, read, save and structural validation.
 Entries reuse the provider-neutral memory shape with flat local/shared stores;
 search metadata is derived from entries. Application memory is independent of

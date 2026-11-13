@@ -104,6 +104,8 @@ live transactions.
 The CLI built check additionally generates a reference bundle under
 `packages/cli/dist/assets`, packs the prebuilt packages, and verifies an external
 consumer in a temporary directory with offline installation and retrieval.
+It also upgrades between different builds sharing one version, restores an
+interrupted real installation, and verifies batch additions after upgrading.
 It requires the local pnpm store and the current CLI distribution inputs.
 
 [test-clean-workspace.ts](test-clean-workspace.ts) backs `pnpm test:clean`.

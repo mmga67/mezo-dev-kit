@@ -17,6 +17,13 @@ Every manifest edit must update its version and add a dated entry describing
 the improvement. A task may bump the version more than once when distinct
 reviewable improvements land.
 
+## 1.5.0 — 2026-11-14
+
+- Add explicit local-kit application upgrades with a staged CLI runner, build
+  identity checks, and package-aware resume/restoration that preserves local edits.
+- Support combined capability and skill additions through one preview and
+  installation, retaining application ownership and private-distribution limits.
+
 ## 1.4.3 — 2026-11-13
 
 - Clarify that ordinary read-only questions and requested research traces do not

@@ -80,7 +80,9 @@ Installing a skill does not require adopting its suggested layout or visual styl
 Use `pnpm exec mdk sets` and `pnpm exec mdk skills` to inspect the installed
 catalog. `pnpm exec mdk add <set> --dry-run` previews matching packages,
 skills and references; `pnpm exec mdk add --skill <name> --dry-run` previews
-an individual skill and its requirements. Apply additions within the current
+an individual skill and its requirements. Combine sets in one command, such as
+`pnpm exec mdk add borrowing savings --dry-run`; repeat `--skill <name>` for
+several skills in the same plan. Apply additions within the current
 task's authorization. Installing guidance never authorizes a transaction.
 
 When prior findings can help the task, use the installed
@@ -107,6 +109,15 @@ unaffected, or hold the dependent behavior pending resolution. Managed
 references and skills change through an explicit compatible MDK update; do not
 silently alter their lock or overwrite application-owned instructions. There is
 no automatic external-change watcher implied by local retrieval.
+
+For an authorized SDK upgrade, preview
+`pnpm exec mdk upgrade --artifacts <complete-kit>/manifest.json --dry-run`,
+then apply the same command without `--dry-run`. The kit supplies the matching
+CLI, SDKs and guidance; source migrations remain application-owned. Run `mdk
+doctor` and application checks afterward. An interrupted upgrade uses
+`mdk upgrade --resume` or `--rollback`, each with a preview option. Preserve
+`.mdk/upgrade/` and later local edits until recovery finishes. Use the current
+checkout or portable kit console when the installed CLI is unavailable.
 
 For explanations, start with version-compatible MDK references and available
 canonical protocol guidance. Use existing evidence when it answers the question.

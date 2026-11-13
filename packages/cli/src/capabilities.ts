@@ -93,10 +93,21 @@ export async function addCapability(
     readonly artifacts?: string;
     readonly run?: RunPnpm;
     readonly read?: ReadPnpm;
+    /** Additional selections are resolved together before any files change. */
+    readonly sets?: readonly string[];
+    readonly skills?: readonly string[];
   } = {},
 ): Promise<AdditionResult> {
   await assertNoOperation(project);
-  const selected = selectionDomains(bundle, id, options.skill);
+  const selections = [
+    ...(id ? [{ id, skill: options.skill === true }] : []),
+    ...(options.sets ?? []).map((id) => ({ id, skill: false })),
+    ...(options.skills ?? []).map((id) => ({ id, skill: true })),
+  ];
+  if (!selections.length) throw new CliError("InvalidInput", "Select at least one set or skill");
+  const selected = [
+    ...new Set(selections.flatMap((item) => selectionDomains(bundle, item.id, item.skill))),
+  ];
   const manifestBytes = await readRequired(project, "package.json");
   const manifest = record(parseJson(manifestBytes, "application package.json"), "application");
   if (manifest.name === "mezo-dev-kit")
@@ -183,7 +194,10 @@ export async function addCapability(
       if (!artifact) throw new CliError("Incompatible", `Artifact set is missing ${expected.name}`);
       const bytes = await readRequired(dirname(path), artifact.path);
       verifyResource(bytes, artifact);
-      const target = `.mdk/artifacts/${digest(artifact.name)}.tgz`;
+      const target =
+        resolve(path) === resolve(project, ".mdk/artifacts/manifest.json")
+          ? `.mdk/artifacts/${artifact.path}`
+          : `.mdk/artifacts/${digest(artifact.name)}.tgz`;
       const existing = await readOptional(project, target);
       if (existing && digest(existing) !== artifact.digest)
         throw new CliError(
@@ -215,8 +229,8 @@ export async function addCapability(
   }
   const changedConfig = !configBytes || jsonText(current) !== jsonText(config);
   const result = {
-    selection: id,
-    kind: options.skill ? "skill" : "set",
+    selection: [...new Set(selections.map((item) => item.id))].join(", "),
+    kind: selections.length > 1 ? "batch" : selections[0]?.skill ? "skill" : "set",
     domains: config.domains,
     packages: adding,
     skills: selectionContents(bundle, selected).skills,

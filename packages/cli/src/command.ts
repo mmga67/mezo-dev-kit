@@ -7,7 +7,8 @@ import { parseJson, readOptional, readRequired } from "./filesystem.ts";
 import { inspectPackages } from "./project.ts";
 import { fetchReferences, installedBundle, loadBundle, showReference } from "./references.ts";
 import { synchronizeProject } from "./setup.ts";
-import { assertNoOperation, recoverChanges } from "./transactions.ts";
+import { assertNoOperation, assertNoUpgrade, recoverChanges } from "./transactions.ts";
+import { upgradeProject } from "./upgrade.ts";
 import { createProject } from "./create.ts";
 import { addCapability, capabilityCatalog, selectionDomains } from "./capabilities.ts";
 import type { ReadPnpm, RunPnpm } from "./console-process.ts";
@@ -42,10 +43,12 @@ mdk console                 Explicit console (--plain for numbered prompts)
 mdk init [--domains typescript,foundation] [--skills-dir .agents/skills]
 mdk init --set base          Initialize guidance for already installed packages
 mdk sets | skills           List this bundle's capability sets or portable skills
-mdk add <set>               Install matching packages, skills and references
-mdk add --skill <name>       Add one skill and its required domains
+mdk add <set> [<set> ...]    Install matching packages, skills and references together
+mdk add --skill <name>       Add skills (repeat --skill; combine with sets)
 mdk create <directory> --template typescript --artifacts <manifest.json>
 mdk sync [--locked] [--check]
+mdk upgrade --artifacts <manifest.json>  Upgrade this project from a prepared kit
+mdk upgrade --resume | --rollback       Recover an interrupted upgrade
 mdk doctor
 mdk docs search <query>
 mdk docs show <reference-id>
@@ -80,6 +83,7 @@ export async function runCommand(
     skills: [],
     add: ["skill", "artifacts", "dry-run"],
     sync: ["locked", "check", "dry-run"],
+    upgrade: ["artifacts", "resume", "rollback", "dry-run"],
     doctor: [],
     create: ["template", "artifacts", "dry-run"],
     recover: ["dry-run"],
@@ -110,7 +114,22 @@ export async function runCommand(
   };
   if (command === "recover") {
     if (subcommand) throw new CliError("InvalidInput", "recover takes no positional argument");
+    await assertNoUpgrade(project);
     return { exitCode: 0, data: await recoverChanges(project, retrieval.dryRun) };
+  }
+  if (command === "upgrade") {
+    if (subcommand) throw new CliError("InvalidInput", "upgrade takes no positional argument");
+    return {
+      exitCode: 0,
+      data: await upgradeProject(project, {
+        ...retrieval,
+        resume: values.resume === true,
+        rollback: values.rollback === true,
+        ...(values.artifacts ? { artifacts: resolve(context.cwd, values.artifacts) } : {}),
+        ...(context.runPnpm ? { run: context.runPnpm } : {}),
+        ...(context.readPnpm ? { read: context.readPnpm } : {}),
+      }),
+    };
   }
   if (command === "create") {
     if (!subcommand || rest.length || values.template !== "typescript" || !values.artifacts)
@@ -131,13 +150,14 @@ export async function runCommand(
   if (command === "sets" || command === "skills" || command === "add") {
     const bundle = await loadBundle(sourceRoot);
     if (command === "add") {
-      if (rest.length || Boolean(subcommand) === Boolean(values.skill))
-        throw new CliError("InvalidInput", "Use add <set> or add --skill <name>");
+      if (!subcommand && !values.skill?.length)
+        throw new CliError("InvalidInput", "Use add <set> [<set> ...] or add --skill <name>");
       return {
         exitCode: 0,
-        data: await addCapability(project, sourceRoot, bundle, subcommand ?? values.skill ?? "", {
+        data: await addCapability(project, sourceRoot, bundle, subcommand ?? "", {
           ...retrieval,
-          skill: values.skill !== undefined,
+          sets: rest,
+          skills: values.skill ?? [],
           ...(values.artifacts ? { artifacts: resolve(context.cwd, values.artifacts) } : {}),
           ...(context.runPnpm ? { run: context.runPnpm } : {}),
           ...(context.readPnpm ? { read: context.readPnpm } : {}),
@@ -319,12 +339,14 @@ function parseCliArguments(args: readonly string[]) {
       "dry-run": { type: "boolean" },
       locked: { type: "boolean" },
       check: { type: "boolean" },
+      resume: { type: "boolean" },
+      rollback: { type: "boolean" },
       all: { type: "boolean" },
       project: { type: "string" },
       bundle: { type: "string" },
       domains: { type: "string" },
       set: { type: "string" },
-      skill: { type: "string" },
+      skill: { type: "string", multiple: true },
       scope: { type: "string" },
       domain: { type: "string" },
       file: { type: "string" },

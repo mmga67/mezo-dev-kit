@@ -1,8 +1,8 @@
-# Mezo Development Kit — Manifest v1.4.3
+# Mezo Development Kit — Manifest v1.5.0
 
 **Status:** Accepted project baseline
 
-**Released:** 2026-11-13
+**Released:** 2026-11-14
 
 **Improvement log:** [Manifest changelog](./manifest-changelog.md)
 
@@ -493,6 +493,17 @@ private dependencies and guidance while preserving application-owned content.
 Set selection does not upgrade SDK snapshots, authorize transactions or change
 protocol support. Memory entries belong to the application and remain outside
 the guidance lock; no contributor observations are exported into new apps.
+
+An explicit project upgrade selects one complete local kit for the CLI, SDKs,
+references and skills. Preview compares build identities and selected domains;
+application source migrations remain application-owned. A staged runner survives
+replacement of the installed CLI. Upgrade recovery records package and guidance
+changes separately from ordinary guidance synchronization, preserves prior
+artifacts and refuses unrecorded edits. Recovery may reinstall dependencies;
+package installation is not an atomic filesystem transaction. Independent pnpm
+projects are supported; parent-workspace migration and automatic remote release
+selection remain outside this workflow. Additions may combine several sets and
+skills into one deduplicated plan and installation without removing selections.
 
 The guided console coordinates private artifact preparation, application setup
 and checks around the noninteractive command engine. The repository launcher

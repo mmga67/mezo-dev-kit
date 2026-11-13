@@ -70,6 +70,7 @@ browse documentation, or check your setup. Coding-agent support is optional.
 | I want to…                        | Next step                                                                                                                                        |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Use MDK in an existing app        | [Application guide](docs/guides/EXTERNAL_APPLICATIONS.md) — setup and integration                                                                |
+| Upgrade an MDK application        | [Project upgrades](docs/guides/MDK_CLI.md#upgrade-a-project) — select a project and kit, preview, apply or recover                                |
 | Learn from code examples          | [TypeScript cookbook](examples/README.md) — focused reads, calculations, and workflows                                                           |
 | Use the console or a portable kit | [CLI guide](docs/guides/MDK_CLI.md#guided-setup) — setup, menus, and recovery                                                                    |
 | Work with an AI coding agent      | [Application skills and references](docs/guides/MDK_CLI.md#how-the-agent-gets-knowledge) — give the agent context for your selected capabilities |

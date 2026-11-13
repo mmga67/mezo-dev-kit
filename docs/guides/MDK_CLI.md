@@ -125,6 +125,12 @@ A capability set groups the packages, documentation and agent skills for a task,
 such as borrowing or swaps. In your application's `pnpm mdk` menu, choose
 **Add capabilities or skills**. You can inspect the selection before applying it.
 
+Use ↑/↓ to move and Space to select several capabilities, then Enter to continue.
+The next list offers optional individual skills and marks skills already included
+by your selected capabilities. Installed items stay marked; this flow only adds.
+Review one combined plan before installation. `--plain` accepts comma-separated
+choice numbers instead of keyboard checkboxes.
+
 To do the same from the command line, run these in your application:
 
 ```sh
@@ -133,6 +139,16 @@ pnpm exec mdk add borrowing --dry-run
 pnpm exec mdk add borrowing
 pnpm check
 ```
+
+For several capabilities and optional extra skills, use one command:
+
+```sh
+pnpm exec mdk add borrowing savings swaps --skill mdk-application-architecture --dry-run
+pnpm exec mdk add borrowing savings swaps --skill mdk-application-architecture
+```
+
+Repeat `--skill <name>` to add more skills. Shared packages and domains are
+deduplicated; invalid selections reject the entire plan before installation.
 
 `sets` shows the choices available in your installed version. The preview shows
 what borrowing will add without writing files, installing packages or making
@@ -246,7 +262,9 @@ and skills, recording their identities so updates can detect local changes.
 You can commit the generated skills and references or ignore them explicitly and
 restore them with `mdk sync --locked`. The starter includes them for version
 control; MDK does not change an existing application's ignore policy. Do not
-share `.mdk/operation/`, which holds temporary update-recovery state.
+share `.mdk/operation/`, `.mdk/upgrade/` or `.mdk/.upgrade-*/`, which hold temporary
+recovery and preparation state. New starters ignore them; add these patterns to
+an older application's `.gitignore` before its first upgrade.
 
 ## Add skills and update guidance
 
@@ -269,11 +287,66 @@ configuration and managed files agree; it also reports evidence review deadlines
 Those warnings do not certify current protocol state. Use your application's
 usual checks if it does not define `pnpm check`.
 
-For an SDK upgrade, first install a matching, qualified set of SDK and CLI
-artifacts, then run the sequence above. `sync` does not choose dependency upgrades.
+For an SDK upgrade, use [Upgrade a project](#upgrade-a-project). `sync` does not choose dependency upgrades.
 Private packages can share `0.0.0-private` while containing different builds,
 so compatibility includes exact files and metadata. A mismatch stops the update
 before guidance writes.
+
+## Upgrade a project
+
+From a current MDK checkout, run `pnpm cli` and choose **Upgrade an existing
+project**. Enter the application's directory, then choose **Prepare a fresh kit
+from this MDK checkout** or select a prepared private kit. Preparing from a
+checkout uses its current contents; update the checkout to the intended revision
+first. Review the application path, old and new build identities, and package
+changes before applying.
+
+Inside a project with the new CLI, choose **Upgrade MDK** from `pnpm mdk`, or run
+`pnpm mdk upgrade` to open that flow directly. A portable kit's `node start.ts`
+also offers **Upgrade an existing project**. This external entry point works when
+an older application's CLI has no upgrade command.
+
+For an explicit upgrade, use a complete kit from [private artifact preparation](#build-private-artifacts):
+
+```sh
+pnpm exec mdk upgrade --artifacts /path/to/new-kit/manifest.json --dry-run
+pnpm exec mdk upgrade --artifacts /path/to/new-kit/manifest.json
+pnpm exec mdk doctor
+pnpm check
+```
+
+Use `--project /path/to/app` when running the current CLI from elsewhere. Upgrades
+require Node 24+, the kit's pinned pnpm, and `tar`. The application and kit must
+use the same pnpm version. This first workflow supports independent pnpm
+applications, not a package inside a parent workspace or a multi-package root.
+Use the application's usual tests, typecheck and build if it has no `check` script.
+
+The operation updates the CLI and installed SDKs together, retains selected
+domains, and synchronizes their references and skills. It preserves application
+source, existing instructions, memory, custom skills and unrelated settings.
+Changed or removed APIs may still require application code changes. The upgrade
+does not rewrite source or fetch a latest release automatically. `--offline`
+requires the application's other dependencies to be cached in pnpm.
+
+If installation stops, the console offers **Resume upgrade** or **Restore previous
+MDK installation**. Preview either recovery before applying it:
+
+```sh
+pnpm exec mdk upgrade --resume --dry-run
+pnpm exec mdk upgrade --resume
+# Or restore the previous installation:
+pnpm exec mdk upgrade --rollback --dry-run
+pnpm exec mdk upgrade --rollback
+```
+
+If the project-local CLI cannot start, select the project from the checkout or
+portable kit console. Run one recovery at a time after the previous process exits.
+Keep `.mdk/upgrade/` until recovery finishes; it contains the independent runner
+and backups. Recovery verifies recorded file contents and refuses later edits.
+A hard termination during pnpm may leave an unrecorded lockfile: preserve and
+reconcile those bytes before retrying. Restoration reinstalls dependencies and
+is not an atomic rollback of pnpm. Ordinary `mdk recover` still handles guidance
+operations; upgrade recovery coordinates that journal when necessary.
 
 ### Change the guidance selection directly
 
@@ -426,6 +499,9 @@ can keep the human-readable output.
 | `mdk sets` / `mdk skills`                                             | List available selections and current selection status                   |
 | `mdk add <set>`                                                       | Install matching packages, skills and references together                |
 | `mdk add --skill <name>`                                              | Add one portable skill and its domain requirements                       |
+| `mdk add <set> <set> --skill <name>`                                  | Combine sets and repeated skill selections in one installation           |
+| `mdk upgrade --artifacts <manifest>`                                  | Upgrade CLI, SDKs and managed guidance from a complete local kit         |
+| `mdk upgrade --resume` / `--rollback`                                 | Resume an interrupted upgrade or restore its prior installation          |
 | `mdk create <directory> --template typescript --artifacts <manifest>` | Create starter and verified artifact mapping                             |
 | `mdk sync`                                                            | Update compatible managed guidance and its lock                          |
 | `mdk sync --locked`                                                   | Restore the recorded bundle and configuration                            |

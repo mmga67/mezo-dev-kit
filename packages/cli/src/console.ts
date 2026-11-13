@@ -22,6 +22,7 @@ export interface ConsoleOptions extends CommandContext {
   readonly workspace?: string;
   readonly artifacts?: string;
   readonly offline?: boolean;
+  readonly upgrade?: boolean;
 }
 
 /** Guided local workflows share command validation, compatibility and recovery owners. */
@@ -272,11 +273,16 @@ export async function runConsole(
     );
     await show(["sync"]);
   }
-  async function addSelection(id: string, skill: boolean): Promise<void> {
+  async function addSelection(
+    id: string,
+    skill: boolean,
+    additional: readonly string[] = [],
+  ): Promise<void> {
     const retained = await readOptional(project, ".mdk/artifacts/manifest.json");
     const args = [
       "add",
-      ...(skill ? ["--skill", id] : [id]),
+      ...(id ? (skill ? ["--skill", id] : [id]) : []),
+      ...additional,
       ...(!retained && artifacts ? ["--artifacts", artifacts] : []),
     ];
     const preview = await command([...args, "--dry-run"]);
@@ -296,50 +302,89 @@ export async function runConsole(
       });
   }
   async function capabilities(): Promise<void> {
-    const kind = await ui.select("What would you like to add?", [
-      choice("sets", "Capability set (packages, skills and references)"),
-      choice("skills", "Individual skill"),
-      back,
-    ]);
-    if (kind === "back") return;
-    const data = record((await command([kind])).data, "capability catalog");
-    const items = arrayValue(data[kind], "catalog entries").map((item) => record(item, "entry"));
-    if (!items.length) {
-      ui.write(
-        "This older bundle has no capability sets. Install a matching current CLI/artifact set to use them.",
-      );
-      return;
+    const sets = arrayValue(record((await command(["sets"])).data, "catalog").sets, "sets").map(
+      (item) => record(item, "set"),
+    );
+    const skills = arrayValue(
+      record((await command(["skills"])).data, "catalog").skills,
+      "skills",
+    ).map((item) => record(item, "skill"));
+    ui.write(
+      "Capabilities include their packages, skills and references. Select several; installed items are kept.",
+    );
+    const selected = await ui.multiselect(
+      "Choose capabilities",
+      sets.map((item) => ({
+        value: textValue(item.id, "set"),
+        label: `${String(item.title)}${item.selected ? " (installed)" : ""} — ${String(item.description)}`,
+        disabled: item.selected === true,
+      })),
+    );
+    if (selected === null) return;
+    const included = new Set(
+      sets
+        .filter((item) => selected.includes(String(item.id)))
+        .flatMap((item) => arrayValue(item.skills, "skills").map(String)),
+    );
+    const extra = await ui.multiselect(
+      "Optional extra skills (Enter skips)",
+      skills.map((item) => ({
+        value: textValue(item.name, "skill"),
+        label: `${String(item.name)}${item.selected ? " (installed)" : included.has(String(item.name)) ? " (included above)" : ""}`,
+        disabled: item.selected === true || included.has(String(item.name)),
+      })),
+    );
+    if (extra === null || (!selected.length && !extra.length)) return;
+    await addSelection("", false, [...selected, ...extra.flatMap((name) => ["--skill", name])]);
+  }
+
+  async function chooseProject(): Promise<void> {
+    const target = resolve(project, await ui.input("Application directory"));
+    await assertApplicationTarget(target, workspace);
+    await readRequired(target, "package.json");
+    project = target;
+    sourceRoot = options.sourceRoot ?? fileURLToPath(new URL("./assets/", import.meta.url));
+    // Recovery must remain reachable when the installed CLI is missing or half replaced.
+    if (await readOptional(project, ".mdk/upgrade/state.json")) return;
+    const local = join(project, "node_modules/@mezo-dev-kit/cli/dist/assets");
+    const info = await lstat(local).catch((error: unknown) => {
+      if (isMissing(error)) return null;
+      throw error;
+    });
+    if (info) {
+      await loadBundle(local);
+      sourceRoot = local;
     }
-    let offset = 0;
-    while (true) {
-      const page = items.slice(offset, offset + 6);
-      const selected = await ui.select(
-        kind === "sets" ? "Choose a capability set" : "Choose a skill",
-        [
-          ...page.map((item) =>
-            choice(
-              textValue(item.id ?? item.name, "selection"),
-              `${String(item.title ?? item.name)}${item.selected ? " (selected)" : ""}`,
-            ),
-          ),
-          ...(offset + 6 < items.length ? [choice("next", "Next choices")] : []),
-          ...(offset > 0 ? [choice("previous", "Previous choices")] : []),
-          back,
-        ],
-      );
-      if (selected === "back") return;
-      if (selected === "next") {
-        offset += 6;
-        continue;
-      }
-      if (selected === "previous") {
-        offset -= 6;
-        continue;
-      }
-      const item = page.find((item) => (item.id ?? item.name) === selected);
-      if (typeof item?.description === "string") ui.write(item.description);
-      await addSelection(selected, kind === "skills");
-      return;
+  }
+
+  async function upgrade(selectProject = false): Promise<void> {
+    if (selectProject) await chooseProject();
+    await assertApplicationTarget(project, workspace);
+    if (await readOptional(project, ".mdk/upgrade/state.json")) return;
+    let targetArtifacts = artifacts;
+    if (workspace) {
+      const source = await ui.select("Upgrade from", [
+        choice("checkout", "Prepare a fresh kit from this MDK checkout"),
+        choice("kit", "Choose a prepared private kit"),
+        back,
+      ]);
+      if (source === "back") return;
+      if (source === "checkout") {
+        if (
+          !(await step("Prepare upgrade kit", async () => {
+            targetArtifacts = (await prepareWorkspace(workspace, run)).artifacts;
+          }))
+        )
+          return;
+      } else targetArtifacts = undefined;
+    }
+    targetArtifacts ??= resolve(project, await ui.input("New kit manifest.json path"));
+    const args = ["upgrade", "--artifacts", targetArtifacts];
+    await changed(args);
+    if (!(await readOptional(project, ".mdk/upgrade/state.json"))) {
+      const local = join(project, "node_modules/@mezo-dev-kit/cli/dist/assets");
+      await loadBundle(local);
+      sourceRoot = local;
     }
   }
 
@@ -348,6 +393,7 @@ export async function runConsole(
     await validateWorkspace(workspace);
     project = workspace;
   }
+  if (options.upgrade) await upgrade();
   while (true) {
     try {
       const atWorkspace =
@@ -358,6 +404,25 @@ export async function runConsole(
         (await readOptional(project, "console/private-bin.js")) !== null;
       const atLauncher = atWorkspace || atKit;
       if (!atWorkspace) await assertApplicationTarget(project, workspace);
+      if (!atLauncher && (await readOptional(project, ".mdk/upgrade/state.json"))) {
+        const action = await ui.select(`Interrupted MDK upgrade in ${project}`, [
+          choice("resume", "Resume upgrade"),
+          choice("rollback", "Restore previous MDK installation"),
+          choice("existing", "Choose another project"),
+          choice("exit", "Exit"),
+        ]);
+        if (action === "exit") return;
+        if (action === "existing") await chooseProject();
+        else {
+          await changed(["upgrade", `--${action}`]);
+          if (!(await readOptional(project, ".mdk/upgrade/state.json"))) {
+            const local = join(project, "node_modules/@mezo-dev-kit/cli/dist/assets");
+            await loadBundle(local);
+            sourceRoot = local;
+          }
+        }
+        continue;
+      }
       if (!atWorkspace && (await readOptional(project, ".mdk/operation/journal.json"))) {
         const action = await ui.select(`Interrupted guidance operation in ${project}`, [
           choice("recover", "Review recovery"),
@@ -389,6 +454,7 @@ export async function runConsole(
                 choice("memory", "Search project memory"),
                 choice("guidance", "Add reference domains (advanced)"),
                 choice("sync", "Update guidance"),
+                choice("upgrade", "Upgrade MDK"),
                 choice("prompt", "Show a starter prompt for my AI assistant"),
               ]
             : [
@@ -403,6 +469,7 @@ export async function runConsole(
                   : []),
               ]),
           choice("existing", "Choose an existing project"),
+          ...(atLauncher ? [choice("upgrade-existing", "Upgrade an existing project")] : []),
           ...(atWorkspace ? [choice("kit", "Prepare a portable private kit")] : []),
           choice("exit", "Exit"),
         ],
@@ -410,21 +477,9 @@ export async function runConsole(
       if (action === "exit") return;
       if (action === "create") await create();
       else if (action === "existing") {
-        const target = resolve(project, await ui.input("Application directory"));
-        await assertApplicationTarget(target, workspace);
-        await readRequired(target, "package.json");
-        project = target;
-        // Managing an existing project uses that project's installed CLI assets when available.
-        const local = join(project, "node_modules/@mezo-dev-kit/cli/dist/assets");
-        const localInfo = await lstat(local).catch((error: unknown) => {
-          if (isMissing(error)) return null;
-          throw error;
-        });
-        sourceRoot = options.sourceRoot ?? fileURLToPath(new URL("./assets/", import.meta.url));
-        if (localInfo) {
-          await loadBundle(local);
-          sourceRoot = local;
-        }
+        await chooseProject();
+      } else if (action === "upgrade" || action === "upgrade-existing") {
+        await upgrade(action === "upgrade-existing");
       } else if (action === "kit" && workspace) {
         const output = resolve(
           workspace,

@@ -126,10 +126,14 @@ different meaning: it identifies the contributor checkout used to build a bundle
 Interactive menus are a binary-only presentation layer. `runCommand` remains noninteractive;
 it never prompts, builds the workspace or runs application scripts. An explicit
 `add` installs qualified private dependencies with pnpm and synchronizes guidance;
-other commands do not implicitly install dependencies. The console previews and
+it accepts multiple positional set IDs and repeated `--skill` values in one
+deduplicated operation. `upgrade --artifacts <manifest>` selects a complete local
+kit and stages its target CLI outside `node_modules` before replacing dependencies
+and synchronizing guidance. Both commands receive the injectable pnpm execution
+and metadata ports. Other commands do not implicitly install dependencies. The console previews and
 confirms additions before invoking the same command.
 
-Project commands that mutate files are `init`, `create`, `add`, `sync`, `docs fetch`,
+Project commands that mutate files are `init`, `create`, `add`, `upgrade`, `sync`, `docs fetch`,
 `memory save` and `recover`. Their
 `--dry-run` path does not write or fetch. Local search/show and diagnostics do not implicitly
 download. `sync --locked --check` verifies selected guidance without changing it. Applications own

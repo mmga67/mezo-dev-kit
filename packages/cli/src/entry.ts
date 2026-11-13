@@ -17,6 +17,10 @@ export async function runTerminal(args: readonly string[], cwd: string): Promise
     process.stdin.isTTY === true && process.stdout.isTTY === true && !process.env.CI;
   const json = args.includes("--json");
   try {
+    if (interactive && args.length === 1 && args[0] === "upgrade") {
+      await runConsole({ cwd, upgrade: true }, terminalUI(process.env.TERM === "dumb"), runPnpm);
+      return 0;
+    }
     if (shouldOpenConsole(args, interactive)) {
       const parsed = parseArgs({
         args: args[0] === "console" ? [...args.slice(1)] : [...args],

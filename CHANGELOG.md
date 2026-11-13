@@ -8,6 +8,18 @@ compatibility promises. Earlier history remains available in Git.
 
 ### Added
 
+- Project upgrades from complete private kits through the MDK console and
+  `mdk upgrade`, with previews, staged CLI execution and interrupted-install
+  recovery. Capability and skill selections can be combined in a checkbox
+  picker or one `mdk add` command. See the [CLI guide](docs/guides/MDK_CLI.md#upgrade-a-project).
+
+## 2026-11-14
+
+Cumulative source changes through `25df5a9`, recorded here from the existing
+notes accumulated since the October 8 entry.
+
+### Added
+
 - Contributor context retrieval supports bounded batches, named Markdown sections
   and TypeScript symbol selection. Shared metadata and invocation-local file
   snapshots keep related evidence consistent within a batch.

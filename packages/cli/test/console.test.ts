@@ -100,6 +100,19 @@ function scripted(answers: string[], inputs: string[] = []) {
         throw new Error(`Unexpected answer ${String(value)} for ${label}`);
       return value ?? "";
     },
+    async multiselect(label, choices) {
+      const answer = answers.shift();
+      if (answer === "back") return null;
+      if (answer === undefined) throw new Error(`Missing multi-selection for ${label}`);
+      const values = answer ? answer.split(",") : [];
+      if (
+        values.some(
+          (value) => !choices.some((choice) => choice.value === value && !choice.disabled),
+        )
+      )
+        throw new Error(`Unexpected multi-selection ${answer} for ${label}`);
+      return values;
+    },
   };
   return { ui, messages };
 }
@@ -257,7 +270,7 @@ test.for(["back", "continue"])(
     await runCommand(["init"], { cwd: project, sourceRoot });
     const before = await readFile(join(project, "mdk.config.json"));
     const run = vi.fn();
-    const { ui, messages } = scripted(["capabilities", "sets", "memory", confirmation, "exit"]);
+    const { ui, messages } = scripted(["capabilities", "memory", "", confirmation, "exit"]);
     await runConsole({ cwd: project, sourceRoot }, ui, run);
     expect(run).not.toHaveBeenCalled();
     expect(messages.some((message) => message.includes("Plan: memory"))).toBe(true);
@@ -271,9 +284,9 @@ test.for(["back", "continue"])(
         await readFile(join(project, ".agents/skills/mdk-memory-application/SKILL.md"), "utf8"),
       ).toBe("memory");
       expect((await runCommand(["doctor"], { cwd: project, sourceRoot })).exitCode).toBe(0);
-      const repeated = scripted(["capabilities", "sets", "memory", "exit"]);
+      const repeated = scripted(["capabilities", "", "", "exit"]);
       await runConsole({ cwd: project, sourceRoot }, repeated.ui, run);
-      expect(repeated.messages).toContain("This selection needs no changes.");
+      expect(repeated.messages.some((message) => message.includes("Plan:"))).toBe(false);
     }
     expect(await readFile(join(project, "AGENTS.md"), "utf8")).toBe(
       "Application-owned instructions\n",
