@@ -1,8 +1,8 @@
 # Contributing to Mezo Developer Kit
 
-Thank you for helping build MDK. The project is documentation-first and still
-in bootstrap: repository rules, evidence-backed knowledge, and supported
-vertical slices are established before broad implementation.
+For your first contribution, use the [SDK development quickstart](docs/guides/SDK_DEVELOPMENT.md)
+to set up the checkout and run an offline example. For a documentation change,
+start with the [writing standard](docs/standards/documentation.md).
 
 MDK is currently an experimental GitHub source alpha. There is no npm or other
 package-registry release. Clone the repository, use its root-pinned pnpm
@@ -12,7 +12,7 @@ is licensed under the root [`MIT License`](./LICENSE).
 
 ## Start here
 
-Before non-trivial work, read:
+Before starting a non-trivial change, work through these steps.
 
 1. Confirm the task's outcome and scope.
 2. Use the [manifest](./docs/manifest) for the project baseline and

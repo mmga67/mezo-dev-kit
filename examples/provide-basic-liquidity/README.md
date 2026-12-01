@@ -1,23 +1,26 @@
 # Add and remove basic-pool liquidity
 
-Start with [addLiquidity](add.ts). Supply a [write connection](../SETUP.md),
-persisted operation ID, verified `BasicPoolKey`, token0/token1 amounts and explicit
-liquidity bounds. Pool sorting determines which asset is token0; convert each
-amount using that token's verified precision. The reader verifies the pool
-through its factory instead of trusting a supplied pool address.
+To deposit two tokens in a basic pool, first find out which one the pool calls
+`token0`. The pool sorts the pair, so the order the user picked in a form can
+differ from the order the contract expects. Use the verified pool key and
+convert each amount using that token's own precision.
 
-Each required token approval names the exact spender and amount and asks for
-consent. Prepare again after approvals, simulate the exact liquidity action,
-request consent, then reconcile actual token amounts and LP shares.
+Pass those amounts to [addLiquidity](add.ts) with a [write connection](../SETUP.md),
+a saved operation ID and the user's liquidity limits. The reader verifies the
+pool through its factory. If either token needs approval, show its exact spender
+and amount and ask for consent. After each approval, prepare the deposit again.
+Simulate the deposit, let the user review it and, after confirmation, check how
+many tokens went into the pool and how many liquidity provider (LP) shares the
+user received.
 
-[provideBasicLiquidity](workflow.ts) adds liquidity, removes half and then the
-remaining LP shares, and collects any accrued wallet fees. The caller supplies
-amounts, slippage basis points and a deadline window. This composition requires
-an initially empty LP position. It does not perform a swap just to generate fees;
-a zero fee payment is valid.
+To follow those shares back to the wallet's underlying tokens, use the
+[deposit and withdrawal example](workflow.ts). It starts with an empty LP
+position, adds liquidity, removes half the shares and then removes the rest.
+Supply both amounts, slippage in basis points and the deadline window. The
+example uses a forecast to set minimums. A later quote can change.
 
-LP principal, remaining wallet LP shares and claimable fees are different
-quantities. Fees can remain claimable after principal exit. Forecast-derived
-minimums and deadlines describe specific guarantees, not a promise that a
-future quote remains available. See the [Pools reference](../../packages/protocols/pools/REFERENCE.md)
-for current methods, units and private release scope.
+After the final withdrawal, the wallet can have zero LP shares and still be
+owed trading fees. The last step collects those fees. If no fees accrued while
+the user held shares, receiving zero is a valid result. See the [Pools
+reference](../../packages/protocols/pools/REFERENCE.md) for units, methods and
+release limits.

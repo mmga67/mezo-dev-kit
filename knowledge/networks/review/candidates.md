@@ -25,8 +25,7 @@ support status `docs-only`. They must be rechecked before release or use.
 
 ### Compatibility scope
 
-Official sources describe Mezo as fully EVM-compatible. network registry review promotes the
-narrow fact that Mezo is EVM-compatible and exposes Ethereum JSON-RPC. It does
+Official sources describe Mezo as fully EVM-compatible. The registry review established the narrower fact that Mezo is EVM-compatible and exposes Ethereum JSON-RPC. It does
 not infer support for every optional method, archive query, EIP, provider
 feature, subscription, batching behavior, or rate limit. Those capabilities
 must be tested and recorded separately when an MDK workflow requires them.
@@ -40,7 +39,7 @@ public Cosmos endpoint.
 
 ## Derived Documentation Decision
 
-network registry review deferred a second hand-maintained reference. network schema migration superseded that
-deferral with `generated/reference.md`, a deterministic projection of indexed
-canonical values and endpoint state. It remains separate from future
-`packages/chains` runtime generation and is never an independent fact owner.
+The original review deferred a second hand-maintained catalog. The migration
+later added a [generated network reference](../generated/reference.md). It reads
+the indexed network values and endpoint observations. The Chains package has
+its own generation step.

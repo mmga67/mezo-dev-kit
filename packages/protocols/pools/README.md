@@ -33,10 +33,11 @@ the [bounded BTC and MEZO pool keys](REFERENCE.md#native-btc-and-mezo-pools).
 Other pools may be readable without being writable. Payable native-value funding,
 fee-on-transfer/rebasing assets and new-pool creation remain outside this profile.
 
-Approvals are independent transactions. Token minimums and deadlines can be
-on-chain constraints; minimum LP output and fee-claim minimums are preflight
-checks. Principal, manager accounting, actual wallet transfers, fees, and native
-gas remain separate. See [execution details](REFERENCE.md) before preparing an operation.
+Each approval needs its own transaction. Depending on the operation, the
+contract can enforce token minimums and deadlines. The writer checks minimum
+LP output and fee-claim minimums before submission. After confirmation, compare
+the actual wallet transfers with the amounts the user expected. Track principal,
+manager accounting, fees and native gas separately. See [execution details](REFERENCE.md) before preparing an operation.
 
 The package is private workspace source and requires qualified protocol review before
 release. Local-fork examples retain their documented funding/gas fixtures and

@@ -15,7 +15,8 @@ Explain what is finished and what remains in a few plain sentences.
 
 ## Goal
 
-One clear outcome and why it matters to the person using the result.
+What will someone be able to do when this task is finished? Name that outcome
+and explain why it matters to them.
 
 ## Scope
 

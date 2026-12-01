@@ -8,13 +8,15 @@ within the process; a later invocation reads changed files again. `--trace` opts
 into a local event file; ordinary retrieval writes nothing.
 
 Install the root-pinned dependencies first. Most commands need only Node and
-the checkout. `abi` additionally needs the existing EVM public build:
+the checkout. To see the commands and discover available modules, run:
 
 ```sh
-pnpm --filter @mezo-dev-kit/evm build
 pnpm context --help
 pnpm context catalog
 ```
+
+Before inspecting an ABI with `pnpm context abi`, also run
+`pnpm --filter @mezo-dev-kit/evm build`.
 
 `code` and file-symbol selections use the root-pinned TypeScript compiler, loaded
 only for code navigation. The EVM package is loaded through its declared public ESM export, rather

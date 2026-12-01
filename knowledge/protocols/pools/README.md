@@ -43,8 +43,8 @@ particular block; it does not create a permanent list of valid positions.
 The SDK documentation above identifies its implemented workflows and the
 additional review required before release.
 
-No current official Quoter, a dedicated contract for requesting trade quotes,
-has been established in this module.
+For a trade estimate, start with the [Swaps SDK](../../../packages/swaps/README.md).
+The pool evidence identifies no current official Mezo Quoter contract.
 Savings, vault, and lending deposits use different accounting from trading-pool
 liquidity. The pool reference owns reserve, tick, spot-price and time-weighted
 price calculations; the Prices module explains how to interpret those values

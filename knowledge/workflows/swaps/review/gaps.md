@@ -58,10 +58,10 @@ including the independently read proxy-admin immutable. This resolves the
 original missing-compiler evidence gap. The existing private scope received
 maintainer acceptance as-is on October 7; public release remains separate.
 Writer compatibility remains an affirmative per-token check, independent of
-read-only candidate ranking. The maintained Swaps mixed-recovery example models
-separately consented basic/CL transactions with re-reconciled first-leg custody,
-durable checkpoints, realized intermediate amounts and uncertain submission
-retention. It adds no router, storage adapter or package export. The existing
+read-only candidate ranking. The [mixed-swap recovery example](../../../../packages/swaps/examples/mixed-recovery.ts)
+saves the first submission and checks the intermediate tokens received before
+preparing the second swap. If submission is uncertain, it keeps that record
+for inspection. Each swap needs its own consent. It adds no router, storage adapter or package export. The existing
 private review is accepted; publication and new capability admission remain
 separate decisions.
 

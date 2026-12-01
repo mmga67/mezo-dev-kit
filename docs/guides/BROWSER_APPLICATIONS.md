@@ -12,10 +12,10 @@ references own available operations and required inputs.
 
 ## Start with a frontend
 
-The [browser example](../../examples/browser/README.md) is a complete offline
-amount form, with labeled inputs, exact conversion, portable hashing and validation
-feedback. Build the SDK first, then run `pnpm exec vite examples/browser` from the
-repository root. Use `pnpm exec vite build examples/browser` for its production build.
+Build the SDK, then run `pnpm exec vite examples/browser` from the repository
+root. Open the local URL and enter an amount in the [offline form](../../examples/browser/README.md)
+to see exact conversion and validation feedback. The example also demonstrates
+portable hashing. To produce its production bundle, run `pnpm exec vite build examples/browser`.
 
 In an existing application, preserve its framework and tooling. MDK does not require
 React, a wallet library or Node polyfills. Use named public imports and verify the

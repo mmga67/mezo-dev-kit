@@ -35,8 +35,8 @@ policy before signing. State may still change before the transaction is included
 so those checks do not create a contract-enforced output guarantee.
 
 After inclusion, compare the actual output, fee and position changes with what
-was requested. A confirmed redemption that misses an application's output bound
-must be reported as that outcome, not automatically submitted again.
+was requested. If the received amount falls below the application’s bound, show the user
+what settled. Sending the transaction again would request another redemption.
 The SDK documentation above explains its private implementation and release
 limits. Apply the rules for the recorded contract version and use current
 inputs when preparing a transaction.

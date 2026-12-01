@@ -6,7 +6,7 @@ Use this reference to trace lock power, voting allocations and reward accounting
 
 ## Evidence coordinates
 
-This page is generated from indexed records. [Evidence, review and support](../../../README.md#evidence-review-and-support) explains the metadata below. Each section's contract version, block and review scope govern its claims; the module date does not make every observation current.
+This page is generated from indexed records. [Evidence, review and support](../../../README.md#evidence-review-and-support) explains the metadata below. Check the contract version, block and review scope in the section you use. For example, a lock balance and an emissions allocation may come from different observation blocks.
 
 - Module: `protocols/incentives`
 - Support: `none`

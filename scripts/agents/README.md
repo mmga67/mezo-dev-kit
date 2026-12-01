@@ -7,12 +7,9 @@ live in `agents/consumer/skills/`. [agents/catalog.json](../../agents/catalog.js
 selects their audience. `.agents/skills/` is generated local discovery.
 
 For ordinary knowledge and memory retrieval, start with `pnpm context --help`
-and the [offline retrieval manual](CONTEXT.md). It provides bounded queries,
-record/field selection, compact/exact search, bounded batches, section/symbol navigation,
-retained-source/ABI inspection and memory validation. Requested CLI traces are
-opt-in local artifacts with invocation identities, coverage summaries and optional
-exact-output receipts; the
-retrieval manual owns their scope.
+and the [offline retrieval manual](CONTEXT.md). Use `find` to locate a record
+and `read` to inspect its fields. The manual also covers code, ABI and memory
+lookups. If you need a saved record of a query, follow its [trace instructions](CONTEXT.md#capture-requested-cli-traces).
 
 | Script                                                           | Invocation after `node scripts/agents/`                                   | Inputs, output, and effect                                                                                                          |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

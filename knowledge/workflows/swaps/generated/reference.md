@@ -2,7 +2,7 @@
 
 > Generated from canonical `workflows/swaps` records and evidence. Do not edit manually.
 
-Use this reference to understand route encoding, approvals and settlement for basic and concentrated-liquidity (CL) swaps. For implementation, the [Swaps SDK](../../../../packages/swaps/README.md) provides private quote readers and exact-input writers. Its `/quotes` entry point contains the read-only surface.
+Use this reference to understand route encoding, approvals and settlement for basic and concentrated-liquidity (CL) swaps. For implementation, the [Swaps SDK](../../../../packages/swaps/README.md) provides private quote readers and exact-input writers. Use its `/quotes` entry point when you only need to compare estimates.
 
 ## Lifecycle
 

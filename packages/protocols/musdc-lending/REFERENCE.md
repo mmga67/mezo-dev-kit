@@ -8,9 +8,9 @@ accounting; supply shares and borrow shares use separate totals. **LLTV** is the
 loan-to-value limit used by the health calculation. A **WAD** value uses 18-decimal fixed-point
 precision.
 
-Loan amounts use six-decimal mUSDC base units and collateral amounts use 18-decimal BTC base units.
-Share counts are raw integers. The market oracle has its own scale; a display USD/BTC price cannot
-be passed directly to the health helper.
+For a loan amount of 1 mUSDC, pass `1_000_000n`. BTC collateral uses 18 decimals, and share counts
+are raw integers. For a [health calculation](#pure-functions), use the market oracle’s own scaled
+value. A USD/BTC display price uses different units.
 
 Start with `createLendingRpcReader` for a Core transport, or `createLendingReader` for custom
 transport/codec ports. See [package scope](README.md),

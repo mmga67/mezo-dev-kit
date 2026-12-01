@@ -37,7 +37,7 @@ const lines = [
   "",
   "> Generated from canonical `prices` records and evidence. Do not edit manually.",
   "",
-  "Use source class, units and observation time to decide what a price can tell you. The [Prices SDK](../../../packages/prices/README.md) implements normalization, freshness checks and a private mainnet Skip BTC/USD reader. It implements no updater or automatic fallback; each protocol retains its own oracle policy.",
+  "Before using a price, identify what produced it, how its units are scaled and when it was observed. For example, a swap quote estimates the output of a trade. A borrower’s collateral calculation uses the oracle configured by the protocol. The [Prices SDK](../../../packages/prices/README.md) implements normalization, freshness checks and a private mainnet Skip BTC/USD reader. It implements no updater or automatic fallback; each protocol retains its own oracle policy.",
   "",
   "## Lifecycle",
   "",

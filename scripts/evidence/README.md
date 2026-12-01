@@ -1,9 +1,9 @@
 # Evidence and contract-source tools
 
-[Scripts manual](../README.md) · Run from the repository root. These are
-maintainer tools; several retain inputs, dates, and source revisions from a
-specific evidence procedure. Read the selected source and owning module before
-running an importer. The mainnet oracle importer has the reviewed proposal workflow below; other tools have no shared dry-run contract.
+[Scripts manual](../README.md) · Run from the repository root. Start by deciding whether you need to collect new observations, inspect a
+saved artifact or change the maintained records. Some importers write to the
+checkout as soon as they run. Read the selected script and its owning module
+first. The mainnet oracle importer has its own proposal and review step.
 
 ## Choose the operation
 

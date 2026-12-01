@@ -31,8 +31,9 @@ application instructions remain authoritative for the example project.
 
 ## Verification
 
-Run the fixture's local checks and confirm this skill was copied unchanged
-from the selected consumer source.
+Run the fixture’s local checks. Compare the installed skill with its source
+under `agents/consumer/skills/` in the disposable repository. The files should
+match byte for byte.
 
 ## Stop conditions
 

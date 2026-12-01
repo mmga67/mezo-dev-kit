@@ -37,11 +37,9 @@ Ethereum compatibility or provider reliability; the shared
 [evidence and support guide](../../README.md#evidence-review-and-support)
 explains the review labels.
 
-Receipt inclusion, the chosen confirmation
-policy, and protocol-specific reconciliation must agree. Cross-chain delivery
-also needs destination evidence. The [execution baseline](../../../docs/manifest#shared-client-and-transaction-lifecycle)
-owns shared rules. Use the Core SDK documentation above for implemented APIs and
-their operation requirements.
+If a workflow depends on a particular RPC method, check that method on your
+chosen endpoint. Use the [execution baseline](../../../docs/manifest#shared-client-and-transaction-lifecycle)
+for the shared transaction rules and the Core SDK for the implemented APIs.
 
 ## Quick links
 

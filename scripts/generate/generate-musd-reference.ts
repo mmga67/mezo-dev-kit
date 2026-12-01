@@ -128,6 +128,7 @@ interface Configuration {
   moduleId: string;
   resourceId: string;
   title: string;
+  introduction: string;
   body: (byId: ReadonlyMap<string, JsonObject>) => string[];
 }
 
@@ -136,18 +137,24 @@ const configurations: Configuration[] = [
     moduleId: "protocols/musd",
     resourceId: "musd-reference",
     title: "MUSD system reference",
+    introduction:
+      "Use the component table to find the contract role for a part of classic MUSD, such as the StabilityPool. The [system overview](../README.md) connects those roles to borrowing, redemption and Savings.",
     body: rootBody,
   },
   {
     moduleId: "protocols/musd/borrowing",
     resourceId: "borrowing-reference",
     title: "MUSD borrowing reference",
+    introduction:
+      "Find the quantity you need in the formula table, then check its output unit before using the result. For position debt, fees and liquidation worked through in context, see the [borrowing explanation](../../../../../docs/reference/musd-borrowing.md).",
     body: borrowingBody,
   },
   {
     moduleId: "protocols/musd/redemptions",
     resourceId: "redemption-reference",
     title: "MUSD redemption reference",
+    introduction:
+      "Follow a redemption from requested MUSD to the amount filled, the BTC collateral drawn and the fee deducted. The output column identifies which asset each formula returns. The [redemption overview](../README.md) explains how the queue determines a fill.",
     body: redemptionBody,
   },
 ];
@@ -184,7 +191,7 @@ for (const configuration of configurations) {
     "",
     `# ${configuration.title}`,
     "",
-    "This is a deterministic projection of indexed canonical knowledge, not an independent authority.",
+    configuration.introduction,
     "",
     `- Module: \`${configuration.moduleId}\``,
     `- Support: \`${display(module.index.supportStatus, "module support")}\``,

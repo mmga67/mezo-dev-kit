@@ -1,11 +1,16 @@
 # Select and verify a network
 
-[selectNetwork](select-network.ts) takes an untrusted network selection and your
-application's `RpcRequest` function. `networkChoices` provides values for a picker.
-The recipe resolves registry metadata, reads the endpoint's chain ID and rejects
-a mismatch before returning the selected network.
+A user can select Mezo testnet while the app's RPC provider is connected to
+mainnet. Check that the two agree before using that provider to read a balance.
 
-Metadata identifies a chain; it does not prove that an endpoint is healthy or
-serves that chain today. URLs, credentials and provider policy come from the
-application. This recipe needs no wallet. Continue with
-[connections](../SETUP.md) or the [Chains reference](../../packages/chains/REFERENCE.md).
+Use `networkChoices` to populate the network picker. Pass the selected ID
+and your provider's request function to [selectNetwork](select-network.ts).
+The recipe looks up the network and asks the endpoint for its chain ID with
+`eth_chainId`. It returns the selected network if the IDs match. An unknown
+selection or a mismatched chain raises an error, so the app can ask the user
+to check the selection or the provider configuration.
+
+This check needs no wallet. Supply the endpoint URL, credentials and provider
+settings in your application. Continue with [application connections](../SETUP.md)
+to make a read, or see the [Chains reference](../../packages/chains/REFERENCE.md)
+for the available network metadata.

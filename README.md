@@ -1,48 +1,27 @@
 # Mezo Developer Kit
 
-**Build on Mezo. Understand its protocols. Investigate on-chain activity.**
+Mezo Developer Kit (MDK) helps you build TypeScript applications on Mezo and
+understand the protocols they use. For example, you can look up how MUSD
+borrowing works, trace the explanation to its sources, and follow a recipe
+that reads a borrowing position. You can explore the guides on your own or
+use the included skills and project memory with a coding agent.
 
-Mezo Developer Kit (MDK) connects **evidence-based Mezo knowledge, tailored agent
-skills, a project memory system, practical guides, and TypeScript packages**.
-Developers can turn protocol knowledge into applications, researchers can trace
-behavior back to its sources, and explorers can learn how Mezo works. Skills
-guide work in each domain, while memory preserves selected findings for reuse
-across sessions.
-
-MDK is especially useful alongside an AI coding agent: ask questions such as
-“How does MUSD borrowing work?” or “Which contracts and sources explain this
-behavior?” The agent can search the knowledge base, follow the evidence, and
-help turn an explanation into working code. This makes it easier to understand
-Mezo and move from questions to implementation. An agent is optional; you can
-also use the knowledge, guides, and packages directly.
-
-## What you can do
-
-- **Build applications and scripts:** read balances and positions, calculate
-  debt or yield, and compose borrowing, savings, swap, and liquidity workflows.
-- **Explore Mezo:** look up networks, deployments, contract interfaces, and
-  protocol rules alongside the sources behind them.
-- **Investigate on-chain behavior:** inspect contract source and interfaces,
-  read state at a chosen block, and scan event ranges to build reports with
-  traceable evidence.
-- **Set up a project with matching tools:** create a TypeScript app or add SDK
-  packages, documentation, and optional AI skills to an existing one.
-
-MDK is a **source alpha**: packages are not yet published to npm. Available APIs,
-required integrations, and verification limits are described in the
-[package support reference](docs/reference/sdk.md).
+<a id="what-you-can-do"></a>
 
 ## Start here
 
-| I am a…                | I want to…                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| Developer              | [Build an application or script](#i-want-to-build-on-mezo)                         |
-| Researcher or explorer | [Understand Mezo or investigate its behavior](#i-want-to-explore-or-research-mezo) |
-| Contributor            | [Improve MDK's code, knowledge, or documentation](#contributing)                   |
+- [Build an application or script](#i-want-to-build-on-mezo) to read balances,
+  calculate debt or yield, or work through a swap.
+- [Explore or research Mezo](#i-want-to-explore-or-research-mezo) to find a
+  contract, check a protocol rule, or investigate what happened at a particular block.
+- [Contribute to MDK](#contributing) to improve a package, guide, or protocol record.
 
 ### I want to build on Mezo
 
-For a new project, use Git, Node.js 24+, and pnpm 11.0.8:
+MDK is in source alpha. To try the packages before they are published to npm,
+start from this repository. You’ll need Git, Node.js 24+ and pnpm 11.0.8.
+For the APIs and integrations available today, see the
+[package support reference](docs/reference/sdk.md).
 
 ```sh
 git clone https://github.com/mmga67/mezo-dev-kit.git

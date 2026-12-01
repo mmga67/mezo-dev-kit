@@ -1,9 +1,10 @@
 # MDK workspace-module authoring
 
-This guide gives maintainers one TypeScript-first workflow for creating or
-changing an MDK workspace module during the GitHub source alpha. Packages are
-private repository boundaries: they are not npm releases, reserved names,
-semantic-version promises, or permission to expose a protocol writer.
+First decide [whether an existing package owns the behavior](#decide-whether-a-package-is-justified).
+If it does, follow the [existing-module workflow](#existing-module-workflow).
+For a new package, this guide walks from the first TypeScript reader to a test
+through its built exports. Workspace packages are private during the source
+alpha. Publication, compatibility and writer approval have separate review.
 
 Use the [SDK development quickstart](./SDK_DEVELOPMENT.md) first for checkout,
 toolchain setup, and a working example. The

@@ -26,9 +26,8 @@ answer different questions: how much principal the receipt represents, and how
 much yield is available to claim. The [Savings reference](generated/reference.md)
 shows the accounting and its evidence scope.
 
-Staking moves the receipt into a gauge, the rewards contract. The user still
-has a beneficial stake in that principal; adding the staked amount to the same
-receipt's former wallet balance would count it twice. Staking also affects
+When you stake a receipt, the gauge holds it for you. It still represents the
+same principal, so count it once. Staking also affects
 where yield goes, while MEZO rewards remain a separate asset and calculation.
 [Incentives](../../incentives/README.md) explains those reward and voting rules.
 

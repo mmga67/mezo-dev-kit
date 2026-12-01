@@ -1,33 +1,36 @@
 # Supply or borrow mUSDC
 
-mUSDC is the loan asset in the verified BTC/mUSDC market; it is distinct from
-MUSD. Start with [readLending](read.ts): supply Core's RPC transport, an account and a maximum
-price age in seconds. An optional block pins the read; omission selects a head. No signer or
-custom codec is needed. Inspect `supplyAssets`, `debt` and `health` separately for availability;
-known zero debt can be healthy without a price, but unknown debt is not zero. Preserve each
-amount's unit tag. See [read connections](../SETUP.md) for transport setup.
+The BTC/mUSDC market uses BTC as collateral and mUSDC as the loan asset.
+If you're looking for the MUSD stablecoin instead, see the [MUSD borrowing
+example](../borrow-musd/README.md).
 
-For a transaction, use [supplyMusdc](supply.ts) or [borrowMusdc](borrow.ts). Supply a
-[write connection](../SETUP.md), operation ID, mUSDC base units and
-`LendingBounds`. Borrowing requires sufficient existing market collateral.
-The functions retain separate approval, fresh preparation, simulation, consent
-and reconciliation steps.
+To display an account, give [readLending](read.ts) the [read transport](../SETUP.md),
+account and maximum price age in seconds. Supply a block number for a historical
+view or omit it to read the head. No wallet is needed. Check `supplyAssets`,
+`debt` and `health` individually and keep their units. An account with verified
+zero debt can be healthy even without a price. If the debt read is unavailable,
+the app cannot make that determination.
 
-[lendAndBorrowMusdc](workflow.ts) shows two advanced paths for an empty position.
-The supplier deposits assets and later withdraws the actual resulting supply
-shares. The borrower supplies collateral, borrows, repays all borrow shares,
-then withdraws collateral. Supply shares, borrow shares and collateral amounts
-are different quantities; never add or substitute them.
+For either [a supply](supply.ts) or [a loan](borrow.ts), supply a write
+connection, saved operation ID, amount in mUSDC base units and `LendingBounds`.
+A borrower must already have enough collateral in the market. Each recipe
+handles required token approvals separately and checks fresh state before
+simulating the action and asking for consent. After confirmation, check the
+resulting position and its health before continuing.
 
-The application supplies `loanAmount` in mUSDC base units and `collateralAmount`
-in the market collateral token's base units. The reader verifies market/token
-identity. Repaying all borrow shares accounts for accrued interest and upward
-asset rounding, so the wallet needs sufficient extra mUSDC. Nothing funds it.
+The [full example](workflow.ts) starts from an empty position and shows two
+ways a user can leave the market:
 
-Bounds in the advanced composition are illustrative application policy. Adapt
-asset/share caps, price age and borrow headroom to your product. Availability
-and reconciled health must be inspected before continuing. An uncertain
-submission requires observation, not a retry of the lifecycle.
+- A supplier deposits mUSDC and receives supply shares. To exit, the recipe
+  withdraws the shares actually received.
+- A borrower deposits collateral, borrows mUSDC, repays all borrow shares and
+  then withdraws the collateral. Interest and upward rounding can raise the
+  repayment above the original loan. The wallet must have enough mUSDC to cover it.
 
-See the [Lending reference](../../packages/protocols/musdc-lending/REFERENCE.md)
-for exact rounding, health, current methods and private release scope.
+Pass `loanAmount` in mUSDC base units and `collateralAmount` in the collateral
+token's base units. The reader verifies both asset identities. Supply shares,
+borrow shares and collateral measure different things. Choose the price age,
+asset and share limits, and borrowing headroom for your app. If a submission
+is uncertain, [inspect it before resuming](../SETUP.md#compose-actions-and-recover).
+The [Lending reference](../../packages/protocols/musdc-lending/REFERENCE.md)
+explains rounding, health and release limits.

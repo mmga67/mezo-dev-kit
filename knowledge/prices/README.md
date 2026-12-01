@@ -50,7 +50,7 @@ Current-state captures and historical evidence have separate scopes. The reviewe
 November 12 mainnet source/history refresh has its own seven-day review window
 and is selected by the module index. Historical testnet evidence remains overdue;
 the full module check still includes that separate scope. No support status is
-expanded. The refresh guide explains the scoped checks.
+expanded. For the checks that apply to each network, see the [oracle refresh guide](../../docs/guides/oracle-evidence-refresh.md#testnet-historical-archive-exception).
 
 MUSD and Lending own their deployed oracle policy, Pools owns DEX math, and
 Swaps owns execution quotes. A direct feed or DEX value must not silently replace

@@ -1,17 +1,18 @@
 # Institutional MUSD debt candidates
 
-## Promotion candidate
+The qualified Level 3 review covered two Enclave identities, the upgraded debt
+manager, the accounting rules and observations at the recorded blocks. It
+accepted three logical contract identities and their ABIs. The four
+implementation source bundles reproduce the corresponding executable bytecode.
 
-- The separately scoped architecture, two Enclave identities, upgraded debt
-  manager, deterministic accounting rules, and fixed-block observations
-  received qualified Level 3 review under institutional debt evidence review.
-- Three current logical Contract identities and ABI artifacts are accepted;
-  their four implementation source bundles reproduce executable bytecode.
+## What the review left open
 
-## Explicitly not promoted
-
-- No reader or writer API.
-- No timeless role, target-selector, UTXO, cap, rate, threshold, position, or
-  total value.
-- No liquidation support, combined classic/institutional TCR, product backing
-  ratio, strategy exposure, or portfolio allocation model.
+- **Application support.** That review covered the protocol evidence. For the
+  private position reader and calculations, see the [SDK package](../../../../../packages/protocols/musd-institutional-debt/README.md).
+  The review did not qualify a reader or writer for release.
+- **Changing state.** Roles, allowed targets and selectors, UTXOs, caps, rates,
+  thresholds, positions and totals all describe specific blocks. Read the
+  relevant state again before relying on it.
+- **Broader claims.** The review established no liquidation capability,
+  combined collateral ratio for classic and institutional debt, product
+  backing ratio, strategy exposure or portfolio allocation model.

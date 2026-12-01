@@ -1,24 +1,25 @@
 # USDC Lending Vault review gaps
 
-- Published audit-to-deployed-generation mapping remains unavailable and is an
-  accepted limitation of the bounded reviewed packet.
-- Broader wrapper or gauge history remains outside the bounded reviewed packet.
-- Separate implementation, simulation, security, and release review is
-  required before any public reader or writer.
+Two kinds of evidence remain missing. There is no published mapping from an
+audit to the deployed contract generation, and the reviewed history does not
+cover broader use of the wrapper or gauge. Before releasing a public reader
+or writer, the implementation, simulation and security work also needs its
+own review.
 
 ## Resolved on 2026-08-24
 
-The bounded flow packet reconstructs all three allocator changes and the empty
-sentinel event history through the module coordinate, confirms current and
-retired candidates with fixed-block reads, and reconciles a representative
-deposit/allocation plus withdrawal/deallocation through decoded calls, receipts,
-token transfers, adapter events, and adjacent archive state. Broader wrapper or
-gauge histories remain outside this bounded packet and any future operation.
+The review reconstructed all three allocator changes and the empty sentinel
+event history through the recorded block. Reads at that block identified the
+current and retired candidates. For a representative deposit and withdrawal,
+the review matched allocation and deallocation to decoded calls, receipts,
+token transfers, adapter events and state before and after the transactions.
+Those observations do not extend the wrapper or gauge history.
 
 ## Accepted on 2026-08-25
 
-Qualified Level 3 review accepted the adapter and wrapper Contract roots and
-accepted VaultV2/VaultGauge as runtime-verified protocol role candidates rather
-than Contract roots. This disposition preserves the missing-creation-input
-boundary without inventing a contract provenance class. Protocol support
-remains proposed and operation support remains none.
+Qualified review accepted the adapter and wrapper as contract registry
+identities. It also verified VaultV2 and VaultGauge in their roles at runtime.
+For those two roles, the explorer lacked the creation input needed to establish
+full contract provenance. The [candidate table](candidates.md) shows the
+different dispositions. Protocol support remains proposed and operation
+support remains none.

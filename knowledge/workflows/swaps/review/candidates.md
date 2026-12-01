@@ -1,5 +1,10 @@
 # Swap and routing candidate inventory
 
+This table records decisions made during the routing evidence review. To see
+which routes you can quote or execute with the private package today, use the
+[Swaps guide](../../../../packages/swaps/README.md). It distinguishes sequential
+mixed swaps from the supported shape of the private atomic recipe.
+
 | Candidate                                                       | Decision                            | Reason                                                                                                                                                               |
 | --------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dedicated `workflows/swaps` module                              | Accepted knowledge model            | Routing crosses pool families and consumes transaction lifecycle rules without owning pool accounting or generic execution.                                          |

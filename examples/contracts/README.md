@@ -1,19 +1,21 @@
 # Resolve a contract at a block
 
-[inspectDeployment](resolve-deployment.ts) accepts a contract ID, network ID and
-block number. It validates the ID and returns the registry's deployment and
-read ABI for that coordinate. It is an offline lookup and needs no wallet.
+To understand an old contract call, start with the block where it happened.
+A proxy can keep the same address through an upgrade even though the code
+behind it changes. Today's interface may describe a different implementation.
 
-The block matters: a proxy can use different implementation generations over
-time. Keep historical decoding at the historical coordinate. Registry metadata
-is not a fresh runtime identity check; execution readers perform the applicable
-live checks separately. Use `readAbi` for read encoding and keep ABI digest
-metadata distinct from callable entries.
+Pass the contract ID, network ID and block number to
+[inspectDeployment](resolve-deployment.ts). It checks the ID and looks up the
+deployment in the local registry. Use the returned `readAbi` to encode a
+read. The `abi` field identifies the interface by its digest. The lookup
+runs offline, so a reader preparing a live call still needs to check the
+deployed contract on the network.
 
-This recipe uses current ABI resolution and rejects older generations it cannot represent.
-For a retained older observation, use the separate
-[historical evidence API](../../packages/contracts/REFERENCE.md#historical-evidence) within its
-recorded coverage. It is not an automatic fallback or a current writer target.
+If the registry cannot supply the interface for that block, the recipe
+rejects the lookup. For older deployments, check whether the
+[historical evidence API](../../packages/contracts/REFERENCE.md#historical-evidence)
+covers the network and block you're investigating. That API is for inspecting
+recorded observations. Use the current deployment checks when preparing a write.
 
-See [coherent reads](../core/README.md) next and the
-[Contracts reference](../../packages/contracts/REFERENCE.md) for resolution errors.
+Continue with [reading two balances at one block](../core/README.md), or see
+the [Contracts reference](../../packages/contracts/REFERENCE.md) for lookup errors.

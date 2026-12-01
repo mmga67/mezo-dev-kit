@@ -14,9 +14,9 @@
   Wider reader scope requires separate evidence. Private deposit, withdrawal
   and yield-claim writers exist; their release review remains outstanding.
 
-Savings evidence review qualified review accepted the first two evidence gaps as explicit
-limitations of the bounded knowledge packet. They remain requirements only if
-a later task claims broader historical, audit, reader, or operation support.
+Qualified reviewers accepted the limits on gauge event history and the missing
+audit-to-bytecode mapping for the evidence reviewed. Broader claims about
+history, audit coverage, readers or operations need their own evidence.
 
 ## Resolved on 2026-08-24
 

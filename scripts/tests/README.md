@@ -1,7 +1,9 @@
 # Automation tests
 
 [Scripts manual](../README.md) · Run from the repository root with dependencies
-installed. The filename alone does not determine the test runner.
+installed. Use the table below to choose a test command. To run one file,
+look it up under [Vitest suites](#vitest-suites) or [standalone checks](#standalone-checks)
+to find its runner.
 
 ## Normal commands
 

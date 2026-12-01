@@ -1,12 +1,9 @@
 # Superseded v0.3 network schema notes
 
-**Status:** Superseded by the executable schemas under `schema/v1/` during
-network schema migration. Retained as review history; do not use as the current contract.
-
-The following notes describe the pre-v0.4 layout and record semantics that the
-pilot was required to preserve. Current routing comes from `index.json`, common
-structure from `knowledge/schema/v0.4/`, and domain structure from
-`schema/v1/`.
+Use the [current network index](../index.json) to find resources and the domain
+schemas under `schema/v1/`. The [common v0.4 schemas](../../schema/v0.4/)
+define their shared structure. The notes below describe the older layout and
+the network, endpoint and observation fields the migration had to preserve.
 
 ## Network Records
 

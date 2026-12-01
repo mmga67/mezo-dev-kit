@@ -16,7 +16,9 @@ const plan = planApproval({ allowance: 5n, requiredAmount: 12n }); // Synthetic 
 console.log(plan); // { kind: "reset", amount: 0n, requiredAmount: 12n }
 ```
 
-This plans a reset; it sends nothing. Use the [signer-free reader](REFERENCE.md#readerread)
+The spender already has an allowance of 5 units and needs 12. The planner tells
+you to reset the allowance to zero first. Once that transaction confirms,
+prepare the approval for 12. Use the [signer-free reader](REFERENCE.md#readerread)
 for a verified token/account/spender, or follow the
 [approval recipe](../../examples/tokens/README.md) for the explicit transaction lifecycle.
 

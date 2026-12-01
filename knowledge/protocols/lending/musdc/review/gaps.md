@@ -1,11 +1,14 @@
 # mUSDC lending review gaps
 
-- Published audit-to-deployed-generation mapping.
-- Broader position histories beyond the bounded representative collateral and
-  borrow trace when a supported reader or operation is separately scoped.
-- Separate implementation/security task before any public reader or writer.
+The qualified review accepted the BTC/mUSDC market evidence within the scope
+of the representative collateral and borrow trace. Two questions remain open.
 
-lending evidence review qualified review accepted the audit-mapping and broader-history gaps
-as explicit limitations of the bounded knowledge packet. They remain
-requirements if a later task claims audit coverage, a broader reader, or an
-operation surface.
+- **Which deployment did the audit cover?** Before claiming audit coverage,
+  match a published audit to the exact contract generation used by the market.
+- **Does the observed behavior hold across more positions?** The representative
+  trace covers the positions and blocks it records. A broader reader or
+  operation needs position histories that cover its proposed scope.
+
+A public reader or writer also needs a separate implementation and security
+review. See the [lending package](../../../../../packages/protocols/musdc-lending/README.md)
+for the private functionality available in this checkout.

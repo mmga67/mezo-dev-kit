@@ -51,9 +51,10 @@ individual skills in the command-line form.
 Generated apps retain the private artifact manifest needed for later additions.
 An existing independent app can supply `--artifacts <manifest.json>` explicitly.
 Additions preserve unrelated dependencies, custom skills, memory and existing
-instructions. Existing MDK version/override conflicts require reconciliation;
-the command never chooses an SDK upgrade. A failed package install retains its
-completed work; repeat the same addition after resolving the reported problem.
+instructions. If MDK reports a version or override conflict, resolve it before adding the set.
+To change SDK versions, use the upgrade workflow below. If installation stops
+partway through, fix the reported error and repeat the same `add` command.
+It keeps the work that already succeeded.
 
 Local memory commands and the portable skill work without the source checkout
 or an external service. See the [application memory guide](../../docs/guides/APPLICATION_MEMORY.md).

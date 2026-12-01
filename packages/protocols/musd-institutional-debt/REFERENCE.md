@@ -9,9 +9,10 @@ token to that position; its locked principal contributes collateral, while its b
 recorded **UTXO** identifies a Bitcoin transaction output, but the record alone does not prove that
 output is currently unspent.
 
-Start with `createInstitutionalReader` to read explicitly selected position IDs. Global debt comes
-from its own accumulators, so it is not the sum of the selected rows. Institutional totals are
-separate from classic borrowing’s collateral ratios, Recovery Mode and Stability Pool.
+Call `reader.read({ positionIds })` with the IDs you want to inspect. Pass an empty array if you
+only need global state. For total institutional debt, use the snapshot’s [`totals`](#global-debt-totals)
+field. Summing the position rows only covers the IDs you requested. Classic borrowing tracks its
+collateral ratios, Recovery Mode and Stability Pool separately.
 
 See [standalone application setup](../../../docs/guides/MDK_CLI.md#guided-setup), [package scope](README.md),
 [institutional knowledge](../../../knowledge/protocols/musd/institutional-debt/README.md), and
@@ -144,7 +145,7 @@ request function. The reader selects no endpoint, retry policy or wallet.
 ### `reader.read` — inspect selected positions
 
 `reader.read({positionIds, blockNumber?}): Promise<InstitutionalSnapshot>` accepts 0–16 distinct
-bytes32 position IDs. Empty IDs reads only global state. A requested subset is explicitly
+bytes32 position IDs. An empty list reads only global state. A requested subset is explicitly
 `positionCoverage: 'requested-ids-only'`; the reader does not claim to enumerate all positions.
 Global debt uses independent accumulators, not the sum of requested rows.
 

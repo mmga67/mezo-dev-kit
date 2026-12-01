@@ -5,8 +5,8 @@
   evidence coordinates; private writer implementation and release review are
   documented separately by the Pools package.
 
-- pool evidence review qualified Level 3 review accepted the module and seven CL Contract
-  identities/ABIs.
+- Qualified Level 3 review accepted the pool knowledge module and the contract
+  identities and ABIs for seven concentrated-liquidity roots.
 - No current official Mezo Quoter identity was established.
 - Dynamic pools, gauges, fee modules, liveness, reserves, positions, ownership,
   reward state, and approvals require fresh reads for current use.

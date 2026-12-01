@@ -31,8 +31,9 @@ Treat all values as fictional.
 
 ## Verification
 
-Validate the disposable catalog and compare any materialized copy byte for
-byte with this source directory.
+Validate the catalog in the disposable repository. If you installed the skill,
+compare the installed files with this contributor source directory. They should
+match byte for byte.
 
 ## Stop conditions
 

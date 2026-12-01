@@ -6,8 +6,9 @@ runtime changes. It applies the
 [testing standard](../standards/testing.md), and
 [capability maintenance rule](../../CONTRIBUTING.md#keep-capability-guidance-current).
 The [case set](../../agents/evals/contributor-capability-assessment.json)
-contains task prompts and review criteria. It is a behavioral specification;
-parsing it or checking its references does not execute an agent.
+contains prompts to give the agent and criteria to use when reviewing its
+answers. Run the same case against the baseline and revised guidance, then
+compare what the agent actually did.
 
 ## Prepare and run
 

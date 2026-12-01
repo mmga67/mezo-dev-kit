@@ -2,7 +2,7 @@
 
 > Generated from canonical `protocols/musd/savings` records and evidence. Do not edit manually.
 
-This reference describes principal receipts and separately indexed yield for the recorded Savings generation. The official product description differs; read the [source conflict and candidate generation check](../review/source-conflicts.md) before treating this historical accounting as a current product claim. The [Savings SDK](../../../../../packages/protocols/musd-savings/README.md) documents private reads, calculations and direct workflows for its recorded scope.
+To read the recorded Savings position, first identify who holds the principal receipts. Then check who receives the separately indexed yield. The official product description differs; read the [source conflict and candidate generation check](../review/source-conflicts.md) before treating this historical accounting as a current product claim. The [Savings SDK](../../../../../packages/protocols/musd-savings/README.md) documents private reads, calculations and direct workflows for its recorded scope.
 
 ## Lifecycle
 

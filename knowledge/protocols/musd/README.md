@@ -1,9 +1,8 @@
 # The MUSD system
 
-MUSD connects several activities with different accounting rules: borrowing
-against collateral, redeeming MUSD through borrower positions, earning Savings
-yield, and managing institutional debt. Understanding one activity does not mean
-its balances or rules apply to the others.
+What does a MUSD amount represent in your application? In a borrower’s trove
+it can be debt. In Savings it can be deposited principal or yield. Choose the
+activity below before interpreting the balance.
 
 This directory explains the shared terms, components, and units, then routes you
 to the activity you need. MUSD and mUSDC are different assets; the BTC/mUSDC

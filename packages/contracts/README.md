@@ -28,20 +28,18 @@ the [API reference](REFERENCE.md) explains resolution failures and historical li
 
 ## Choose a lookup
 
-`getNativeAssetProfile` also exposes the bounded BTC/MEZO native-asset candidate
-metadata described in the [reference](REFERENCE.md#getnativeassetprofile--inspect-native-asset-candidates).
-Its wrapper/source observations do not enable new pool, swap or bridge operations.
-
-`getAtomicSwapRouterProfile` supplies the narrow router provenance and ABI used
-by Swaps' [bounded atomic recipe](../swaps/REFERENCE.md#bounded-atomic-mixed-swap).
-It does not expose a generic command executor or establish current runtime identity.
-
 | Need                                            | API                                                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | A deployment and read-only ABI                  | `resolveContract`                                                                                 |
 | A curated state-changing operation              | `resolveOperation`                                                                                |
 | Expected runtime or a discovered-role interface | Runtime and interface helpers in the [API reference](REFERENCE.md#functions-and-registry-methods) |
 | Decoding at a recorded historical coordinate    | `resolveHistoricalContractEvidence`                                                               |
+
+For BTC or MEZO wrapper evidence, use [`getNativeAssetProfile`](REFERENCE.md#getnativeassetprofile--inspect-native-asset-candidates).
+It returns candidate metadata. Check operation support in Pools, Swaps or Bridges.
+For the router ABI and provenance used by the [atomic swap recipe](../swaps/REFERENCE.md#bounded-atomic-mixed-swap),
+use `getAtomicSwapRouterProfile`. The recipe still verifies the live runtime.
+The profile provides no generic command executor.
 
 The package reads generated data and makes no RPC calls. Core and protocol
 packages use the returned identities and interfaces with an explicit transport.

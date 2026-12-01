@@ -15,8 +15,9 @@ const network = getNetwork("mezo-mainnet");
 console.log(network.evmChainId, network.nativeCurrency);
 ```
 
-This returns local catalog metadata. The [network lookup example](../../examples/chains/README.md)
-adds a chain-ID check against an application-supplied endpoint. The [API reference](REFERENCE.md)
+The chain ID and currency come from the local catalog. To check whether your RPC
+endpoint serves that network, compare the ID it returns with `network.evmChainId`.
+The [network lookup example](../../examples/chains/README.md) shows that check. The [API reference](REFERENCE.md)
 explains lookup failures and the distinction between known and usable network IDs.
 
 ## What it provides

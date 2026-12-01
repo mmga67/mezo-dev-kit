@@ -114,7 +114,9 @@ database.
 
 ## Coverage and completeness
 
-Coverage is a first-class result, not inferred from the number of rows:
+An empty result can mean that the whole range contained no matching events, or
+that the provider failed before it could return any. Record what you inspected
+so the application can distinguish those cases.
 
 | State      | Meaning                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------- |
@@ -218,7 +220,7 @@ Do not normalize these into a generic transaction-hash join.
 
 ## Hosted-indexer and application-schema exclusion record
 
-indexing reconciliation review deliberately does not select or define:
+The scan and recovery contract leaves these implementation choices outside MDK’s scope.
 
 - a hosted database or indexing vendor;
 - table, column, cache-key, queue, or application API schemas;

@@ -1,42 +1,50 @@
 # MDK TypeScript application
 
-This private starter uses locally packed MDK artifacts. Keep the artifact files,
-`pnpm-lock.yaml`, `mdk.config.json`, `mdk.lock.json`, and generated guidance with
-the project so another checkout can restore the same versions.
+If guided setup just finished, run `pnpm mdk` in this directory and choose
+**Run the local demo**. The starter checks a fixture provider's chain identity
+without a network request. You can run the same demo with `pnpm start`.
+Open [src/network.ts](src/network.ts) to see where to supply your own read
+transport when you want to connect to a real provider.
 
-If the guided setup completed, run `pnpm mdk` to open this project's console.
-Choose **Run the local demo**, **Check setup**, **Browse documentation**, or
-**Add capabilities or skills**. The default set includes foundation packages,
-TypeScript/foundation skills and a project memory skill.
-The optional AI-assistant prompt is available from the same menu. No global
-MDK installation is needed. `pnpm mdk console --plain` uses numbered prompts.
+The console also offers **Check setup**, **Browse documentation**, **Add
+capabilities or skills**, and an optional AI-assistant prompt. Use
+`pnpm mdk console --plain` if you prefer numbered prompts. The base setup
+includes the foundation packages, TypeScript and foundation skills, and a
+project memory skill.
 
-For a manually created project or a restored clone, use the explicit commands:
+## Restore a cloned application
+
+Keep the packed artifacts, `pnpm-lock.yaml`, `mdk.config.json`, `mdk.lock.json`
+and generated guidance with the project. From the restored checkout, install
+the locked versions, restore the guidance and check the app:
 
 ```sh
-pnpm install
-pnpm mdk init --set base
-pnpm start
+pnpm install --frozen-lockfile
+pnpm mdk sync --locked --offline
 pnpm check
-pnpm mdk doctor --json
-pnpm mdk docs search "borrowing"
-pnpm mdk docs fetch --all --offline
-pnpm mdk sets
+```
+
+If you are initializing a new project manually with the foundation packages
+already installed, use `pnpm mdk init --set base`. To inspect an existing
+installation, run `pnpm mdk doctor --json`.
+
+## Add a capability or look up a reference
+
+Use `pnpm mdk sets` to see the choices. For example, preview what borrowing
+will add, then apply those changes if you need that capability:
+
+```sh
 pnpm mdk add borrowing --dry-run
 pnpm mdk add borrowing
 ```
 
-`src/network.ts` checks the chain identity of an injected read transport using
-the SDK. `pnpm start` runs a deterministic fixture and makes no network request.
-Select your provider and adapt the injected transport when adding real reads.
-The example does not certify current network state or prepare transactions.
+Search the local reference index with `pnpm mdk docs search "borrowing"`.
+Fetch a reference before asking an agent to read it. To fetch the complete
+local collection, run `pnpm mdk docs fetch --all --offline`. The index records
+evidence limits and identifies source artifacts that were excluded.
 
-You own `AGENTS.md` and source files. Edit them for your application. Run
-`pnpm mdk sync --dry-run` before guidance updates. Search the complete local
-reference index; explicitly fetch a resource before asking an agent to read it.
-The index retains evidence limitations and identifies excluded source artifacts.
-
-Read the installed CLI README for commands, artifact updates and recovery.
-For project memory, follow the installed `mdk-memory-application` skill or read
-`pnpm mdk docs show guide:docs/guides/application_memory.md`. Memory starts empty;
-the skill guides selective capture rather than recording conversations.
+Your app owns its source files and `AGENTS.md`. Preview updates to managed
+guidance with `pnpm mdk sync --dry-run`. For artifact updates and recovery,
+see the installed CLI README. Project memory starts empty. To save a finding
+for later work, follow the installed `mdk-memory-application` skill or run
+`pnpm mdk docs show guide:docs/guides/application_memory.md`.

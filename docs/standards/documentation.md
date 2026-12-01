@@ -396,6 +396,12 @@ owners rather than carrying forward a dated assessment.
 
 ## Review a documentation change
 
+Read the revised page from the point of view of someone who landed there
+directly. For a transaction guide, for example, follow one action and stop at
+the receipt. Can the reader tell what to check next to find out what the user
+actually received? If the page leaves that decision to guesswork, revise the
+step and walk through it again.
+
 - Can the intended reader explain the page's purpose and take its first useful step?
 - Does the explanation introduce the concepts needed for each next choice, and
   can the reader recognize success without learning unrelated implementation details?

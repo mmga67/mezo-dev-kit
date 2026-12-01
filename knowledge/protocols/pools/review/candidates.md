@@ -1,5 +1,9 @@
 # Pool and liquidity candidate inventory
 
+To find a pool, start with the reviewed factory and look up the instance.
+The table explains which roots entered the registry, which observations were
+retained and which candidates still need evidence.
+
 | Candidate | Decision | Reason |
 | --- | --- | --- |
 | Dedicated `protocols/pools` module | Promoted as accepted | Basic and CL mechanisms share pool discovery/liquidity concerns but require an owner distinct from incentives and transactions. pool evidence review received qualified acceptance. |

@@ -1,15 +1,18 @@
 # Convert form values without rounding money
 
-Read [prepareAmount](amounts.ts). It accepts address text, decimal amount text
-and the selected asset's verified decimal precision. It validates the address
-and returns integer base units, formatted display text and an RPC quantity.
-It performs no network request and needs no wallet.
+Suppose someone enters `"1.25"` for a token with six decimal places. The app
+needs the integer `1250000n` to prepare a transaction, and the user still
+needs to see a decimal amount. Once you've verified the token's precision,
+call `prepareAmount(addressText, "1.25", 6)`. The [amount helper](amounts.ts)
+validates the address and returns both the integer and the formatted text.
+You can try the conversion without a wallet or network connection.
 
-For an asset with six decimal places, `"1.25"` becomes `1250000n` base units.
-Use strings for form amounts: JavaScript floating-point arithmetic can lose
-precision. Excess fractional precision rejects instead of silently rounding.
-RPC quantities are hexadecimal integers; calldata and hashes are different
-kinds of hexadecimal data with different validation rules.
+Keep the amount as a string until conversion. Parsing it as a JavaScript
+`number` first can lose precision. If the user enters more fractional digits
+than the token supports, the function throws so the form can ask for a
+correction before any money is rounded.
 
-Read [application connections](../SETUP.md) next, or use the
-[EVM reference](../../packages/evm/REFERENCE.md) for exact validation contracts.
+If an RPC method expects a hexadecimal quantity, use the returned
+`rpcQuantity`. Calldata and hashes have their own validation rules. See the
+[EVM reference](../../packages/evm/REFERENCE.md) for those formats, or
+[connect your app](../SETUP.md) to use the amount in a recipe.

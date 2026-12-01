@@ -27,10 +27,11 @@ workflow needs no token approval.
 
 ## Output bounds and scope
 
-Minimum received amounts are checked before signing and during final simulation.
-The contract has no minimum-received argument: inclusion state can change output.
-Reconciliation reports actual amounts and `boundsSatisfied`; do not automatically
-retry a confirmed transaction that misses those bounds.
+The writer checks the minimum you want to receive before signing and again in
+the final simulation. The contract has no minimum-received argument, so the
+amount can still change before inclusion. After confirmation, show the actual
+amounts and check `boundsSatisfied`. If the user received less than requested,
+report that outcome. Resubmitting would start another redemption.
 
 This private mainnet workspace package remains proposed for protocol support and
 requires qualified review before release. Local-fork verification uses a

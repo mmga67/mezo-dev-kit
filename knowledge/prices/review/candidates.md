@@ -11,4 +11,5 @@ accepted oracle evidence review and oracle re-verification review sets cover:
 
 The acceptance preserves the exact partial/unverified explorer labels, the
 append-only Pyth implementation history, and both generations of fixed-block
-stale results. Identity is not liveness.
+stale results. Use those records to identify the contracts. To decide whether a price is
+usable, check when the feed published it and apply the age limit for your read.

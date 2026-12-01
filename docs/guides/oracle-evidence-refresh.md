@@ -1,8 +1,9 @@
 # Refresh oracle evidence
 
-Use this guide to refresh the mainnet oracle observations used by the Savings,
-mUSDC lending, and USDC Lending Vault reader slices. It covers setup from a clean MDK checkout,
-source capture, canonical import, generated files, and verification. Other
+Use this guide when the mainnet oracle observations for Savings, mUSDC lending
+or the USDC Lending Vault need renewal. To check the observations already on
+disk, [choose a verification command](#choose-the-operation). To collect new
+evidence, follow the capture, import and verification steps below. Other
 knowledge modules use their own README/index and the general
 [knowledge-authoring workflow](KNOWLEDGE_AUTHORING.md#update-an-existing-fact-manually).
 

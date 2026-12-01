@@ -1,8 +1,9 @@
 # MUSD Borrowing Candidate Inventory And Dispositions
 
-This implementation review ledger compares published prose and implementation assumptions
-with the pinned implementation. “Promote” means inclusion in proposed records
-that still require qualified Level 3 review.
+Use this table when a published borrowing example disagrees with a deployed
+contract. Each row gives the candidate claim, the evidence checked and the
+review decision. At this stage, “promote” meant adding a proposed record for
+qualified review. For a worked example, see the [refinance fee explanation](../../../../../docs/reference/musd-borrowing.md#evidence-resolution-refinance-fee).
 
 | ID | Candidate | Check | Disposition | Canonical owner / reason |
 | --- | --- | --- | --- | --- |

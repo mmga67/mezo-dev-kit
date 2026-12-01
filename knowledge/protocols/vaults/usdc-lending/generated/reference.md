@@ -19,6 +19,8 @@ Vault shares, wrapper receipts and gauge rewards represent different claims on t
 
 ## State at the evidence block
 
+Read the vault asset total first. The adapter figure tells you how much of that total was allocated at this block. Adding it to the total would count the allocation twice. To follow a depositor through the wrapper, compare vault shares, issued receipts and receipts staked in the gauge in their respective units.
+
 - Vault total assets / shares: `214046510838` / `213533948745915965719373`
 - Adapter real assets: `214046510838` (included in vault total assets)
 - Wrapper receipts: `203467332276561200733370`

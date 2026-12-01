@@ -1,16 +1,18 @@
 # Inspect an institutional MUSD position
 
-[inspect-position.ts](inspect-position.ts) contains a coherent read recipe and
-a separate repayment calculation. Supply the reader's typed registry/transport
-inputs and requested position identity to `inspectInstitutionalPosition`.
-Preserve availability, coordinate and custody information; this is a read, so
-it requires no wallet.
+If you have the ID of an institutional borrowing position, use
+[inspectInstitutionalPosition](inspect-position.ts) to look it up on Mezo
+mainnet. Supply the registry, read transport and position ID. The result
+describes the requested position at one block. Keep the block details and
+custody information with the amounts. Health can be unavailable even when
+the reader can verify collateral and debt. This lookup needs no wallet.
 
-`allocateRepayment` takes principal, total fees and payment in MUSD base units.
-It calculates allocation without submitting a repayment or assuming permission
-to use partner custody. Read the returned allocation rather than subtracting the
-whole payment from principal. Institutional positions and their fee accounting
-are distinct from classic MUSD troves.
+To see how a payment would change the debt, pass principal, total fees and
+the proposed payment to `allocateRepayment`, all in MUSD base units. Fees
+come first, so only the remainder can reduce principal. Check the returned
+allocation for a rejection such as a payment below the fees. The calculation
+runs locally and leaves the position and its custody untouched.
 
-See the [Institutional Debt reference](../../packages/protocols/musd-institutional-debt/REFERENCE.md)
-for current fields, calculations and read-only scope.
+Use the [Institutional Debt reference](../../packages/protocols/musd-institutional-debt/REFERENCE.md)
+for position fields, fee calculations and the scope of the reader. Ordinary
+MUSD borrowing positions have separate [borrowing recipes](../borrow-musd/README.md).

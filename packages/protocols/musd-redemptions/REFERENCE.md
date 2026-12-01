@@ -194,8 +194,9 @@ order; eligibility is current ICR.
 
 ### `RedemptionAmounts`
 
-`attemptedAmount`, `actualAmount`, `grossCollateral`, `collateralFee`, `netCollateral`. MUSD and BTC
-use 18-decimal base units; attempted and actual are separate.
+`attemptedAmount` is the MUSD the call tries to redeem. `actualAmount` is the MUSD it redeems,
+which can be smaller on a partial fill. On the BTC side, subtract `collateralFee` from
+`grossCollateral` to get `netCollateral`. Both assets use 18-decimal base units.
 
 ### `RedemptionLog`
 

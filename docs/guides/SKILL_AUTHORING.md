@@ -1,8 +1,10 @@
 # MDK skill authoring
 
-This guide explains how to create, update, validate, distribute, deprecate, and
-review MDK contributor and consumer skills manually or with a coding agent. It
-applies the portable source and audience model accepted in
+Start with a decision an agent regularly gets wrong or needs help making.
+[Decide whether it needs a skill](#decide-whether-the-procedure-deserves-a-skill),
+then [choose its audience](#choose-the-audience-before-writing). For an existing
+procedure, go to [Update an existing skill](#update-an-existing-skill).
+The source and distribution rules come from
 [the agent documentation baseline](../manifest#human-and-agent-documentation) and
 the [contributor workflow](../../CONTRIBUTING.md). Agent-assisted work also
 follows scoped AGENTS instructions. This guide does not establish a new

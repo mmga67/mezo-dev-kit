@@ -24,10 +24,9 @@ uses a separate veMEZO voting model for third-party incentives. Its reference
 distinguishes behavior checked on Mezo from reward destinations described in
 published guides.
 
-Finally, follow the reward from allocation to payment. A gauge is the rewards
-contract that tracks distribution and claims. An allocated weight, an amount
-available for distribution, a user's earned reward and a completed payment are
-different stages. Fees and other payments to voters also need to stay separate
+Finally, follow the reward to its recipient. A vote assigns weight. Check
+how much became available for distribution, how much the user earned and
+what they actually claimed before displaying a payment. Fees and other payments to voters also need to stay separate
 from newly issued MEZO rewards, called emissions.
 
 Claiming depends on the particular gauge and caller. For concentrated-liquidity

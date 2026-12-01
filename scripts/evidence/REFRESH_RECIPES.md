@@ -1,7 +1,8 @@
 # Bounded evidence refresh recipes
 
-Use this maintainer tool to replay an explicit set of read-only calls at a fixed
-mainnet block. It handles current Contracts generations, the public historical
+Use this tool when you have a saved observation and want to compare its result
+with the same read-only calls at a selected mainnet block. The review packet
+keeps the expected bytes and what the provider returned. It handles current Contracts generations, the public historical
 observation catalog, and accepted indexed historical incentive ABI bindings.
 It compares Native membership/minima independently of runtime identity. The output
 is a local review packet; it never renews a deadline or imports canonical evidence.

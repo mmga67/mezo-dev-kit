@@ -1,7 +1,8 @@
 # Incentive revenue and authority review
 
-Evidence dispositions accepted October 9, 2026, for the October 8 source review.
-Passive-fee settlement and current authority remain unqualified. Use the retained whitepaper for intended
+Which fees reach voters, and when can a holder count them as paid? The October 8
+review traced the branches below. Its October 9, 2026 acceptance left two questions
+open: passive-fee settlement and who can change the allocation today. Use the retained whitepaper for intended
 economics, `incentives-emissions` for its evidence-scoped executable partition,
 and `incentives-source-conflicts` for governance/rebase qualifications. The Earn
 overview snapshot is owned by resource `musd-revenue-docs-2026-10-08` in

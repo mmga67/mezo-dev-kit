@@ -1,8 +1,9 @@
 # MUSD Candidate Inventory And Dispositions
 
-This review records discrepancies and scope decisions established from pinned
-official documentation, version-matched source, deployed observations, and the
-current MDK architecture. Canonical records—not this ledger—own promoted facts.
+Start with the claim you want to check. For example, `MUSD-C012` explains why
+the reserve amount in a GasPool comment disagrees with the build it describes.
+The evidence and disposition columns show how the review resolved each claim.
+Use the [module index](../index.json) to find the maintained records.
 
 | ID | Candidate claim | Authoritative check | Disposition | Owner / reason |
 | --- | --- | --- | --- | --- |

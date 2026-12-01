@@ -1,5 +1,10 @@
 # MUSD Redemption Candidate Inventory And Dispositions
 
+Read each claim alongside its evidence result. For example, `REDEEM-C006`
+asks whether the entire requested amount is burned. The contract burns only
+the amount actually filled. That distinction matters when showing the user
+what remains in their wallet.
+
 | ID | Candidate | Evidence result | Disposition |
 | --- | --- | --- | --- |
 | REDEEM-C001 | Redemption follows lowest current collateral ratio. | Deployed traversal follows NICR-sorted tail/prev and filters current ICR below MCR; interest can make current ICR order differ. | Promote precise deployed ordering; supersede simplified prose. |

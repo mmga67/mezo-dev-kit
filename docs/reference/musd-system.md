@@ -1,41 +1,40 @@
 # Understand the MUSD system
 
-This page explains the classic MUSD debt engine, the state it accounts for,
-and how its component responsibilities fit together. Start here for the mental
-model; use the [borrowing reference](musd-borrowing.md) or
-[SDK package reference](sdk.md) when looking up rules or API calls.
-
-The explanation derives from [MUSD knowledge](../../knowledge/protocols/musd/README.md).
-[Contract knowledge](../../knowledge/contracts/README.md) owns deployments and ABIs.
+When someone borrows MUSD against BTC, the classic debt engine tracks both a
+position for that borrower and totals for the system. Those are different
+questions to ask of the contracts. Use the [borrowing reference](musd-borrowing.md)
+for the rules on opening or changing a position, and the [SDK reference](sdk.md)
+for the corresponding package APIs.
 
 ## Mental Model
 
-MUSD's classic debt engine is organized around borrower-address-keyed troves.
-BorrowerOperations orchestrates user actions, TroveManager owns position and
-redistribution state, and the pool contracts account for collateral and debt in
-their respective lifecycle states. Supporting contracts provide protocol
-prices, position ordering/hints, fixed simple-interest accrual, signature
-relaying, governance configuration, and PCV management.
+A borrower interacts with BorrowerOperations to open or adjust a position,
+called a trove. TroveManager tracks the position under the borrower's address
+and records collateral and debt redistributed among troves. The pool contracts
+account for those amounts as they move through the system. Other contracts
+provide the protocol price, maintain the ordering of positions, calculate
+simple interest, relay signatures and manage governance settings and PCV.
 
-Canonical resources in the `protocols/musd` module:
+Choose a record from the [MUSD knowledge module](../../knowledge/protocols/musd/README.md)
+according to what you need to know.
 
-- component roles and relationships: `musd-components`;
-- precise meanings of trove, principal, interest, pending rewards, ICR, NICR,
-  TCR, StabilityPool deposit, and PCV: `musd-terminology`;
-- system relationships, units, parameter ownership, and future module boundary:
-  `musd-system-model`.
+- To find which contract handles an operation, read `musd-components`.
+- To distinguish principal from interest or interpret a ratio on a trove,
+  use `musd-terminology`. It also defines StabilityPool deposits and PCV.
+- To check units, identify who controls a parameter or understand the proposed
+  SDK design, use `musd-system-model`.
 
 ## State Boundaries That Matter
 
-The classic system aggregate is narrower than “all MUSD activity.” Its tracked
-collateral and debt come from ActivePool and DefaultPool. A separate product,
-indexer aggregate, raw contract balance, market price, or analytics fallback
-must not be folded into TCR without a separately verified protocol rule.
+To calculate the system's total collateral ratio (TCR), use the collateral
+and debt accounted for by ActivePool and DefaultPool and the protocol's price.
+Adding balances from other MUSD products or using an analytics provider's
+market price can give a different answer from the contracts.
 
-A trove read also has two layers: stored active state and pending redistributed
-state. “Entire” collateral/debt includes the pending layer, and current interest
-depends on the read timestamp. Integrations should therefore preserve block and
-timestamp provenance instead of returning an unexplained decimal.
+For a single trove, the stored balance tells only part of the story. Its
+“entire” collateral and debt include pending redistribution. Interest also
+depends on the time of the read. Keep the block and timestamp with the amount
+so another reader can reproduce it.
 
 See the atomic claims `musd-accounted-not-raw-balances`,
 `musd-system-aggregate-boundary`, `musd-default-pool-redistribution`, and
@@ -47,7 +46,7 @@ The model distinguishes compile-time constants, governed state, and deployment
 bindings. Initial values in Solidity or values shown in product documentation
 must not substitute for current block-pinned reads when a parameter is mutable.
 Use stable `musd.*` contract IDs and resolve the selected network through the
-contract registry; do not copy addresses into a protocol module or guide.
+[contract registry](../../knowledge/contracts/README.md) to find the deployment and ABI.
 
 Borrowing, collateral adjustment, liquidation, and exact collateral/debt
 parameter knowledge is owned by `protocols/musd/borrowing`. Redemption

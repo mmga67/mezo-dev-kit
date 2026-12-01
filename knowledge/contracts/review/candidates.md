@@ -1,8 +1,9 @@
 # Contract Candidate And Conflict Inventory
 
-This ledger accounts for current-source leads that were not promoted. Addresses
-shown here are evidence subjects, not registry data and not an MDK support
-promise.
+Use this ledger to see which contract candidates entered the registry, which
+still need evidence and which were excluded. For an accepted deployment’s
+address and ABI, follow the [contract index](../index.json) and select the
+network and block you need.
 
 ## Promoted Scope
 

@@ -4,8 +4,10 @@
 - Status: pending review
 - Support: none
 
-The local artifact, source catalog, evidence, and record agree mechanically.
-That agreement does not make the fictional source authoritative or promote the
-record to accepted/supported knowledge. A real review would inspect source
-authority, pinned coordinates, exact evidence, lifecycle changes, validator
-coverage, generated drift, downstream consumers, and the complete diff.
+The checks found the same widget in the source artifact, catalog, evidence and
+record. Its source is fictional, so support stays `none`.
+
+For a real record, first ask who published the source and whether the evidence
+supports the claim at the recorded coordinates. Then review the complete diff,
+including lifecycle changes, validator coverage, generated output and the
+applications or packages that consume it.

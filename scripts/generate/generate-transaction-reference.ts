@@ -79,7 +79,7 @@ const output = [
   "",
   "# Transaction and RPC knowledge reference",
   "",
-  "This is a deterministic projection of indexed knowledge, not an independent authority or an accepted public API.",
+  "If a transaction has a hash or a confirmed receipt, use the [lifecycle states](#lifecycle-distinction) to see what the application still needs to check. The [protocol routing table](#protocol-routing) identifies who defines the expected outcome.",
   "",
   "- Module: `workflows/transactions`",
   `- Knowledge status: \`${display(module.index.status, "module status")}\``,

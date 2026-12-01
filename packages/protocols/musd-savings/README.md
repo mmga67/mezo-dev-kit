@@ -9,8 +9,9 @@ for a separate application, or the [SDK setup guide](../../../docs/guides/SDK_DE
 when contributing in this checkout.
 
 Start with the [signer-free principal and yield example](REFERENCE.md#example-inspect-principal-and-yield).
-It uses `createSavingsRpcReader` with an application RPC transport and preserves
-optional availability. The [Savings walkthrough](../../../examples/save-musd/README.md)
+It uses `createSavingsRpcReader` with your application’s RPC transport. If an
+optional read fails, show that field as unavailable. A missing yield value and
+a confirmed yield of zero mean different things to a depositor. The [Savings walkthrough](../../../examples/save-musd/README.md)
 then explains the separate deposit, claim, withdrawal and gauge workflows.
 
 ## What you can do

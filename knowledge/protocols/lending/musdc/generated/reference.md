@@ -20,15 +20,17 @@ This reference explains the recorded BTC/mUSDC market's shares, debt and interes
 
 ## Exact formula set
 
-- `to-shares-down`: floor(assets*(totalShares+1e6)/(totalAssets+1))
-- `to-shares-up`: ceil(assets*(totalShares+1e6)/(totalAssets+1))
-- `to-assets-down`: floor(shares*(totalAssets+1)/(totalShares+1e6))
-- `to-assets-up`: ceil(shares*(totalAssets+1)/(totalShares+1e6))
-- `interest`: compound=x*n+floor((x*n)^2/(2*WAD))+floor(floor((x*n)^2/(2*WAD))*(x*n)/(3*WAD)); interest=floor(totalBorrowAssets*compound/WAD)
-- `fee-shares`: feeAmount=floor(interest*fee/WAD); feeShares=toSharesDown(feeAmount,totalSupplyAssetsAfterInterest-feeAmount,totalSupplyShares)
-- `health`: borrowed=toAssetsUp(borrowShares,totalBorrowAssets,totalBorrowShares); maxBorrow=floor(floor(collateral*price/1e36)*lltv/WAD); healthy=maxBorrow>=borrowed
-- `liquidation-factor`: min(1.15e18,floor(WAD*WAD/(WAD-floor(cursor*(WAD-lltv)/WAD))))
-- `bad-debt`: when collateral becomes zero, remaining borrow shares convert to assets rounding up, capped by totalBorrowAssets; subtract that amount from both totalBorrowAssets and totalSupplyAssets
+To check a borrower’s health, first convert borrow shares to debt in mUSDC using the borrow totals and the upward rounding in `to-assets-up`. The `health` calculation compares that debt with the amount the collateral supports at the market oracle price. Use supply totals when working with supplier shares.
+
+- `to-shares-down`: `floor(assets*(totalShares+1e6)/(totalAssets+1))`
+- `to-shares-up`: `ceil(assets*(totalShares+1e6)/(totalAssets+1))`
+- `to-assets-down`: `floor(shares*(totalAssets+1)/(totalShares+1e6))`
+- `to-assets-up`: `ceil(shares*(totalAssets+1)/(totalShares+1e6))`
+- `interest`: `compound=x*n+floor((x*n)^2/(2*WAD))+floor(floor((x*n)^2/(2*WAD))*(x*n)/(3*WAD)); interest=floor(totalBorrowAssets*compound/WAD)`
+- `fee-shares`: `feeAmount=floor(interest*fee/WAD); feeShares=toSharesDown(feeAmount,totalSupplyAssetsAfterInterest-feeAmount,totalSupplyShares)`
+- `health`: `borrowed=toAssetsUp(borrowShares,totalBorrowAssets,totalBorrowShares); maxBorrow=floor(floor(collateral*price/1e36)*lltv/WAD); healthy=maxBorrow>=borrowed`
+- `liquidation-factor`: `min(1.15e18,floor(WAD*WAD/(WAD-floor(cursor*(WAD-lltv)/WAD))))`
+- `bad-debt`: `when collateral becomes zero, remaining borrow shares convert to assets rounding up, capped by totalBorrowAssets; subtract that amount from both totalBorrowAssets and totalSupplyAssets`
 
 ## Boundary
 

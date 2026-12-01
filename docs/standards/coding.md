@@ -31,7 +31,8 @@ invariant.
 ## Engineering outcomes
 
 MDK code MUST optimize for correctness, legible ownership, safe change, and
-composability. A good design lets a contributor answer:
+composability. When reviewing a change, pick one public operation and trace it
+through the code. You should be able to answer these questions.
 
 1. Who owns this behavior or fact?
 2. What may depend on it?

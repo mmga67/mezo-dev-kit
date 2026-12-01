@@ -1,7 +1,9 @@
 # Incentives candidate disposition
 
-The authoritative scoped inputs are the fixed-block contract graph and
-version-matched source whose executable identity is recorded under `evidence/`.
+For each claim, compare the published description with the contract graph at
+the recorded block and the source that matches that code. For example, the
+validator row explains how the deployed contract allocates by veBTC votes
+when the guide describes an equal split.
 
 | Candidate                                                          | Origin                                                                                             | Disposition                                                         | Reason                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -145,8 +145,8 @@ while a publication after the selected block is an inconsistent coordinate and t
 
 ### Understanding a Skip observation
 
-Use the normalized value only after checking the observation and normalization statuses. Invalid
-observations preserve information for diagnosis.
+Check `status` first. If it is `invalid`, inspect `normalization` for a problem with the price
+or its scale and `freshness` for a problem with its publication time.
 
 The observation retains source/feed IDs, `sourceClass: 'pushed-feed-observation'`, base/quote
 assets, provider ID, coordinate, block timestamp, resolved contract and catalog provenance, all
@@ -156,8 +156,7 @@ valid. Stale/negative/zero/missing-time observations remain inspectable with `in
 Publication time zero means missing for Skip; round identifiers are retained without inventing
 Chainlink round rules for the native interface.
 The reader permits only a positive price; the pure helper's optional zero policy does not change
-that source contract. Inspect both `normalization` and `freshness` on invalid results. A returned
-invalid observation is different from a rejected call whose required evidence could not be read.
+that source contract. If a required read fails, the call rejects before it can return an observation.
 
 Read Skip with an application-supplied Core transport and Unix observation time. This excerpt
 assumes those dependencies are configured:

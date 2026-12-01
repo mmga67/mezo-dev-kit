@@ -176,9 +176,10 @@ untested mappings require their own evidence:
   selected minima, token count, fee, and owner are now fixed-block evidence.
   A writer still requires fresh reads, complete token-specific preconditions,
   approvals/authorizations, recipient encoding, and exact-call simulation.
-- Only Ethereum USDC→Mezo and Mezo BTC→Ethereum have end-to-end completion
-  evidence. The reverse asset directions, other deployed mappings, and Bitcoin
-  target chain are not route support claims.
+- The original two-route review traced Ethereum USDC into Mezo and Mezo BTC
+  out to Ethereum. The later USDT candidate above has its own evidence and
+  review scope. These traces establish no support for the reverse directions,
+  other token mappings or delivery to Bitcoin.
 - Qualified review accepted the bounded evidence/model surface; public route,
   relayer, quote, and writer support remain separately gated.
 

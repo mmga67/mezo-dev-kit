@@ -1,33 +1,32 @@
 # Read and use the USDC lending vault
 
-Start with [readVault](read.ts). Pass a Core RPC transport, an account, a maximum
-price age in seconds, and explicit preview asset/share quantities. Assets use
-mUSDC base units; shares use raw VaultV2 shares. Zero preview quantities are
-allowed, and an optional block number pins the read. No signer is needed.
+To show what an account holds, start with [readVault](read.ts). Pass the read
+transport, account, maximum price age in seconds and the asset and share
+amounts you want to preview. Use mUSDC base units for assets and raw VaultV2
+shares for shares. Zero is a valid preview amount. Supply a block number to
+compare results at a specific block. The read needs no wallet.
 
-Inspect availability before using each snapshot group. `beneficialReceipts`
-already includes wallet receipts and account gauge stake; `receiptClaim` and
-`receiptAssets` express that same holding in shares and mUSDC. Direct wallet
-vault shares remain separate. The underlying lending position belongs to the
-adapter, and a conversion preview does not establish transaction capacity.
+Check each group's availability before displaying a balance. Direct vault
+shares in the wallet are one holding. Wrapped receipts are another.
+`beneficialReceipts` includes the receipts in the wallet and those staked in
+the gauge. `receiptClaim` and `receiptAssets` express those same receipts in
+shares and mUSDC. Adding the three values would count one holding repeatedly.
+The underlying lending position belongs to the adapter, whose assets are
+already included in the vault total.
 
-For a deposit, use [depositIntoVault](deposit.ts). Pass a [write connection](../SETUP.md),
-operation ID, mUSDC asset base units and `VaultBounds`. A deposit exchanges assets
-for vault shares; the return value contains actual reconciled assets and shares.
-Approvals and the deposit each require consent.
+To exchange mUSDC for shares, pass a [write connection](../SETUP.md), saved
+operation ID, asset amount and `VaultBounds` to [depositIntoVault](deposit.ts).
+The user reviews each required approval and the deposit separately. The recipe
+returns the assets and shares from the confirmed deposit. A preview is an
+estimate and the current `max*` getters can return zero, so neither establishes
+how much the user can deposit or withdraw.
 
-[useUsdcVault](workflow.ts) composes deposit and redemption for an initially
-empty account. Set `assets` explicitly. With `wrapAndStake`, the wrapper converts
-vault shares into receipts and stakes them; the recipe then unstakes, unwraps
-and redeems the actual wallet shares. Vault shares, wrapper receipts and gauge
-stake are separate balances.
-
-The advanced recipe derives illustrative output minimums from a forecast.
-Preview amounts can change before inclusion. Adapter assets are already
-included in vault total assets; do not count them again. Current `max*` getters
-returning zero are not useful capacity estimates. Reconciliation and
-`boundsSatisfied` describe the real outcome; a failed later action does not
-undo earlier transactions.
+The [full example](workflow.ts) starts with an empty account and an explicit
+`assets` amount. With `wrapAndStake` enabled, one transaction wraps the shares
+into receipts and stakes them. To redeem, the example sends separate transactions
+to unstake the receipts, unwrap them and redeem the resulting wallet shares. Check the
+actual outcome and `boundsSatisfied` before continuing, especially if a later
+step fails. The minimums derived from the forecast are illustrative.
 
 See the [Vault reference](../../packages/protocols/usdc-lending-vault/REFERENCE.md)
-for liquidity, wrapper yield, rounding and private release limits.
+for liquidity, wrapper yield, rounding and release limits.

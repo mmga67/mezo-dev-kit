@@ -1,10 +1,9 @@
 # Mezo troubleshooting
 
-A symptom is the starting point for a diagnosis. An empty response from a chain's
-remote procedure call (RPC) interface, for example,
-can leave a transaction's outcome unknown; it does not establish that the
-transaction never happened. A source-chain receipt likewise cannot establish
-bridge delivery on the destination.
+You query an RPC endpoint for a transaction receipt and get an empty response.
+The outcome is still unknown. A bridge transfer presents a similar question:
+a source-chain receipt tells you the first transaction was included. You still
+need destination evidence to know whether the recipient received the funds.
 
 This directory collects reproduced problems and the steps used to distinguish
 their causes. Match the network, provider, contract version, and observed symptom
@@ -15,7 +14,9 @@ before applying a recorded mitigation.
 Start with the [issue inventory](generated/reference.md#issue-inventory).
 It covers missing historical RPC data, disagreements between documentation and
 deployed contracts, and bridge receipts that do not establish delivery. Select
-the closest symptom, then check that its recorded conditions match your case.
+the closest symptom and check its conditions and review date. If the date has
+passed, reproduce the issue against the current deployment before relying on
+the recorded mitigation.
 
 Each entry explains the prerequisites, diagnostic steps, supporting evidence,
 and resulting interpretation. Follow that sequence before using its mitigation.

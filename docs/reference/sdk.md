@@ -1,8 +1,8 @@
 # SDK package reference
 
-The SDK contains private runtime packages. Use the table below to
-choose an owner, then open its reference for exact methods, types, inputs,
-errors, and examples. The separate [project utility](../../packages/cli/README.md)
+Choose the package for the operation you want to perform. Each reference
+shows the methods you can call, the values your app must supply, and how to
+interpret the result or handle an error. The runtime packages are private. The separate [project utility](../../packages/cli/README.md)
 creates applications and manages matching local guidance.
 
 ## Package selection
@@ -66,27 +66,33 @@ manifest and build instructions before changing an import.
 
 ## Integration sequence
 
-1. Parse user amounts and addresses with EVM. Keep financial amounts as bigint
-   base units, using the asset owner's precision.
-2. Resolve a network with Chains and create a Contracts registry.
-3. Supply a transport implementing the selected reader's exported port. A
-   network identity does not select an RPC URL or certify a provider.
-4. Use the existing `createSavingsRpcReader`, `createLendingRpcReader` and
-   `createVaultRpcReader` adapters for Core RPC transports, or supply the
-   lower-level reader ports for a different integration. Core leaves domain
-   decoding to the owning package.
-5. Read at an explicit block, or let the reader select one head. Keep the
-   returned network/block/hash and timestamp where present.
-6. Inspect each availability discriminant before using a value. Missing debt,
-   rewards, or prices must not become zero.
+For example, to display MUSD Savings in an app, follow the
+[account read](../../examples/save-musd/read.ts) alongside the steps below.
+The other protocol readers use the same foundations.
+
+1. Get the user's account address and validate it with EVM. When a different
+   operation also takes a token amount, convert its decimal text into bigint
+   base units using the token's verified precision.
+2. Select the Mezo network and connect your RPC provider. The network metadata
+   identifies the chain. Your app supplies the provider and builds the Core
+   transport that the reader will use.
+3. Give `createSavingsRpcReader` the network, Contracts registry and transport.
+   For an mUSDC market or vault account, use `createLendingRpcReader` or
+   `createVaultRpcReader` respectively. The protocol package handles decoding.
+   Each package reference also describes the lower-level ports for custom integrations.
+4. Read the account at a chosen block or let the reader select the head. Keep
+   the network, block number, hash and timestamp where available.
+5. Check each result's status before displaying its value. An account can have
+   a known Savings principal while its yield is unavailable. Showing zero yield
+   in that case would misstate the user's earnings.
 
 ## Cookbook recipes
 
 The [cookbook](../../examples/README.md) covers foundations, borrowing, liquidity,
 swaps, bridges, Savings, lending, vaults, CL positions, voting and redemptions.
-Start with a focused function, then follow advanced composition. Each recipe
-explains typed application inputs, consent, returned outcomes and recovery.
-There is no example console or requirement to run a financial workflow.
+Start with the function for one operation. For a longer workflow, such as a
+deposit followed by a withdrawal, the folder's guide shows what to carry from
+one transaction to the next.
 
 Contributors verify TypeScript, lint, build and imports against public exports.
 Helper tests and browser qualification remain independent checks. Compilation
@@ -94,20 +100,19 @@ and import checks do not qualify transaction behavior or refresh evidence.
 
 ## Transaction boundary
 
-Core coordinates simulation, submission intent, receipt observation, and
-reconciliation. The owning protocol defines preparation and the outcome that
-must be verified. A transaction hash alone does not establish success.
+For a [token swap](../../examples/README.md#follow-one-transaction), the swap
+package prepares the call and identifies any required approval. After an
+approval confirms it prepares the swap again. Your app shows the user the
+exact simulated call for each transaction. If they accept, the wallet can
+sign and send it. Core tracks the submission and its receipt. The swap writer
+then checks how many tokens reached the wallet and compares the amount with
+the requested minimum.
 
-Writer workflows follow preparation, any separate approval and re-preparation,
-exact-call simulation, submission, observation, and protocol reconciliation.
-Applications own consent, wallet fee policy, RPC timeouts, and durable atomic
-storage. Each package reference defines required bounds and distinguishes
-preflight checks from on-chain guarantees.
-
-Use the [transaction lifecycle](transaction-lifecycle.md) for the shared model
-and [example connections](../../examples/SETUP.md#follow-one-transaction) for
-concrete construction. Package references retain protocol verification harnesses,
-native-engine assumptions and compatibility scope.
+The wallet handles signing and fee selection. Your app supplies RPC timeouts
+and durable storage. The [connection guide](../../examples/SETUP.md#follow-one-transaction)
+shows where to supply those inputs. See the [transaction lifecycle](transaction-lifecycle.md)
+for confirmation and recovery, and each package reference for the limits
+checked in advance and the guarantees enforced on-chain.
 
 ## Maintaining the references
 

@@ -18,8 +18,9 @@ select an entry without loading its summary.
 
 Use `pnpm context find --query '<topic>' --memory-domain <domain>` for selected
 shared memory alongside canonical knowledge. Add `--local-memory` only when
-local context is relevant. `pnpm context memory-read --scope shared|local --id
-<id>` reads one indexed entry. See the [command manual](../../../scripts/agents/CONTEXT.md)
+local context is relevant. To open one indexed entry, run
+`pnpm context memory-read --scope shared --id <id>` with the entry’s ID.
+Use `--scope local` for an entry in the local index. See the [command manual](../../../scripts/agents/CONTEXT.md)
 for exact syntax, coverage and bounded output.
 
 1. Classify the task by domain.

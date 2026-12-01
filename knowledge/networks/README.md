@@ -1,10 +1,8 @@
 # Mezo networks and connections
 
-Connecting to a chain involves two choices: which network to use, and which
-provider will answer requests. A chain ID identifies the network. An RPC
-(remote procedure call) endpoint is the address an application uses to ask a
-provider for chain data or submit a transaction. Knowing the chain ID does not
-establish which requests that provider can answer.
+Choose the network first, then a provider that can answer the requests your
+application needs. A chain ID identifies the network. An RPC (remote procedure
+call) endpoint is the address your app uses to read data or submit a transaction.
 
 This directory records chain identities, published Mezo endpoints, and the
 requests used to check them. It covers Mezo Mainnet, Mezo Testnet, Ethereum

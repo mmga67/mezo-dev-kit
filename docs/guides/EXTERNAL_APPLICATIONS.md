@@ -4,9 +4,9 @@ Use MDK from an independent TypeScript application through its documented
 package entrypoints. Your application owns its source, framework, providers,
 wallet integration, storage, and configuration.
 
-MDK currently offers private workspace packages and a
-[private standalone-project tooling pilot](MDK_CLI.md). There is no public
-package-registry release or production support promise. Each
+Install matching private package artifacts with the [MDK project utility](MDK_CLI.md).
+The packages are available through this pilot and carry no public registry
+release or production support promise. Each
 [package owner](../reference/sdk.md#package-selection) defines its available
 APIs, required inputs, verification, and protocol-writer qualification.
 

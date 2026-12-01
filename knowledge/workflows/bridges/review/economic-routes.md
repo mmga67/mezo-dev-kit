@@ -1,9 +1,10 @@
 # Economic bridge and custody review
 
-Evidence dispositions accepted October 9, 2026, for the October 8 source review.
-This review describes published architecture
-and the limits of the existing deployment evidence; it does not qualify a new
-executable route. `bridge-economic-docs-2026-10-08` retains the Mezo pages at
+For new BTC deposits, the documented entry starts with tBTC on Ethereum. The
+Bitcoin wallet stage below helps explain custody and legacy deposits. The
+[November correction](#november-12-product-availability-correction) gives the
+closure date and source. The earlier October 8, 2026 review, accepted October 9,
+covers the architecture and evidence limits for the routes below. `bridge-economic-docs-2026-10-08` retains the Mezo pages at
 commit `ddbca2cd013092a4c637be69356695945e20bf8b`, with per-file hashes, and a
 dated, hashed Threshold description. `economic-relationships` references this
 review and the applicable lifecycle owners.

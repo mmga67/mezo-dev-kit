@@ -1,8 +1,9 @@
 # MUSD revenue allocation review
 
-Evidence dispositions accepted October 9, 2026, for the October 8 source review.
-The post-bootstrap destination remains unresolved; acceptance supplies no new
-current-state evidence. Resource `musd-revenue-docs-2026-10-08`
+Where do MUSD fees go after the bootstrap loan is repaid? The published guides
+name two different destinations, Savings and the StabilityPool. The October 8
+source review traced the fee flows below. Its acceptance on October 9, 2026
+left the post-repayment destination unresolved. Resource `musd-revenue-docs-2026-10-08`
 retains relevant excerpts of the official fee, architecture and Earn descriptions at commit
 `ddbca2cd013092a4c637be69356695945e20bf8b`. This review connects existing
 accounting owners and records unresolved destinations; it adds no live ratio,

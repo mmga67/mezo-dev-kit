@@ -38,10 +38,11 @@ Required read failures reject the logical read. Optional failures return
 `unavailable`; raw values remain `unknown` until the owning protocol decodes
 and validates them. Never display an unavailable value as zero.
 
-A transaction hash starts tracking. Receipt confirmation and protocol
-reconciliation establish the outcome. [Token approvals](../tokens/README.md)
-are separate transactions. Applications retain intent and submission records
-for recovery; an uncertain response is not a reason to repeat a whole workflow.
+Save the intent and submission record for each transaction, including each
+[token approval](../tokens/README.md). If the wallet or RPC connection drops,
+inspect the existing submission before retrying. When you have a hash, use it
+to find the confirmed receipt. Then use the protocol package to check whether
+the action produced the result the user agreed to.
 
 ## Scope
 

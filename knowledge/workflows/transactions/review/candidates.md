@@ -1,5 +1,10 @@
 # Transaction and RPC Candidate Dispositions
 
+This ledger explains how MDK chose its transaction and RPC requirements. To
+implement an action that needs an approval, follow the [transaction walkthrough](../../../../examples/README.md#follow-one-transaction).
+It shows when to confirm the approval, prepare the action again and ask the
+user to review the exact call.
+
 | Candidate                                                                                                 | Class                             | Disposition                                            | Reason                                                                                                                                                                                                                                                                                  |
 | --------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Explicit client dependencies and pure domain boundary                                                     | Architecture candidate            | `promoted` in the accepted manifest execution baseline | Matches the manifest and repository invariants; public API implementation remains separate.                                                                                                                                                                                             |

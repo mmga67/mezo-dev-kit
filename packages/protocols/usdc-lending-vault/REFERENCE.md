@@ -235,8 +235,10 @@ Vault assets already include adapter assets. Wallet receipts plus beneficial gau
 once; custody is not another account position. Redirected VaultV2 revenue and earned gauge-token
 rewards keep separate units.
 
-`underlyingMarket.account` is the adapter, not the depositor. Its supply position explains the
-vault's allocation; it must not be presented as the depositor's direct Morpho balance.
+When displaying a depositor’s holdings, use the wallet and gauge fields above.
+`underlyingMarket.account` identifies the adapter. Its Morpho supply position shows where the
+vault allocated assets. Counting it again as the depositor’s direct lending balance would
+overstate their holdings.
 `allocationReconciled` is available with `true` only when adapter shares/assets agree with that
 position. Missing inputs leave it unavailable; an observed disagreement rejects the snapshot.
 

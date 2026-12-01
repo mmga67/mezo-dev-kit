@@ -1,8 +1,9 @@
 # Memory lifecycle examples
 
-These synthetic JSON files demonstrate the provider-neutral memory schemas.
-They are documentation fixtures, not entries in the live shared or local memory
-stores.
+Compare the four fictional entries below to see where an observation belongs
+while it awaits verification, after review, when its decision moves into a
+canonical document, and when it becomes stale. Each example uses the same
+provider-neutral memory schemas as the live stores.
 
 | File                                                    | Store example | Status       | Purpose                                       |
 | ------------------------------------------------------- | ------------- | ------------ | --------------------------------------------- |

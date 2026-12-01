@@ -1,7 +1,8 @@
 # MDK Agent Sources
 
-This directory owns maintained agent guidance. It separates authored sources
-from the discovery directories used by particular agent runtimes.
+To change an MDK skill, edit its source under `agents/skills/` for contributors
+or `agents/consumer/skills/` for applications. After reviewing the change,
+refresh the installed copy from that source.
 
 For first-time contributor installation and later refreshes, follow the
 [contributor agent setup guide](../docs/guides/CONTRIBUTOR_AGENT_SETUP.md).

@@ -1,10 +1,10 @@
 # Set up contributor agent skills
 
-Use this guide when working on MDK or trying its workspace packages inside
-this repository. Fresh clones contain the canonical skill sources in
-`agents/skills/` and their inventory in `agents/catalog.json`. The root
-`.agents/` directory is local, Git-ignored installation output and is not
-included in the source snapshot. Package installation does not create it.
+If you want your coding agent to use MDK’s contributor skills, install them
+once in your checkout. After a branch or skill change, follow the [refresh
+procedure](#refresh-after-a-checkout-update). Git tracks the sources in
+`agents/skills/` and their catalog in `agents/catalog.json`. Installation creates
+the ignored `.agents/` directory separately from package installation.
 
 External applications use the separate
 [consumer setup](./EXTERNAL_APPLICATIONS.md); do not install contributor

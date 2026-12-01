@@ -1,9 +1,9 @@
 # Prices gaps
 
-- oracle evidence review qualified Level 3 review accepted the module review and Contract
-  roots; feed/current support remains proposed.
-- oracle re-verification qualified Level 3 review accepted the post-upgrade Pyth proxy,
-  implementation, ABI, and bounded feed evidence without promoting liveness.
+- Qualified reviewers accepted the price module and its contract roots. Current
+  feed support remains proposed.
+- After the Pyth upgrade, reviewers accepted the proxy, implementation, ABI and
+  scoped feed observations. The reads below explain why liveness remains open.
 - Both post-upgrade one-hour Pyth reads remained stale, so the evidence does
   not establish live feed support.
 - The [private Prices SDK](../../../packages/prices/README.md) implements a

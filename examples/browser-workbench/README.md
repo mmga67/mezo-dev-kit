@@ -1,9 +1,10 @@
 # Offline browser workbench
 
-Try one possible composition of an exact amount tool, account overview and
-transaction progress view. All values, accounts, chains and outcomes are synthetic.
-The example makes no RPC request, accesses no wallet and submits no transaction.
-Use individual recipes or keep your application's existing conventions.
+Switch from Alice’s account to Bob’s while a balance request is still in flight.
+The workbench lets you release Alice’s response late and see which balance
+stays on screen. You can also try exact amount entry and reload a simulated
+transaction midway through confirmation. All accounts, amounts and transactions
+are fixtures, so you can explore the behavior without a provider or wallet.
 
 ## Run it
 
@@ -21,11 +22,8 @@ pnpm exec vite build examples/browser-workbench
 pnpm exec vite preview examples/browser-workbench
 ```
 
-The app uses public EVM exports for exact values and public Core types for the
-observation adapter. The packed-consumer browser check typechecks without Node
-ambient globals or SDK source aliases; workspace typing also works before the
-first build. The existing TypeScript/Vite stack needs no framework or new
-dependencies. Styles belong to this example and are not a general UI package.
+The demo runs locally. After it opens, use the account controls to change the
+order in which requests finish.
 
 ## Try the behavior
 
@@ -54,24 +52,23 @@ and must not be used as production transaction recovery.
 
 ## Adapt a recipe
 
-| File                                 | Responsibility                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------------- |
-| [presentation.ts](presentation.ts)   | Exact disclosure, two separator policies, truncation and injected-time freshness.       |
-| [accounts.ts](accounts.ts)           | Independent source availability and obsolete-response rejection through injected reads. |
-| [storage.ts](storage.ts)             | Validated preference restoration and explicit persistence failure.                      |
-| [transaction.ts](transaction.ts)     | Public Core observation labels and a separate synthetic checkpoint codec/progression.   |
-| [wallet-resume.ts](wallet-resume.ts) | Connector-neutral resume coalescing, event invalidation and subscription cleanup.       |
-| [main.ts](main.ts)                   | Application wiring, fixture sources, URL views and native dialog behavior.              |
+| If you want to…                                                                                  | Read                                 |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Display a shortened amount while preserving the exact value and handling both decimal separators | [presentation.ts](presentation.ts)   |
+| Keep a late response for Alice from overwriting Bob's balance                                    | [accounts.ts](accounts.ts)           |
+| Restore preferences or explain why browser storage failed                                        | [storage.ts](storage.ts)             |
+| Resume the simulated transaction from its saved step                                             | [transaction.ts](transaction.ts)     |
+| Handle repeated resume events and clean up wallet subscriptions                                  | [wallet-resume.ts](wallet-resume.ts) |
+| Follow URL navigation, dialogs and fixture data into the UI                                      | [main.ts](main.ts)                   |
 
-The resume helper is tested with injected subscriptions; the page does not connect
-a real wallet. An application supplies its connector, validates its provider state
-and tests actual mobile handoff independently. Demo scenarios do not execute Core
-simulation, observation or reconciliation and establish no protocol qualification.
-
-See [application organization](../../docs/guides/APPLICATION_ARCHITECTURE.md) and
-[frontend patterns](../../docs/guides/FRONTEND_PATTERNS.md) for optional guidance.
-The [Core reference](../../packages/core/REFERENCE.md) owns real submission/recovery
-contracts; its uncertainty rules must survive any UI adaptation.
+To use the resume helper, supply a function that reads your wallet connector's
+current account and chain. Supply callbacks for when the page becomes visible
+or the wallet changes, and decide how to display the new account or a failed
+read. The helper's tests use simulated events. Test the actual wallet handoff
+on a mobile device with your connector. For real submissions and recovery, use the
+[Core reference](../../packages/core/REFERENCE.md). For organizing these
+features in your app, see [application organization](../../docs/guides/APPLICATION_ARCHITECTURE.md)
+and [frontend patterns](../../docs/guides/FRONTEND_PATTERNS.md).
 
 ## Verification
 

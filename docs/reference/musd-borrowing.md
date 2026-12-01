@@ -9,11 +9,12 @@ borrower workflows implemented in this checkout, use the
 
 ## Position and debt model
 
-A classic MUSD position is a borrower-address-keyed trove containing native BTC
-collateral, principal, materialized interest, an assigned annual interest rate,
-stake, lifecycle status, and a stored maximum borrowing capacity. A complete
-risk read must also include unmaterialized simple interest and pending
-redistributed collateral, principal, and interest.
+Look up a borrower’s address to find their position, called a trove. Its
+stored fields include the BTC collateral, principal, interest already recorded,
+assigned annual rate, stake, status and maximum borrowing capacity. To assess
+risk at a particular block, also count the simple interest accrued since the
+last update and any redistributed collateral, principal and interest still
+pending for this trove.
 
 Net debt excludes the fixed liquidation reserve. Composite debt adds that
 reserve and is used when evaluating an opening position. Interest accrues with
@@ -26,20 +27,20 @@ rules.
 
 ## Safety ratios and modes
 
-The protocol-native health value is collateral ratio: collateral multiplied by
-the protocol BTC/USD price, divided by entire debt. Individual collateral ratio
-(ICR) applies to one position; total collateral ratio (TCR) applies to the
-ActivePool plus DefaultPool system boundary. Recovery Mode is active when TCR
-is below the critical collateral ratio.
+To calculate the individual collateral ratio (ICR), value the position's
+collateral at the protocol BTC/USD price and divide by its entire debt. For
+the total collateral ratio (TCR), use collateral and debt from ActivePool and
+DefaultPool together. When TCR falls below the critical collateral ratio
+(CCR), the system enters Recovery Mode.
 
-LTV is only a reciprocal display derivation. At a 110% collateral ratio the
-floor-rounded reciprocal is about 90.91%; calling that “90%” is product
-rounding, not a protocol threshold. Do not use rounded LTV text to construct a
-write.
+To display loan-to-value (LTV), divide debt by collateral value. At a 110%
+collateral ratio the reciprocal is about 90.91%. If a UI displays “90%”,
+that rounded label cannot be used to calculate the protocol threshold.
 
-NICR is different again: it uses collateral and principal, excludes price and
-interest, and exists to order SortedTroves. Hints are therefore list-placement
-inputs, not proofs of position safety.
+The nominal collateral ratio (NICR) uses collateral and principal. It excludes
+price and interest because its job is to order the SortedTroves list. A hint
+helps the contract find a position's place in that list. Check ICR separately
+for position safety.
 
 ## Borrower operations
 
@@ -65,10 +66,10 @@ in `borrowing-parameters` are evidence snapshots, not constants for an SDK.
 
 ## Liquidation
 
-In the pinned implementation, liquidation eligibility is simply current ICR
-strictly below MCR. Equality is safe. Recovery Mode does not substitute CCR as
-the liquidation threshold and does not select a different liquidation
-algorithm.
+For the recorded implementation, a position becomes eligible for liquidation
+when its current ICR falls strictly below the minimum collateral ratio (MCR).
+At exactly MCR the position remains ineligible. Recovery Mode uses the same
+liquidation threshold and algorithm.
 
 The liquidator receives the fixed MUSD reserve plus the floor-rounded
 collateral compensation. Remaining debt is offset against available
@@ -78,8 +79,8 @@ redistributed to active troves through error-corrected per-stake accumulators.
 
 The liquidated position is closed with no collateral surplus, while MUSD
 already held in the borrower's wallet is unchanged. See the
-`borrowing-liquidations` resource for batch behavior and the exact rejected
-inherited assumptions.
+`borrowing-liquidations` resource for the rules that apply when several positions
+are liquidated together.
 
 ## Evidence resolution: refinance fee
 
@@ -89,11 +90,11 @@ net debt as the fee base, then apply the borrowing rate to that base. With the
 recorded 20% fee-base percentage and 0.1% borrowing rate, the effective
 refinance fee is 0.02% of net debt before floor rounding.
 
-The official fee page's 0.1% refinance statement is stale for these deployment
-blocks. It is retained as discrepancy evidence, not averaged with or placed
-above the deployed fact. This reference and the canonical knowledge records are
-also interpretations, not proof by themselves; the cited deployed state and
-version-matched source remain the factual basis.
+If an estimate quotes 0.1% of the entire net debt, compare the two calculation
+steps above. The official fee page’s 0.1% estimate was stale for those deployment blocks.
+The deployed code applied that rate only to the smaller fee base. Use the
+[refinance fee diagnosis](../troubleshooting/musd-fee-documentation-drift.md)
+to locate the inputs and contract version for a discrepancy.
 
 The knowledge in this reference is supported and accepted. The embedded
 operation capability values remain proposed because MDK does not yet ship a

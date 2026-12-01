@@ -2,10 +2,9 @@
 
 # MDK network reference
 
-This is a deterministic human-readable projection of the canonical Networks
-module. Resolve exact values and evidence through `knowledge/networks/index.json`;
-this page is not an independent authority. Its support scope is the lifecycle
-state shown below and remains bounded by each record's limitations and freshness.
+Look up a chain’s identity in [Networks](#networks). To choose an RPC endpoint,
+check its transport, observed status and verification date in [Published RPC endpoints](#published-rpc-endpoints).
+The [network index](../index.json) links the evidence and limitations for each record.
 
 - Input digest: `sha256:0a575acca4ac96cd000f1462eacef1af7d3f27d2a685071bb0a88234423d7b55`
 - Module support: `supported`

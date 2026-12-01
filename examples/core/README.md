@@ -1,16 +1,26 @@
 # Read consistent state and observe submissions
 
-Start with [readMusdBalances](read-balances.ts). Supply network/registry/transport
-from [createReadConnection](../setup.ts) and two validated addresses. Both calls
-use one block number and hash, so the returned balances describe the same state.
-An unavailable call stops the recipe instead of replacing a missing balance
-with zero. Preserve the returned coordinate when displaying or comparing results.
+## Compare two MUSD balances
 
-[observeSubmission](observe-submission.ts) validates an application's saved
-submission record and asks Core to observe it. It uses execution-client wiring
-but never submits another transaction. Retain the updated record and inspect
-uncertain, missing or reorged results. Confirmation alone is insufficient:
-use the owning domain's reconciliation to establish the protocol outcome.
+If a transfer lands between two balance reads, comparing the latest value for
+each account can give a misleading result. [readMusdBalances](read-balances.ts)
+reads both accounts at the same block. Pass a [read connection](../setup.ts)
+and the two account addresses. Keep the returned block number and hash with
+the balances so you can say when the comparison was true. If either read
+fails, the recipe throws. Displaying zero would make a failed read look like
+an empty account.
 
-See [durable storage and recovery](../SETUP.md#compose-actions-and-recover) and
-the [Core reference](../../packages/core/REFERENCE.md) for required ports and states.
+## Find out what happened to a transaction
+
+If an app closes after sending a transaction, reopen the saved submission
+record and pass it to [observeSubmission](observe-submission.ts) with the
+connection and confirmation policy. The recipe validates the record and
+looks for the original transaction without requesting another signature.
+Save the updated `observation.record` so the next check can detect whether a
+previously observed block has left the chain.
+
+If the result is missing or uncertain, [follow the recovery steps](../SETUP.md#compose-actions-and-recover)
+before considering another submission. Once confirmed, use the protocol's
+writer to verify what the transaction did, such as how many tokens a swap
+delivered. The [Core reference](../../packages/core/REFERENCE.md) describes
+the possible submission states and the inputs needed to observe them.

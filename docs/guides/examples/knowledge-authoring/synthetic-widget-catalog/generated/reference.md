@@ -2,9 +2,9 @@
 
 # Synthetic widget reference
 
-This is a documentation-only projection. It is not canonical Mezo knowledge,
-does not appear in `knowledge/index.json`, and establishes no product or
-protocol support.
+This reference shows the fictional widget record used in the authoring exercise.
+Compare the input digest when you regenerate it. The record sits outside
+`knowledge/index.json` and establishes no Mezo or product support.
 
 - Input digest: `sha256:7ac4d308a4d10d0c8308ffc1e8aaccd7beef9a214362ea90e91172aa43e79c90`
 - Module: `synthetic/widget-catalog`

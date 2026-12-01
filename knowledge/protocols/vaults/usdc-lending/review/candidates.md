@@ -1,13 +1,17 @@
 # USDC Lending Vault candidates
 
-| Candidate                 | Disposition                                                                | Gate                                                                                                                                                                                                                                           |
-| ------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| VaultV2                   | Accepted runtime-verified current role; not a Contract root                | Qualified review accepted the official-doc, fixed-block topology, complete role-event reconstruction, and exact runtime evidence as a bounded protocol role. Explorer creation input is absent, so no Contract provenance class is fabricated. |
-| MorphoMarketV1AdapterV2   | Accepted bounded Contract root                                             | Exact creation/runtime reproduction, full ABI, and one-market reverse-link review passed qualified review.                                                                                                                                     |
-| ERC4626VaultAdapter proxy | Accepted current Contract root                                             | Full proxy history, current ABI, executable reproduction, and reverse links passed qualified review.                                                                                                                                           |
-| VaultGauge                | Accepted runtime-verified PoolsVoter/current-doc role; not a Contract root | Qualified review accepted resolution through the accepted voter/current wrapper and exact runtime evidence. Explorer creation input is absent, so no Contract provenance class is fabricated.                                                  |
+On 2026-08-25 qualified review accepted two contracts for the registry and
+two further roles in the deployed vault system. The distinction matters when
+looking up source code or deciding which deployment an observation describes.
 
-Qualified review accepted this bounded role disposition on 2026-08-25. A
-future Contract promotion still requires a provenance class and evidence that
-actually satisfy the manifest's contract provenance requirements; protocol-role evidence does not silently weaken the
-Contract registry boundary.
+| Candidate | What the review established |
+| --- | --- |
+| MorphoMarketV1AdapterV2 | Accepted as a contract registry identity. The review reproduced the creation and runtime bytecode, checked the full ABI and verified the reverse link to the one market. |
+| ERC4626VaultAdapter proxy | Accepted as a current contract registry identity. The review checked the full proxy history, current ABI, executable reproduction and reverse links. |
+| VaultV2 | Verified in its current protocol role through the official documentation, relationships at a fixed block, role events and exact runtime code. |
+| VaultGauge | Verified in its PoolsVoter role through the accepted voter, current wrapper, documentation and exact runtime code. |
+
+For VaultV2 and VaultGauge, the explorer lacked the deployment's creation
+input. Their role in the vault is documented, but promoting either to the
+contract registry still needs evidence that meets the manifest's contract
+provenance requirements. See the [outstanding gaps](gaps.md).

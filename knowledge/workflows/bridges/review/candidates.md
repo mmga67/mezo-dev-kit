@@ -1,5 +1,9 @@
 # Bridge candidate disposition
 
+Use this table to look up what the route review established for each asset
+and direction. To choose a reader, prepare a transfer or check a delivery
+with the current private package, start with the [bridge workflows](../../../../packages/bridges/README.md).
+
 | Candidate                                                        | Disposition                                     | Reason                                                                                                                                                                                                                                                                                                                                    |
 | ---------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MUSD NTT Mezo ↔ Ethereum                                         | knowledge accepted; route support deferred      | Both live peer directions and one completed digest-joined trace per direction are recorded. bridge evidence review accepted the bounded knowledge while registry provenance review-accepted Network and Contract records own the identities; current writer verification remains incomplete.                                              |

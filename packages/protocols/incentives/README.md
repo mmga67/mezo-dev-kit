@@ -6,8 +6,10 @@
 
 For a separate application, use [MDK application setup](../../../docs/guides/MDK_CLI.md#guided-setup).
 Contributors can use the [workspace setup guide](../../../docs/guides/SDK_DEVELOPMENT.md).
-Choose a reader from the [API workflow map](REFERENCE.md) and supply Core's transport plus the
-explicit role/domain and bounded selection. Reads need no signer. The
+Start with the item you want to inspect, such as a lock or a gauge. The
+[API workflow map](REFERENCE.md) gives the reader for each one. Pass Core’s RPC
+transport, the role or voting domain for that reader, and the items to inspect.
+You can run these reads without connecting a wallet. The
 [locks and voting walkthrough](../../../examples/lock-and-vote/README.md) adds transactions.
 
 ## Choose a workflow

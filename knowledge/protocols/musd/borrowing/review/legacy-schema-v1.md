@@ -1,7 +1,8 @@
 # MUSD Borrowing Record Contract
 
-The machine-readable catalogs in this directory use schema version `1`.
-`scripts/validate-borrowing-knowledge.ts` is the executable schema.
+These notes describe the borrowing catalogs before the v0.4 migration. The
+validator at the time was `scripts/validate-borrowing-knowledge.ts`. To find
+today’s position, formula and operation records, use the [borrowing index](../index.json).
 
 ## Status and scope
 

@@ -1,6 +1,10 @@
 # BTC/mUSDC lending
 
-`@mezo-dev-kit/musdc-lending` reads the BTC-collateralized mUSDC Morpho market, calculates shares, interest and health, and provides direct supply, collateral, borrow, and repayment workflows. mUSDC is distinct from MUSD.
+Use `@mezo-dev-kit/musdc-lending` when an app needs to show how much mUSDC a
+supplier can claim or how much a borrower owes against BTC collateral in the
+Morpho market. The package also provides private supply, collateral, borrowing
+and repayment workflows. For a BTC-backed MUSD trove, use the separate
+[MUSD borrowing package](../musd-borrowing/README.md).
 
 ## Start here
 
@@ -8,9 +12,12 @@ For a separate application, use [MDK application setup](../../../docs/guides/MDK
 to install the private artifacts. Contributors can use the
 [workspace quickstart](../../../docs/guides/SDK_DEVELOPMENT.md).
 
-Start with the [signer-free read recipe](../../../examples/lend-and-borrow-musdc/read.ts).
-`createLendingRpcReader` needs Core's RPC transport, a Contracts registry and an explicit network;
-pass the account and maximum price age to `read`. Inspect debt and health availability separately.
+Start with the [account read](../../../examples/lend-and-borrow-musdc/read.ts).
+Pass Core's RPC transport, a Contracts registry and the network to
+`createLendingRpcReader`, then give `read` the account and maximum acceptable
+price age in seconds. Debt and health have separate availability results. If
+the account owes mUSDC but you lack a usable price, display the debt and explain why
+the app cannot assess health. The read needs no signer.
 Use [custom ports](REFERENCE.md#ports) only when integrating another transport or codec.
 The [lending walkthrough](../../../examples/lend-and-borrow-musdc/README.md) adds transactions;
 the [API reference](REFERENCE.md) covers exact inputs, results and failures.

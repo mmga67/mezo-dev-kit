@@ -2,7 +2,7 @@
 
 # MUSD borrowing reference
 
-This is a deterministic projection of indexed canonical knowledge, not an independent authority.
+Find the quantity you need in the formula table, then check its output unit before using the result. For position debt, fees and liquidation worked through in context, see the [borrowing explanation](../../../../../docs/reference/musd-borrowing.md).
 
 - Module: `protocols/musd/borrowing`
 - Support: `supported`

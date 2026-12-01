@@ -1,8 +1,9 @@
 # Savings source conflict review
 
-Source review dated 2026-10-08; its bounded dispositions were accepted on
-2026-10-09. Acceptance preserves the conflict and candidate capture below;
-it does not renew accepted evidence or qualify a writer.
+Does each sMUSD receipt buy back more MUSD as yield accrues, or does the
+depositor receive that yield separately? The product page and the recorded
+withdrawal give different answers. The October 8, 2026 source review was
+accepted on October 9. The newer capture remains a candidate for review.
 
 ## Receipt value and separately accounted yield
 

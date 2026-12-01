@@ -34,9 +34,9 @@ Current preparation still verifies both runtimes and each route's live prerequis
 The historical observer retains its two original routes; the USDT inbound extension
 uses the current observer and its own mapped-token settlement evidence.
 
-A source receipt or attestation alone is not delivery. NTT joins the same message
-digest across chains; Native joins its direction-specific tuple and recipient
-settlement evidence. The historical Native observer retains its pinned coordinates;
+After the source transaction confirms, check what happened on the destination
+chain. For NTT, match the message digest on both chains. For Native Bridge,
+match the transfer fields for that direction and verify the recipient’s payout. The historical Native observer retains its pinned coordinates;
 the current observer checks current deployment and token runtimes. A confirmed
 withdrawal with a failed recipient payout reports `governance-recovery-required`.
 It never causes an automatic resend.

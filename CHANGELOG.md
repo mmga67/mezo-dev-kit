@@ -6,6 +6,12 @@ compatibility promises. Earlier history remains available in Git.
 
 ## Unreleased
 
+### Changed
+
+- The [examples cookbook](examples/README.md#follow-one-transaction) now follows
+  one swap from approval through confirmation and the final balance check.
+  Package and evidence guides explain how to interpret partial and historical results.
+
 ### Added
 
 - Project upgrades from complete private kits through the MDK console and

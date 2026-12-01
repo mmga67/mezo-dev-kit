@@ -1,8 +1,8 @@
 # MUSD Knowledge Record Contract
 
-The machine-readable files in this directory use schema version `1`.
-`scripts/validate-musd-knowledge.ts` is the executable schema until a shared
-knowledge-schema package is deliberately adopted.
+These notes preserve the schema used for the original MUSD catalogs.
+`scripts/validate-musd-knowledge.ts` checked those files at the time. For the
+current model, schemas and checks, start with the [MUSD index](../index.json).
 
 ## Common Status
 
@@ -50,8 +50,8 @@ deployment, and review scope.
 `terminology.json` defines reusable meanings. `components.json` defines roles
 and relationships. `model.json` contains atomic system claims, units, and
 parameter ownership. It may name a borrowing/redemption concept only to locate
-its owner; detailed workflow and financial semantics remain in implementation review and
-implementation review.
+its owner; the [borrowing](../borrowing/README.md) and [redemption](../redemptions/README.md)
+modules explain their respective workflows and calculations.
 
 Future generated docs/types must derive from these inputs and carry their
 digests. Application read models, caching, UI labels, and database schemas are

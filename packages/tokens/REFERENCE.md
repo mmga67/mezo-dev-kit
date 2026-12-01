@@ -104,9 +104,9 @@ if (first.kind === "reset") {
 }
 ```
 
-The first plan requires resetting the allowance to `0n`. After that separate transaction is
-confirmed and the allowance is reread, the next plan requests exactly `12n`. The example prints that
-second amount; it executes neither transaction.
+The example starts with an allowance of `5n` and a target of `12n`. In a live workflow, confirm
+the reset and read the allowance again. Once it is `0n`, the next approval sets the full `12n`.
+Requesting only the `7n` difference would leave the allowance too small.
 
 ### `createApprovalWriter`
 

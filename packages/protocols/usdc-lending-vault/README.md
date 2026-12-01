@@ -1,6 +1,8 @@
 # USDC Lending Vault
 
-`@mezo-dev-kit/usdc-lending-vault` reads vault deposits and their lending allocation, calculates share conversions and wrapper yield, and provides direct vault and wrapper workflows.
+Use `@mezo-dev-kit/usdc-lending-vault` to show a depositor what they own and
+estimate how much mUSDC their shares represent. The package can also prepare
+private vault deposits, redemptions and wrapper operations.
 
 ## Start here
 
@@ -8,10 +10,12 @@ For a separate application, use [MDK application setup](../../../docs/guides/MDK
 to install the private artifacts. Contributors can use the
 [workspace quickstart](../../../docs/guides/SDK_DEVELOPMENT.md).
 
-Start with the [signer-free read recipe](../../../examples/use-usdc-vault/read.ts).
-`createVaultRpcReader` takes Core's RPC transport, a Contracts registry and the network. Supply an
-account, maximum price age and explicit asset/share preview amounts to `read`; inspect availability
-before using holdings or previews. No custom codec is required. The
+Start with the [account read](../../../examples/use-usdc-vault/read.ts).
+Create a reader with `createVaultRpcReader` using Core's RPC transport, a
+Contracts registry and the network. Pass `read` an account, maximum price age
+in seconds and the amounts of assets and shares you want to preview. Check
+that each holding or preview is available before showing its value. This read
+needs no wallet or custom codec. The
 [vault walkthrough](../../../examples/use-usdc-vault/README.md) adds transactions, and the
 [API reference](REFERENCE.md) explains inputs, errors and recovery.
 
@@ -34,8 +38,9 @@ receipts, Morpho shares, redirected yield, and gauge rewards are distinct; do
 not add them as if they were separate deposits. Wallet receipts plus beneficial
 gauge stake count once, and gauge custody may include donations.
 
-Previews use fee-aware state and explicit rounding. Liquidity observations and
-preview values do not guarantee transaction capacity. Unknown root runtime,
+A redemption preview applies the fees and rounding at the chosen block to
+estimate the mUSDC value of shares. Check available liquidity separately
+before treating that estimate as an amount the user can withdraw. Unknown root runtime,
 conflicting role links, or a changed block invalidate the snapshot.
 
 This private workspace package covers the recorded mainnet vault configuration.

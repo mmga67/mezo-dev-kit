@@ -8,24 +8,24 @@ Choose a starting point for building with MDK, understanding Mezo, or contributi
   packages, skills, and matching references from its own console.
 - [External application guide](guides/EXTERNAL_APPLICATIONS.md) — application
   ownership, package integration, and optional consumer skills.
-- [Browser integration guide](guides/BROWSER_APPLICATIONS.md) — frontend and
-  SSR boundaries, request adapters, and browser verification.
+- [Browser integration guide](guides/BROWSER_APPLICATIONS.md) — connect a provider
+  and wallet in a frontend and decide what can run during server rendering.
 - [Application organization](guides/APPLICATION_ARCHITECTURE.md) and
   [frontend patterns](guides/FRONTEND_PATTERNS.md) — optional feature, state,
   presentation and recovery recipes; use with your existing conventions.
-- [Offline browser workbench](../examples/browser-workbench/README.md) — try
-  account races, exact values, accessible detail and simulated transaction progress.
+- [Offline browser workbench](../examples/browser-workbench/README.md) — switch
+  accounts while a read is pending, or reload a simulated transaction and resume it.
 - [SDK reference](reference/sdk.md) — package APIs, required inputs, errors,
   compatibility, and verification scope.
 
 ## Explore examples
 
-- [Read the cookbook](../examples/README.md#start-here) —
-  start with exact amounts and application connections.
-- [Browser amount form](../examples/browser/README.md) — exact conversion and
-  portable hashing through public SDK exports.
-- [Workflow examples](../examples/README.md) — follow complete protocol
-  lifecycles with explicit inputs, consent and recovery.
+- [Read the cookbook](../examples/README.md#start-here) — convert a form amount
+  and compare two MUSD balances at one block.
+- [Browser amount form](../examples/browser/README.md) — enter a decimal amount
+  and see the integer your application can send to a contract.
+- [Follow one swap](../examples/README.md#follow-one-transaction) — review a
+  token approval, send the swap and check how much the wallet received.
 - [Package examples](../examples/PACKAGES.md) — find focused operations by package.
 
 ## Understand Mezo
@@ -95,6 +95,7 @@ and package contracts determine which facts and operations can be relied on.
   refresh contributor discovery.
 - [Agent guidance overview](../agents/README.md) — contributor and consumer audiences.
 - [Skill authoring](guides/SKILL_AUTHORING.md) — portable source, testing, and distribution.
-- [Agent evaluation](guides/CONTRIBUTOR_AGENT_EVALUATION.md) — observed task behavior.
+- [Agent evaluation](guides/CONTRIBUTOR_AGENT_EVALUATION.md) — give an agent a task
+  and check what it actually did.
 - [Memory management](guides/MEMORY_MANAGEMENT.md) — optional retrieval context
   and promotion to canonical owners.

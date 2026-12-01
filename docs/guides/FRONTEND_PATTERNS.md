@@ -1,9 +1,9 @@
 # Present financial application state
 
-These optional recipes show one way to make an MDK application understandable
-when data is partial, amounts are precise and transactions take time. Keep your
-application's branding, framework, design system and testing conventions. Choose
-individual recipes; MDK does not require this visual style or screen structure.
+A wallet balance can load even when the price used to value it fails. Show the
+balance and explain why the valuation is missing. The recipes below cover that
+case, exact amount display and transaction progress. Use the ones that fit
+your application’s design system, framework and tests.
 
 The [offline browser workbench](../../examples/browser-workbench/README.md) lets
 you try the recipes with fixtures. For SDK setup and supplied provider ports,

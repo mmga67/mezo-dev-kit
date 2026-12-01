@@ -1,9 +1,9 @@
 # Main and feature development
 
-MDK uses two long-lived branches. `main` is the canonical source synchronized
-with GitHub. `feat/next` is the source contribution branch and starts from `main`.
-Completed feature commits merge into `main` together. Both branches use the
-same ignore policy and contain only publishable MDK source history.
+Make source changes on `feat/next`, the contribution branch based on `main`.
+Once the feature is complete and reviewed, promote its commits together to
+`main`, the branch synchronized with GitHub. Both branches use the same ignore
+rules and contain only publishable MDK source history.
 
 The [source workflow baseline](../manifest#source-workflow-and-governance)
 defines these boundaries. This guide owns the commands and local setup.

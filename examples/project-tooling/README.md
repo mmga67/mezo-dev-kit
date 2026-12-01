@@ -1,15 +1,21 @@
 # Configure and inspect an MDK application
 
-[configure.ts](configure.ts) shows a concrete `foundationConfig` and validates an
-application-supplied configuration value. Start there to understand selected
-features and providers without writing files.
+To check a proposed configuration before writing files, pass it to
+[configureProject](configure.ts). The `foundationConfig` example selects the
+foundation domain, a skills directory and matching references. The parser
+checks the configuration's shape. Project setup also checks whether the chosen
+bundle contains the requested domain.
 
-[initialize.ts](initialize.ts) shows the actual MDK project CLI API. Its functions
-take an explicit project directory plus a bundle directory or inspection date,
-and construct the CLI command context. Initialization creates
-project artifacts; inspection reports current project state. Invoke initialization
-only for an intended application setup operation, not while importing a recipe.
-This project tooling is Node-based; it does not belong in a browser bundle.
+Once the matching SDK artifacts are installed, call
+[initializeFoundationProject](initialize.ts) with the application directory
+and the generated bundle directory. The function writes the project's config,
+lock file and selected guidance. Call it when you intend to set up the app.
+To preview the changes first, pass `--dry-run` when invoking the underlying
+`runCommand` API.
 
-The [MDK CLI guide](../../docs/guides/MDK_CLI.md) owns command usage and generated
-artifacts. These recipes illustrate those APIs without a separate example runner.
+To check the installed project later, call `inspectProject(projectDirectory, asOf)`.
+It runs the offline doctor for the date you supply. Read its exit code and
+diagnostics to see which checks passed and what needs attention.
+
+Run these tools in Node. For the equivalent commands and a guide to the files
+they create, see the [MDK CLI guide](../../docs/guides/MDK_CLI.md).

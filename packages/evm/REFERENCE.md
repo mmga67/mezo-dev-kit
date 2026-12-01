@@ -4,9 +4,10 @@ Use `@mezo-dev-kit/evm` to validate addresses and hexadecimal values, convert to
 and encode or decode EVM calls. These are local, deterministic operations: they need no wallet or
 network connection.
 
-Start with `parseUserAddress` for an address entered by a person and `parseUnitsExact` for a decimal
-amount. A **base unit** is the smallest unit of an asset: with six decimal places, `"1.25"` becomes
-`1_250_000n`. Keep these amounts as bigint; format them as strings for display.
+For an address entered by a person, start with [`parseUserAddress`](#addresses).
+For a decimal amount, use [`parseUnitsExact`](#token-amount-conversion). With a six-decimal asset,
+`"1.25"` becomes `1_250_000n` base units. Keep that integer for calculations and format it as a
+string when displaying the amount.
 
 See the [representation contract](README.md#representation-contract) for input policy and
 [application setup](../../docs/guides/MDK_CLI.md#guided-setup) for standalone artifacts.

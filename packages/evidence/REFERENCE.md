@@ -1,7 +1,10 @@
 # Evidence API
 
-Import from `@mezo-dev-kit/evidence`. All exports are private candidate APIs with
-schema version 1. Package installation follows the [private CLI artifact guide](../../docs/guides/MDK_CLI.md).
+Use `@mezo-dev-kit/evidence` to collect a read-only observation or inspect one you saved.
+For a new observation, [choose a supported recipe](#discover-and-validate) and
+[run it with your provider](#collect). For an existing report, [read its result and coverage](#read-a-report).
+
+These private candidate APIs use schema version 1. Package installation follows the [private CLI artifact guide](../../docs/guides/MDK_CLI.md).
 
 ## Discover and validate
 

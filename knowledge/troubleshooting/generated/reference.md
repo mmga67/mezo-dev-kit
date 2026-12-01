@@ -2,7 +2,7 @@
 
 # Troubleshooting reference
 
-This is a deterministic human projection of indexed issue records. Underlying network, contract, protocol, and workflow facts remain owned by the cited modules.
+Find your symptom in the [issue inventory](#issue-inventory). Open its diagnosis and compare the network, contract version and observed result with yours. If the review date has passed, use the diagnostic steps and linked sources to check whether the mitigation still applies.
 
 - Module: `troubleshooting`
 - Knowledge status: `verified`
@@ -13,15 +13,15 @@ This is a deterministic human projection of indexed issue records. Underlying ne
 
 ## Issue inventory
 
-| Issue | Category | Severity | Evidence scope | Review after |
+| Symptom | Category | Severity | Evidence scope | Review after |
 | --- | --- | --- | --- | --- |
-| testnet-rpc-historical-data-gap-2026-08-18 | rpc-provider | medium | verified-point-in-time | 2026-09-18T00:00:00Z |
-| musd-borrowing-capacity-snapshot | protocol-integration | medium | verified-versioned | 2027-02-18T00:00:00Z |
-| musd-refinance-fee-doc-drift | documentation-drift | high | verified-versioned | 2026-11-18T00:00:00Z |
-| musd-redemption-fee-doc-drift | documentation-drift | high | verified-versioned | 2026-11-18T00:00:00Z |
-| mezo-earn-deployment-doc-drift-2026-08-18 | documentation-drift | high | verified-point-in-time | 2026-11-05T00:00:00Z |
-| musd-ntt-deployment-doc-drift-2026-08-18 | documentation-drift | high | verified-point-in-time | 2026-11-05T00:00:00Z |
-| native-bridge-system-receipt-not-delivery-2026-08-18 | cross-chain-reconciliation | high | verified-version-scoped | 2026-11-05T00:00:00Z |
+| [A historical Mezo Testnet deployment transaction receipt or block returns no result from the official public RPC even though the official explorer retains matching transaction, block, and/or log evidence.](#testnet-rpc-historical-data-gap-2026-08-18) | rpc-provider | medium | verified-point-in-time | 2026-09-18T00:00:00Z |
+| [A position can be healthier after collateral is added or price rises, yet a debt-increase simulation still fails the stored maximum-borrowing-capacity check.](#musd-borrowing-capacity-snapshot) | protocol-integration | medium | verified-versioned | 2027-02-18T00:00:00Z |
+| [A refinance fee quoted from descriptive documentation does not match exact deployed-source calculation and simulation for the recorded deployments.](#musd-refinance-fee-doc-drift) | documentation-drift | high | verified-versioned | 2026-11-18T00:00:00Z |
+| [An integration expects a documented borrower-status redemption-fee waiver, but deployed-source simulation applies the governed fee path without that branch.](#musd-redemption-fee-doc-drift) | documentation-drift | high | verified-versioned | 2026-11-18T00:00:00Z |
+| [An integration resolves the veBTC address from the official Mezo Pools governance table and reaches a different voter generation than the deployed PoolsVoter uses.](#mezo-earn-deployment-doc-drift-2026-08-18) | documentation-drift | high | verified-point-in-time | 2026-11-05T00:00:00Z |
+| [An MUSD NTT integration built from the current bridge documentation targets transceiver addresses that are no longer enabled by the deployed managers.](#musd-ntt-deployment-doc-drift-2026-08-18) | documentation-drift | high | verified-point-in-time | 2026-11-05T00:00:00Z |
+| [An Ethereum-to-Mezo Native Bridge tracker marks an ERC-20 transfer completed when the logless Mezo system bridge transaction succeeds or the accepted sequence advances, without proving the recipient received the mapped token.](#native-bridge-system-receipt-not-delivery-2026-08-18) | cross-chain-reconciliation | high | verified-version-scoped | 2026-11-05T00:00:00Z |
 
 ## Safety boundary
 

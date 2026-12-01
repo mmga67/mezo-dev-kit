@@ -7,8 +7,9 @@ portable catalog that keeps their audiences separate.
 ## Try the example
 
 Follow the [disposable skill walkthrough](../../SKILL_AUTHORING.md#exercise-the-disposable-examples)
-to copy the miniature repository, validate its catalog and skills, and check
-unchanged materialization for each audience.
+to copy the miniature repository and validate its catalog. Install the
+contributor and consumer selections separately, then compare each installed
+skill with its source. The files should match byte for byte.
 
 These fixtures are outside the maintained agent catalog and local discovery
 tree. They contain no Mezo protocol facts or public API promises. The normal

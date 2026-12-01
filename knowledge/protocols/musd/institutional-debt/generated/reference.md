@@ -42,6 +42,8 @@ Enclave custody, collateral pledges and institutional debt positions are separat
 
 ### Fixed-block read summary
 
+Start with cumulative principal minted and subtract the cumulative principal burned. Compare the result with institutional principal. Outstanding debt also accounts for fees. These totals describe the recorded block. To look up a known position ID, follow the [position inspection recipe](../../../../../examples/institutional-debt/README.md).
+
 - Known positions: 3
 - Active positions: 2
 - Closed by repayment: 1
@@ -137,4 +139,4 @@ The ledgers remain separate even though both can affect the same MUSD token supp
 - Reproduced implementation generations: 4
 - Current logical ABI identities: 3
 
-See `review/gaps.md` before relying on any proposed identity or rule.
+Check the [review gaps](../review/gaps.md) for what the evidence establishes about contract identity, positions and implementation support.

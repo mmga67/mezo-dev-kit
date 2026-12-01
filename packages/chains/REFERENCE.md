@@ -97,9 +97,9 @@ repair the canonical input as a contributor, rather than retrying an RPC.
 
 ## Network result
 
-Read identity and currency fields when configuring a client. Read the evidence fields when deciding
-whether the recorded capabilities meet your application’s requirements. These describe the catalog,
-rather than the current health of an endpoint.
+Use `evmChainId` and `nativeCurrency` to configure the client. Check the evidence dates and
+limitations before relying on a recorded capability. To check whether your chosen endpoint is
+responding on that chain, query the endpoint itself.
 
 | Fields                                        | Meaning                                                                                           |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |

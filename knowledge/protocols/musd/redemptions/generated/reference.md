@@ -2,7 +2,7 @@
 
 # MUSD redemption reference
 
-This is a deterministic projection of indexed canonical knowledge, not an independent authority.
+Follow a redemption from requested MUSD to the amount filled, the BTC collateral drawn and the fee deducted. The output column identifies which asset each formula returns. The [redemption overview](../README.md) explains how the queue determines a fill.
 
 - Module: `protocols/musd/redemptions`
 - Support: `supported`

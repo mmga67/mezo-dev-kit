@@ -1,9 +1,9 @@
 # Swap routes and quotes
 
-A swap starts by finding pools and estimating what a route would return. The
-selected route is encoded for a router contract, checked through simulation,
-and compared with the actual result after execution. The estimate and the
-settled amount are different stages of the process.
+For a given input amount, compare what each candidate route would return.
+Once you choose a route, encode it for the router and simulate the exact call.
+After the swap, check that the recipient received at least the minimum output
+specified in the transaction.
 
 Basic and concentrated-liquidity pools use different route encodings and
 settlement rules. This directory explains how to discover candidates, compare

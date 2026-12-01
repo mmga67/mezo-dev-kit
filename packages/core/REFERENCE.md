@@ -13,6 +13,9 @@ The application supplies RPC policy, signing and durable storage where needed. S
 [standalone application setup](../../docs/guides/MDK_CLI.md#guided-setup),
 [workspace setup](../../docs/reference/sdk.md) and [package scope](README.md).
 
+If you already have a saved submission, start with [transaction execution](#transaction-execution)
+to resume tracking it. To read logs for a range of blocks, go to [bounded event scanning](#bounded-event-scanning).
+
 For an ordinary RPC integration, construct `createRpcTransport` from your application's
 request function, then pass it to a domain reader or `createCoreReadClient`. Neither
 construction step requires a wallet. Supply custom `CoreReadTransport` ports only

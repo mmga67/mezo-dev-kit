@@ -1,8 +1,8 @@
 # Security Policy
 
-Security is part of MDK's architecture. Network records, deployments, ABIs,
-financial calculations, transaction construction, write paths, templates,
-agent guidance, and release tooling can all affect developer or user safety.
+If you suspect a vulnerability, follow the [private reporting instructions](#reporting-a-vulnerability).
+They explain how to reach a maintainer and what to include. For the alpha’s
+support status and security review requirements, see the sections below.
 
 ## Project Status and Supported Versions
 

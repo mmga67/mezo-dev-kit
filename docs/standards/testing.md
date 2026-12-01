@@ -14,9 +14,9 @@ and environment-specific configuration.
 
 ## What tests must prove
 
-Tests are evidence for behavior and risk controls, not a deliverable count.
-For each changed behavior, identify its observable contract and cover the
-applicable partitions:
+Start with what a caller can observe. If a reader accepts prices up to a
+maximum age, test a price exactly at that age and one just beyond it. Use the
+following cases when they can change the outcome.
 
 - a representative nominal outcome;
 - boundaries immediately below, at, and above a limit when those values have

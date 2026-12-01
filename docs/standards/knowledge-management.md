@@ -210,7 +210,8 @@ of a live balance, completeness of the whole economy or current SDK support.
 
 ## Structural and semantic validation
 
-Validation has two deliberately separate layers:
+A deployment record can contain a valid-looking reference to an ABI that
+belongs to a different contract. Checking that record takes two kinds of validation.
 
 1. JSON Schema checks local shape: required fields, data types, enums, and
    simple formats.

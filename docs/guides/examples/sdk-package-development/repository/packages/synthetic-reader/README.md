@@ -7,7 +7,11 @@ Start with the [package example walkthrough](../../../README.md) for setup,
 commands, and the consumer that exercises this API. Run it in the disposable
 workspace described there.
 
-Its deliberately small supported surface demonstrates:
+Trace a response through the reader. It starts as `unknown`. A successful
+read returns exact base units at the selected block. If an optional item is
+unavailable, the caller can see which item is missing.
+
+The fixture demonstrates the following package conventions.
 
 - private source-alpha package metadata and an explicit built export map;
 - validation of an external `unknown` response;

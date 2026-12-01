@@ -480,7 +480,7 @@ in fresh sessions if measuring those outcomes.
 ## Current evidence reports
 
 Use `mdk evidence capabilities`, `refresh`, `inspect` and `recover` without project
-initialization. The [junior evidence walkthrough](EVIDENCE_REFRESH.md) explains explicit
+initialization. The [guide to capturing and inspecting evidence](EVIDENCE_REFRESH.md) explains explicit
 network/provider selection, policy, JSON reports, cancellation and frontend integration.
 These commands collect read-only observations and preserve failures; they never
 modify canonical knowledge or renew evidence review dates.

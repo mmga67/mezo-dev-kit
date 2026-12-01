@@ -2,7 +2,7 @@
 
 > Generated from canonical `protocols/pools` records and evidence. Do not edit manually.
 
-Basic pools issue fungible liquidity shares; concentrated-liquidity (CL) pools use position NFTs with chosen price ranges. This reference explains their accounting and recorded contract behavior. The [Pools SDK](../../../../packages/protocols/pools/README.md) documents private readers and liquidity writers; [Incentives](../../../../packages/protocols/incentives/README.md) owns gauge staking and reward claims.
+To identify a liquidity position, check what the account holds. In a basic pool, LP tokens represent a share of the pool. In a concentrated-liquidity (CL) pool, an NFT identifies a position with a chosen price range. This reference explains their accounting and recorded contract behavior. The [Pools SDK](../../../../packages/protocols/pools/README.md) documents private readers and liquidity writers; [Incentives](../../../../packages/protocols/incentives/README.md) owns gauge staking and reward claims.
 
 ## Lifecycle
 

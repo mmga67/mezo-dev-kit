@@ -8,13 +8,13 @@ A **route** is the sequence of pools a swap passes through. Each step is a **hop
 hop; A → B → C is two. An **exact-input** swap specifies how much of the input token to spend. A
 **quote** estimates the resulting output using pool state at one block.
 
-| If you want to…                          | Start with                                                   |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| Estimate a basic-pool route              | `createBasicSwapReader` and `reader.quote`                   |
-| Estimate a concentrated-liquidity route  | `createCLSwapReader` and an explicit traversal budget        |
-| Compare a set of routes                  | `createSwapQuoteReader` from `@mezo-dev-kit/swaps/quotes`    |
-| Quote or execute the fixed atomic recipe | `createAtomicMixedSwapReader`, `createAtomicMixedSwapWriter` |
-| Prepare a transaction                    | The basic or CL writer from `@mezo-dev-kit/swaps`            |
+| If you want to…                                                                      | Start with                                                                                         |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| [Estimate a basic-pool route](#routes-and-quotes)                                    | `createBasicSwapReader` and `reader.quote`                                                         |
+| [Estimate a concentrated-liquidity route](#concentrated-liquidity-routes-and-quotes) | `createCLSwapReader` and an explicit traversal budget                                              |
+| [Compare a set of routes](#bounded-read-only-candidate-comparison)                   | `createSwapQuoteReader` from `@mezo-dev-kit/swaps/quotes`                                          |
+| [Quote or execute the fixed atomic recipe](#bounded-atomic-mixed-swap)               | `createAtomicMixedSwapReader`, `createAtomicMixedSwapWriter`                                       |
+| Prepare a transaction                                                                | The [basic](#exact-input-writer) or [CL writer](#cl-exact-input-writer) from `@mezo-dev-kit/swaps` |
 
 Import readers and comparison helpers from `@mezo-dev-kit/swaps/quotes`.
 `createSwapQuoteReader` and its comparison types exist only on that subpath; the root exports

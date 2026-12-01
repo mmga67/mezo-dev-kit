@@ -1,7 +1,8 @@
 # MUSD Redemption Record Contract
 
-Schema version `1` is enforced by
-`scripts/validate-redemption-knowledge.ts`. Amounts and fixed-point values are
+Use these notes to interpret the old redemption records. Their validator was
+`scripts/validate-redemption-knowledge.ts`. For current records and checks,
+follow the [redemption index](../index.json). In the old schema, amounts and fixed-point values are
 unsigned decimal strings and use Solidity floor division.
 
 - `model.json` owns eligibility, queue traversal, full/partial outcomes, hints,

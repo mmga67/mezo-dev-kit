@@ -9,12 +9,14 @@ The canonical owners are `prices:price-freshness-fallback-rules`,
 `prices:price-sources-feeds`, the consuming protocol module, `protocols/pools`,
 and `workflows/swaps`. This guide explains their application to the private SDK.
 
-## Current observed choices
+<a id="current-observed-choices"></a>
 
-The September 7, 2026 current-state captures are indexed separately under Prices
-`extensions.currentStateEvidenceByNetwork`. These are bounded observations,
-not a permanent allowlist. Both networks were queried at a pinned recent block
-and rechecked for chain/hash consistency.
+## What the September 7 comparison found
+
+The table summarizes the September 7, 2026 comparison. Each network was read at
+a pinned block and checked again for the same chain and block hash. For later
+observations, follow `extensions.currentStateEvidenceByNetwork` in the [Prices
+index](../../knowledge/prices/index.json) and apply your own freshness policy.
 
 | Source and purpose                           | Observed disposition                                       | Use in the SDK                                                                                               |
 | -------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -61,11 +63,11 @@ An amount-specific Tigris quote is the appropriate domain for “what rate can I
 get for this swap?” Its owner is `workflows/swaps`, with pool discovery/math owned
 by `protocols/pools`; it is not a Pyth fallback implementation.
 
-The accepted bounded Mezo model distinguishes basic and concentrated-liquidity
-routers. It has not established a current official Quoter or Universal Router,
-or atomic mixed-family paths. Do not assume familiar Uniswap deployment addresses
-or interfaces just because a pool resembles that design. Reverify current
-Contracts/Pools/Swaps evidence before implementing a provider integration.
+For a basic or concentrated-liquidity route, use the reader for that pool type.
+Swaps also supports one private atomic route, [mUSDC → MUSD → mUSDT](../../packages/swaps/REFERENCE.md#bounded-atomic-mixed-swap).
+That recipe fixes both pools and their order. For another route or an external
+Quoter, verify the router address and interface against the Contracts, Pools and
+Swaps records before integrating it.
 
 The private [Swaps quote entrypoint](../../packages/swaps/REFERENCE.md#bounded-read-only-candidate-comparison)
 now composes source-verified basic and CL readers under this bounded contract:

@@ -1,8 +1,9 @@
 # Evidence
 
-Collect bounded, read-only observations through the same API in a browser or the
-MDK CLI. Start with [the junior walkthrough](../../docs/guides/EVIDENCE_REFRESH.md)
-or the [API reference](REFERENCE.md).
+Use `@mezo-dev-kit/evidence` to check what an RPC endpoint reports and save the
+observations, including any reads that failed. Follow the [evidence capture
+walkthrough](../../docs/guides/EVIDENCE_REFRESH.md) to create and inspect your
+first report, or use the [API reference](REFERENCE.md) to integrate a browser app.
 
 This private candidate provides network identity, selected registered current
 runtime identities, the mainnet Skip BTC/USD source, and selected mainnet incentive

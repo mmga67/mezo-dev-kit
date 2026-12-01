@@ -164,10 +164,11 @@ export function renderEconomicRelationships(
     "",
     "> Generated from domain-owned economic relationship collections. Do not edit manually.",
     "",
-    "This inventory connects economic actors and quantities. It does not qualify live routes,",
-    "current balances, transaction support or a profitable strategy. Each row retains its",
-    "collection review state and source qualification; recorded-model rows inherit the",
-    "referenced model's generation and evidence limitations. Unqualified rows are owned gaps.",
+    "Choose a domain and read across a row to see where an asset, fee or claim moves.",
+    "The Basis column tells you whether a source describes the relationship, a recorded model",
+    "supports it for a particular generation, or a gap remains. Each table links to the",
+    "owning collection for evidence, accounting limits and review status. To act on a",
+    "relationship you still need current balances, route checks and operation support.",
     "",
   ];
   for (const collection of collections) {
@@ -183,11 +184,7 @@ export function renderEconomicRelationships(
       lines.push(
         `| ${cell(record.name)} | ${cell(record.from.label)} → ${cell(record.to.label)} | ${cell(record.quantity)} | ${record.qualification} |`,
       );
-    lines.push(
-      "",
-      "Follow the owning collection for exact logical references, accounting boundaries and limitations.",
-      "",
-    );
+    lines.push("");
   }
   return lines.join("\n");
 }

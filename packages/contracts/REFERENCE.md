@@ -10,8 +10,8 @@ without RPC; live runtime verification is a separate step. Use `readAbi` for rea
 curated operation resolver when an owning protocol needs an allowed transaction interface.
 
 The Ethereum Native Bridge's [two successor generations](../../knowledge/contracts/records/native-bridge-upgrade-2026-11-11.json)
-have deployment/ABI admission. Current resolution selects the latest generation;
-all seven activations and the earlier ABI evidence remain recorded. MEZO NTT has
+are in the registry with their ABIs. A current lookup selects the latest generation.
+For historical lookups, the registry retains all seven activations and the earlier ABI evidence. MEZO NTT has
 separate manager/transceiver identities and NTT 1.3.1 ABIs on Mezo and Ethereum.
 Registry admission establishes identities, while Bridges owns route preparation,
 recovery and delivery requirements.
@@ -20,7 +20,7 @@ See [application setup](../../docs/guides/MDK_CLI.md#guided-setup) for standalon
 [workspace setup](../../docs/reference/sdk.md) for contributor usage. Protocol packages own
 transaction preparation and execution requirements.
 
-Choose the evidence boundary before selecting a method:
+What do you need to look up?
 
 | Need                                          | Entry point                            | What remains with the caller                                               |
 | --------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------- |

@@ -101,6 +101,8 @@ lines.push(
   "",
   "### Fixed-block read summary",
   "",
+  "Start with cumulative principal minted and subtract the cumulative principal burned. Compare the result with institutional principal. Outstanding debt also accounts for fees. These totals describe the recorded block. To look up a known position ID, follow the [position inspection recipe](../../../../../examples/institutional-debt/README.md).",
+  "",
   `- Known positions: ${positions.length}`,
   `- Active positions: ${positions.filter(({ status }) => status === "active").length}`,
   `- Closed by repayment: ${positions.filter(({ status }) => status === "closedByRepayment").length}`,
@@ -147,7 +149,7 @@ lines.push(
   `- Reproduced implementation generations: ${reproduction.records.length}`,
   "- Current logical ABI identities: 3",
   "",
-  "See `review/gaps.md` before relying on any proposed identity or rule.",
+  "Check the [review gaps](../review/gaps.md) for what the evidence establishes about contract identity, positions and implementation support.",
   "",
 );
 

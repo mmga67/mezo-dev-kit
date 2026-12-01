@@ -33,9 +33,9 @@ explains the readers, calculations and direct borrower workflows that implement 
 
 ## Applying the rules
 
-Read a borrower's state and the applicable parameters at an explicit block.
-When preparing an operation, the SDK documentation identifies the private workflows available and
-their release limits; a recorded position is not a current borrowing quote.
+Read the borrower’s position and the applicable parameters at the same block.
+If you need a quote for a new operation, use fresh state and the private workflow
+documented by the Borrowing SDK.
 
 [Institutional positions](../institutional-debt/README.md) use a separate model
 and do not enter classic borrower or system collateral ratios, Recovery Mode,

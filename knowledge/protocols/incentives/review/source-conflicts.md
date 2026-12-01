@@ -1,7 +1,9 @@
 # Incentives source conflict review
 
-Source review dated 2026-10-08; its bounded dispositions were accepted on
-2026-10-09. The [pinned official pages](../artifacts/official-docs-2026-10-08.json)
+This review addresses three questions. What can veMEZO holders vote on? Who
+can change a splitter ratio? Which value does the minter use for rebases?
+The findings cover the sources reviewed on October 8, 2026 and were accepted
+on October 9. The [pinned official pages](../artifacts/official-docs-2026-10-08.json)
 retain documentation commit `ddbca2cd013092a4c637be69356695945e20bf8b`.
 Published descriptions, observed configuration and executable capabilities
 establish different claims; this review does not promote current operations.

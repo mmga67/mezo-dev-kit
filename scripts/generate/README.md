@@ -5,19 +5,20 @@ dependencies. Generators read canonical local inputs and write derived files.
 
 ## Generate, review, then check
 
+Run the generator to write its derived files. Review the diff, then run the
+same command with `--check` to verify that the output matches the inputs.
+
 ```sh
 # Needed by generators that use the EVM workspace package:
 pnpm --filter @mezo-dev-kit/evm build
 
 node scripts/generate/generate-contracts-package.ts
-node scripts/generate/generate-contracts-package.ts --check
 git diff -- packages/contracts
+node scripts/generate/generate-contracts-package.ts --check
 ```
 
-Every generator here supports `--check`: it compares expected output with files
-on disk and fails on drift. Without `--check`, it writes its owned outputs.
-Select the generator for the changed canonical input; do not edit generated
-files by hand. These commands do not fetch new evidence.
+Select the generator that owns the input you changed. It reads the evidence
+already in your checkout.
 
 `pnpm generate:check` builds EVM and checks the SDK projections listed in the
 root [package.json](../../package.json). The catalog below also includes human

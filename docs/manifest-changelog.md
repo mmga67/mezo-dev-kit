@@ -1,8 +1,8 @@
 # Manifest improvement log
 
-Every material improvement to `docs/manifest` is recorded here. The manifest
-is versioned independently from packages and the knowledge-layout
-contract.
+Use this log to see when and why the [project manifest](manifest) changed.
+Its version tracks the project baseline independently of package versions and
+the knowledge layout.
 
 ## Versioning policy
 
@@ -16,6 +16,11 @@ contract.
 Every manifest edit must update its version and add a dated entry describing
 the improvement. A task may bump the version more than once when distinct
 reviewable improvements land.
+
+## 1.5.1 — 2026-12-01
+
+- Clarify where readers should start, follow a task or look up an exact detail
+  in the project documentation.
 
 ## 1.5.0 — 2026-11-14
 

@@ -127,7 +127,7 @@ const output = [
   "",
   "# Troubleshooting reference",
   "",
-  "This is a deterministic human projection of indexed issue records. Underlying network, contract, protocol, and workflow facts remain owned by the cited modules.",
+  "Find your symptom in the [issue inventory](#issue-inventory). Open its diagnosis and compare the network, contract version and observed result with yours. If the review date has passed, use the diagnostic steps and linked sources to check whether the mitigation still applies.",
   "",
   "- Module: `troubleshooting`",
   `- Knowledge status: \`${display(module.index.status, "module status")}\``,
@@ -139,9 +139,9 @@ const output = [
   "## Issue inventory",
   "",
   table(
-    ["Issue", "Category", "Severity", "Evidence scope", "Review after"],
+    ["Symptom", "Category", "Severity", "Evidence scope", "Review after"],
     issues.map(({ issue }) => [
-      scalar(issue.id, "issue ID"),
+      `[${text(issue.symptom, "issue symptom")}](#${scalar(issue.id, "issue ID")})`,
       scalar(issue.category, "issue category"),
       scalar(issue.severity, "issue severity"),
       scalar(issue.issueStatus, "issue status"),

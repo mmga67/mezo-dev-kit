@@ -1,5 +1,8 @@
 # MUSD Savings candidates
 
+Use the table to decide how to find each Savings contract. Some roles must
+be looked up again because governance or the voter can change their address.
+
 | Candidate | Disposition | Gate |
 | --- | --- | --- |
 | Savings proxy / current `MUSDSavingsRate` implementation | Accepted stable Contract root | Use the current ABI only for the latest verified generation; resolve earlier generations by coordinate without ABI inheritance. |

@@ -1,30 +1,33 @@
 # Borrow and repay MUSD
 
-A trove is a BTC-backed borrowing position. Start with
-[previewOpening](preview-position.ts): supply a read connection, account, BTC
-collateral, requested MUSD and `BorrowingBounds`. It reads the current governed
-minimum debt, fees, price and system mode, then checks the request without a wallet.
-An old example amount such as 1,000 MUSD is not a promise of current eligibility.
-Explain a failed check to the user; never silently increase their requested debt.
+A user wants to deposit BTC as collateral and borrow a specific amount of
+MUSD. Their borrowing position is called a _trove_. Before asking them to
+connect a wallet, use [previewOpening](preview-position.ts) to check whether
+that request qualifies. Pass a read connection, the account, the two amounts
+and the fee and risk limits in `BorrowingBounds`. The preview uses the minimum
+debt, price, fees and system mode at the block it reads. If the request falls
+below the minimum, show the reason and let the user choose a different amount.
 
-[openPosition](open-position.ts) adds a write connection and a persisted operation
-ID. Collateral uses native BTC base units; requested debt and `maxFee` use MUSD
-base units. Convert form text using verified asset precision, as explained in
-[connections](../SETUP.md). Preparation checks fresh state again and finds bounded
-sorted-list hints. Simulation and consent precede submission. The return value
-is the reconciled position, including `boundsSatisfied`.
+When the user is ready, pass a [write connection](../SETUP.md) and a saved
+operation ID to [openPosition](open-position.ts). Convert collateral to native
+BTC base units and requested debt and `maxFee` to MUSD base units. Opening
+reads the current state again because conditions may have changed since the
+preview. The recipe finds where the position belongs in the sorted list,
+simulates the call and asks the user to review it before submission.
 
-[borrowMusd](workflow.ts) is an advanced open → add collateral → repay → close
-composition. Supply every amount and fee/risk bound explicitly. It requires an
-initially nonexistent position and requests consent for each transaction. Debt
-includes fees and can accrue interest, so closing may need more MUSD than was
-originally received. The recipe checks current close funding; it supplies no funds.
-Repayment and closure burn MUSD through BorrowerOperations without ERC-20 approval.
+Some limits are checks your app makes. The contract does not enforce all of
+them. After confirmation the recipe reads the outcome and checks
+`boundsSatisfied`. If a settled position falls outside the user's limits,
+inspect it before taking further action.
 
-A forecast describes the read block, not guaranteed inclusion state. Some fee
-and risk limits are preflight policy rather than contract arguments; reconcile
-them afterward. Stop and inspect a settled out-of-bounds result. If a later step
-fails, recover its saved submission instead of restarting the whole lifecycle.
+To follow a position over its lifetime, see [borrowMusd](workflow.ts). It
+starts with an account that has no position, opens one, adds collateral,
+repays and closes. Supply the amounts and limits for each step. Each
+transaction requires its own consent. Fees and accrued interest can make the
+closing payment larger than the MUSD the user originally received. The recipe
+checks the account can fund that payment. BorrowerOperations burns the MUSD
+on repayment and closure without a separate token approval.
 
-See the [Borrowing reference](../../packages/protocols/musd-borrowing/REFERENCE.md)
-for exact units, eligibility, other actions and private release scope.
+If a later step fails, recover that submission using its saved record.
+The [Borrowing reference](../../packages/protocols/musd-borrowing/REFERENCE.md)
+covers eligibility, units, other actions and release limits.

@@ -33,6 +33,11 @@ pool or swap. The records retain their pending review and execution limits.
 
 ## Choose the right contract version
 
+An address can stay the same even when the code behind it changes. A **proxy**
+forwards calls to an implementation, and an upgrade can change its ABI. Use the
+[proxy history](generated/reference.md#proxy-implementation-history) to match the
+implementation and interface to the block you are investigating.
+
 The [November Native Bridge upgrade observation](records/native-bridge-upgrade-2026-11-11.json)
 records two admitted Ethereum upgrades. Their exact independent builds and full
 ABIs are linked from the [generation evidence](evidence/native-generations-2026-11-11.json).
@@ -40,12 +45,6 @@ The registry preserves seven activations and selects the latest generation for
 current resolution. [MEZO NTT admission](evidence/mezo-ntt-admission-2026-11-11.json)
 separately covers its four Mezo/Ethereum roots and two NTT 1.3.1 ABIs. Neither
 admission creates route, relayer, writer or production-release support.
-
-An address alone may not tell you which code was running. Some contracts use a
-**proxy**, which keeps the same address while forwarding calls to an
-implementation that can be upgraded. An upgrade can change the interface too.
-Use the [proxy history](generated/reference.md#proxy-implementation-history)
-to match the implementation and ABI to the block you are working with.
 
 This matters when reading older activity. For example, the
 [historical interface catalog](records/historical-abi-bindings.json) preserves

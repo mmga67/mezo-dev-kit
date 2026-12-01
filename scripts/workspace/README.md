@@ -4,9 +4,10 @@
 
 ## Local work records
 
-[tasks.ts](tasks.ts) implements the root aliases below. The
-[task-management guide](../../docs/guides/TASK_MANAGEMENT.md) owns naming,
-required sections, status folders, parent relationships, and acceptance rules.
+Run `pnpm task:new` with a short name to create a numbered Markdown file in
+`tasks/backlog/`. The [task-management guide](../../docs/guides/TASK_MANAGEMENT.md)
+explains how to fill it in and move it through review. The commands below use
+[tasks.ts](tasks.ts).
 
 ```sh
 pnpm setup:tasks

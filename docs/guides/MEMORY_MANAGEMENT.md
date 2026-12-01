@@ -339,8 +339,10 @@ alpha decision.
 
 ## Validate an entry manually
 
-No dedicated memory-schema validator is currently implemented. Do not claim
-that JSON parsing alone proves schema conformance.
+Start with `pnpm context memory-check` for shared memory. Add `--local-memory`
+to include the local store. The [command manual](../../scripts/agents/CONTEXT.md)
+describes what it checks. Then review the entry against its sources, the schema
+and the privacy rules below.
 
 For every changed entry and index:
 

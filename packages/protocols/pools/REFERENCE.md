@@ -8,13 +8,13 @@ position** represents liquidity within a selected price range and has an NFT ID.
 discrete price boundary; **tick spacing** determines usable boundaries. Token order is always the
 sorted `token0`/`token1` order returned by the key helper.
 
-| Task                                      | API family                                                           |
-| ----------------------------------------- | -------------------------------------------------------------------- |
-| Inspect a basic pool or wallet LP balance | `sortBasicPoolKey`, `createBasicPoolReader`                          |
-| Add or remove basic liquidity             | `forecastBasicLiquidity`, `createBasicLiquidityWriter`               |
-| Collect wallet LP fees                    | `calculateBasicPoolFees`, `createBasicPoolFeeWriter`                 |
-| Inspect CL NFTs or change a position      | `createCLPoolReader`, `forecastCLPosition`, `createCLPositionWriter` |
-| Model one CL swap step                    | `calculateCLSwapStep`; use Swaps for a complete route quote          |
+| Task                                                                                           | API family                                                           |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Inspect a basic pool or wallet LP balance](#pool-identity-and-reads)                          | `sortBasicPoolKey`, `createBasicPoolReader`                          |
+| [Add or remove basic liquidity](#writer-lifecycle)                                             | `forecastBasicLiquidity`, `createBasicLiquidityWriter`               |
+| [Collect wallet LP fees](#wallet-lp-fees)                                                      | `calculateBasicPoolFees`, `createBasicPoolFeeWriter`                 |
+| [Inspect CL NFTs](#cl-pool-and-position-reads) or [change a position](#cl-position-operations) | `createCLPoolReader`, `forecastCLPosition`, `createCLPositionWriter` |
+| [Model one CL swap step](#cl-swap-calculations)                                                | `calculateCLSwapStep`; use Swaps for a complete route quote          |
 
 Amounts are bigint token base units. LP quantities and NFT liquidity have their own accounting
 units. `sqrtPriceX96` stores a square-root price in Q64.96 fixed point; `X128` fields represent

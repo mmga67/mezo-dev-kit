@@ -16,9 +16,14 @@ transaction lifecycle. The [API reference](REFERENCE.md) explains units, errors 
 
 ## Available operations
 
-Read a borrower at one block, inspect debt and collateral, or prepare opening,
-adding/withdrawing BTC collateral, borrowing more MUSD, partial repayment,
-combined adjustment, refinancing, closing, and claiming collateral surplus.
+Read the borrower’s debt and collateral at one block. To change the position,
+choose the operation that fits what the borrower wants to do.
+
+- Open a position, refinance it or close it.
+- Add or withdraw BTC collateral, borrow more MUSD or repay part of the debt.
+  Use a combined adjustment to change collateral and debt together.
+- Claim collateral surplus.
+
 The [reader](REFERENCE.md#reader), [calculations](REFERENCE.md#pure-functions),
 and [writer](REFERENCE.md#writer) sections describe their exact inputs.
 

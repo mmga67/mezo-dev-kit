@@ -2,9 +2,10 @@
 
 # Mezo contract registry reference
 
-This deterministic page projects the canonical Contracts module for human review.
-Resolve exact records, artifacts, and evidence through `knowledge/contracts/index.json`;
-this page is not an independent address/ABI authority or support promise.
+Find the contract ID and network in [Deployments](#deployments). For a proxy,
+use the block number to select its [implementation history](#proxy-implementation-history)
+before choosing an ABI. The [contract index](../index.json) links the records,
+artifacts and evidence behind these tables.
 
 - Input digest: `sha256:8ef0beac02398ff65a3341b97ca201e417131711d6130492a7ebdec958295582`
 - Module support: `supported`

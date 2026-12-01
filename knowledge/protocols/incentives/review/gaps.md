@@ -98,9 +98,9 @@ Remaining public-capability and re-verification gaps:
   permanent-lock, boost-gauge, distribution, and claim paths do not yet have
   equivalent integration evidence, and reward-contract implementations remain
   outside a supported writer workflow.
-- emission evidence review's emission registry additions, formula/evidence model, and protocol
-  boundary received qualified Level 3 acceptance. incentives evidence review qualified review
-  accepted the broader bounded protocol model on 2026-08-25. Any current
+- Qualified reviewers accepted the emissions registry additions, formulas,
+  evidence and protocol scope. They also accepted the broader incentives
+  model on August 25, 2026. Any current
   reader or writer remains separately gated by implementation, fresh-state,
   simulation, reconciliation, security, and operation-specific review.
 - validator evidence review's validator allocation model, two factory roots, fixtures, and

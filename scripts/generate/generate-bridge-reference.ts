@@ -72,7 +72,7 @@ const output = [
   "",
   "# Bridge evidence reference",
   "",
-  "This reference follows recorded routes from source transfer to destination delivery. MUSD Native Token Transfers (NTT) and the Mezo Native Bridge use different matching and settlement rules. For private transfer preparation, NTT recovery and delivery observers, use the [Bridges SDK](../../../../packages/bridges/README.md); this generated page describes the evidence behind the routes.",
+  "This reference follows recorded routes from source transfer to destination delivery. For MUSD Native Token Transfers (NTT), follow the message digest across chains. For Mezo Native Bridge, use the [completion rule](#provider-completion-rules) for the transfer direction. For private transfer preparation, NTT recovery and delivery observers, use the [Bridges SDK](../../../../packages/bridges/README.md); this generated page describes the evidence behind the routes.",
   "",
   "- Module: `workflows/bridges`",
   `- Support: \`${display(module.index.supportStatus, "module support")}\``,

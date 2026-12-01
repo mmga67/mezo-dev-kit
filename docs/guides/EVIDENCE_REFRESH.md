@@ -86,9 +86,18 @@ capture times; `blockTimestamp` and price `publishedAt` describe the observed da
 All timestamps are decimal Unix seconds. Canonical acceptance stays `unreviewed`
 and historical integrity stays `not-assessed` regardless of capture success.
 
-Refresh exit codes: **0** complete without findings; **3** partial, conflicting or stale;
-**1** failed capture; **2** invalid input; **130** cancelled. Check `data` even when
-exit status is nonzero. A filesystem failure instead produces a CLI error.
+Check the report’s `data` even when the command exits with a nonzero code.
+A cancelled or partial run can still contain completed observations.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Capture completed without findings. |
+| `3` | The report contains a partial, conflicting or stale result. |
+| `1` | Capture failed. |
+| `2` | The input was invalid. |
+| `130` | Capture was cancelled. |
+
+A filesystem failure appears as a CLI error.
 
 ## Cancel, inspect and recover
 

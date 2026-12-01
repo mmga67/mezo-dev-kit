@@ -1,8 +1,7 @@
 # Repository scripts
 
-This is the manual for MDK contributor automation: checking a checkout,
-regenerating derived files, maintaining evidence, and managing local workspace
-tasks. Run the commands below **from the repository root**.
+To check a checkout, regenerate a file or inspect evidence, [choose a task](#choose-a-task)
+and find its command. Run the commands in this manual **from the repository root**.
 
 ## Start here
 

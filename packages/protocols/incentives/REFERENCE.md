@@ -9,15 +9,15 @@ representing locked tokens and voting power. An **epoch** is the protocol’s vo
 Voting fees, bribes, lock rebases and gauge rewards have separate accounting; a reward in one system
 is not automatically claimable through another.
 
-| Task                                            | Start with                                                             |
-| ----------------------------------------------- | ---------------------------------------------------------------------- |
-| Stake Savings or vault receipts                 | `createGaugeReader`, `createGaugeWriter`                               |
-| Inspect or change an ordinary veBTC/veMEZO lock | `createLockReader`, `createLockWriter`                                 |
-| Vote or reset supported allocations             | `createVotingReader`, `createVotingWriter`                             |
-| Claim voting fees or bribes                     | `createVotingRewardReader`, `createVotingRewardWriter`                 |
-| Inspect or claim a veMEZO rebase                | `createRebaseReader`, `createRebaseWriter`                             |
-| Stake a CL NFT or claim its gauge rewards       | `createCLGaugeReader`, `createCLGaugeWriter`                           |
-| Inspect or advance an eligible emissions period | `createEmissionDistributionReader`, `createEmissionDistributionWriter` |
+| Task                                                                                      | Start with                                                             |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Stake Savings or vault receipts](#savings-and-vault-gauges)                              | `createGaugeReader`, `createGaugeWriter`                               |
+| [Inspect or change an ordinary veBTC/veMEZO lock](#lock-boost-and-voting-inputs)          | `createLockReader`, `createLockWriter`                                 |
+| [Vote or reset supported allocations](#voting-and-reset)                                  | `createVotingReader`, `createVotingWriter`                             |
+| [Claim voting fees or bribes](#voting-fees-and-bribes)                                    | `createVotingRewardReader`, `createVotingRewardWriter`                 |
+| [Inspect or claim a veMEZO rebase](#vemezo-rebases)                                       | `createRebaseReader`, `createRebaseWriter`                             |
+| [Stake a CL NFT or claim its gauge rewards](#cl-gauge-positions-and-rewards)              | `createCLGaugeReader`, `createCLGaugeWriter`                           |
+| [Inspect or advance an eligible emissions period](#permissionless-emissions-distribution) | `createEmissionDistributionReader`, `createEmissionDistributionWriter` |
 
 Readers use explicit accounts and bounded token/target lists. Writers prepare, simulate, submit and
 reconcile a specific operation; required approvals are separate steps. Amounts are bigint base units

@@ -266,10 +266,9 @@ wall-clock time. Ineligible actions and exceeded bounds throw; a forecast is not
 ### Interpreting a forecast
 
 `BorrowingForecast` returns post-operation `collateral`, `principal`, `interest`, `debt`, `fee`,
-`annualRateBps`, `maxBorrowingCapacity`, `icr`, `nicr`, `postTcr`, and `repay`. It describes the
-snapshot timestamp, not a guaranteed execution result. Topups retain stored capacity; debt increases
-must fit capacity including interest; withdrawals can reduce capacity; refinance recalculates
-capacity and takes the offered rate.
+`annualRateBps`, `maxBorrowingCapacity`, `icr`, `nicr`, `postTcr`, and `repay`. Read these as estimates at the snapshot timestamp. A collateral top-up keeps the stored capacity.
+When increasing debt, include interest when checking whether the increase fits. A withdrawal can
+reduce capacity. Refinancing recalculates capacity and uses the offered rate.
 
 ## Writer
 

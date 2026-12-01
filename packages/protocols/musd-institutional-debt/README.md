@@ -11,14 +11,18 @@ The [API reference](REFERENCE.md) covers exact methods, inputs, results, and err
 
 ## Read a bounded snapshot
 
-`createInstitutionalReader` verifies the recorded mainnet contract generations
-and returns selected positions or exact target-selector pairs at one block.
-The [API reference](REFERENCE.md) defines selection limits and optional UTXO data.
-Applications provide a transport and choose the account/position scope.
+Create the reader with `createInstitutionalReader`, a mainnet network ID, the
+registry and your RPC transport. If you have a position ID, call `reader.read`
+with that ID in `positionIds`. To check an Enclave permission, call
+`reader.readEnclave` with the generation, account and specific target address
+and function selector. Both methods check contract identity and read at one
+block. The [API reference](REFERENCE.md) gives selection limits and shows how
+to opt into recorded Bitcoin output data.
 
-A failed optional price read preserves available debt and collateral while
-marking health unavailable. Required read, identity, or accounting failures
-reject the snapshot. A selected subset is not a complete institutional inventory.
+If the price is unavailable, you can still display the verified debt and
+collateral. Show health as unavailable in that case. A failure to verify
+required state, identity or accounting rejects the snapshot. Report the
+positions you requested as a selection rather than a count of all positions.
 
 ## Scope
 

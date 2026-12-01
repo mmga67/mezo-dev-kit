@@ -3,10 +3,10 @@
 Use `@mezo-dev-kit/musd-savings` to read saved MUSD principal, calculate indexed yield, and prepare
 deposits, withdrawals or yield claims.
 
-**sMUSD receipts** represent saved principal. The **yield index** records yield assigned per
-receipt; an account’s stored index lets the SDK calculate yield earned since its last update.
-Principal and claimable MUSD yield remain separate values. A **gauge** holds staked receipts and has
-its own reward accounting.
+To see how much principal an account has saved, look at its **sMUSD receipts**. To see how much
+MUSD yield it can claim, the reader compares the account’s stored index with the current **yield
+index**, which tracks yield per receipt. If the account stakes receipts in a **gauge**, the gauge
+also tracks its own rewards. See [snapshot fields](#snapshot-fields) for the separate balances.
 
 This is the accounting model for the recorded Savings generation. The
 [source conflict review](../../../knowledge/protocols/musd/savings/review/source-conflicts.md)

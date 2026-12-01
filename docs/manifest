@@ -1,8 +1,8 @@
-# Mezo Development Kit — Manifest v1.5.0
+# Mezo Development Kit — Manifest v1.5.1
 
 **Status:** Accepted project baseline
 
-**Released:** 2026-11-14
+**Released:** 2026-12-01
 
 **Improvement log:** [Manifest changelog](./manifest-changelog.md)
 
@@ -422,8 +422,9 @@ does not renew evidence or publish a package.
 
 ## Human and agent documentation
 
-READMEs explain purpose and starting points. Guides teach or walk through tasks.
-References supply exact detail; standards own shared policy. Follow the
+Start with a README to find out what a project or directory offers. Use a guide
+to complete a task, a reference to check an exact detail, and a standard to
+look up the shared rule. Follow the
 [documentation standard](standards/documentation.md). Humans can contribute
 without reading agent instruction files.
 

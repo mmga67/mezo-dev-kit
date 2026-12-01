@@ -1,5 +1,9 @@
 # Project memory in an MDK application
 
+Use project memory to save findings that will help the next person working on
+the app. For example, an entry can point to the file that decides how balances
+are displayed, along with the source you checked.
+
 The default **App essentials** set installs `mdk-memory-application`. An existing
 application can add it through **Add capabilities or skills → Project memory**
 in `pnpm mdk`, or with `pnpm exec mdk add memory`.

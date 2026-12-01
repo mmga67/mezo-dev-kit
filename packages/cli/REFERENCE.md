@@ -6,11 +6,11 @@ terminal commands and installation, start with the [CLI guide](../../docs/guides
 
 A **bundle** lists the SDK and documentation resources available to a project. A **lock** records
 the exact guidance files MDK manages. A **recovery journal** records an interrupted file operation.
-Parsing these objects validates their shape and relationships; the relevant command performs
-filesystem work.
+Use a parser such as [`parseLock`](#parselock) to validate an object you already have.
+To run a CLI command against a project directory, use [`runCommand`](#command-orchestration).
 
-Import from the package root. The CLI consumes the portable Evidence service for read-only capture and supplies no transaction
-authorization.
+Import these functions from the package root. For read-only evidence capture, see
+[Evidence commands](#evidence-commands).
 
 On this page:
 
@@ -18,6 +18,9 @@ On this page:
 - [Command orchestration](#command-orchestration)
 - [Distribution tooling](#distribution-tooling)
 - [Failures and limits](#failures-and-limits)
+- [Canonical inputs](#canonical-inputs)
+- [Verification scope](#verification-scope)
+- [Evidence commands](#evidence-commands)
 
 ## Validated contracts
 

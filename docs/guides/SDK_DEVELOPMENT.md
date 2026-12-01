@@ -1,8 +1,8 @@
 # MDK SDK development quickstart
 
-Use this guide to set up an MDK source checkout, run an offline example, and
-make a first verified change. For an independent application, follow the
-[standalone project guide](MDK_CLI.md) instead.
+Set up a source checkout and run an offline example to verify your installation.
+If your checkout already works, jump to [Make a first change](#make-a-first-change).
+For an independent application, follow the [standalone project guide](MDK_CLI.md).
 
 MDK is a GitHub source alpha with private workspace packages. The
 [SDK reference](../reference/sdk.md) helps you choose a package and find its

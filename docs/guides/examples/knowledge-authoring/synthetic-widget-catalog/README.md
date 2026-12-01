@@ -1,9 +1,9 @@
 # Synthetic widget catalog
 
-This is a documentation fixture, not a canonical MDK module. It demonstrates
-the v0.4 resource roles and stable-reference flow with fictional widget data.
-It is excluded from `knowledge/index.json` and establishes no Mezo or product
-support.
+Open the [module index](index.json) to see how a v0.4 module connects a widget’s
+specification, observation and record. Each resource has an ID and a file path.
+All widget data here is fictional. The example sits outside `knowledge/index.json`
+and establishes no Mezo or product support.
 
 Use the parent
 [`knowledge-authoring example README`](../README.md) and

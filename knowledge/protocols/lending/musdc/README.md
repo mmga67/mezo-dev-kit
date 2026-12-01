@@ -29,20 +29,21 @@ the vault page when the question concerns a depositor's claim or withdrawal.
 
 ## Interpret balances and liquidity
 
-Supply shares, borrow shares, collateral and debt use distinct units. Read them
-at the same chosen block before combining them. Accounting liquidity describes
-the market's balances; available token liquidity is another part of checking an
-operation. Neither an old balance nor a successful preview guarantees a later
-borrow or withdrawal.
+To estimate a withdrawal, read the supplier's shares and the market totals at
+the same block. Convert the shares to an asset amount, then check whether the
+market has enough mUSDC available to transfer. A claim on supplied assets can
+exceed the tokens available for an immediate withdrawal. For a borrower, check
+borrow shares, accrued debt and collateral separately. The [lending recipe](../../../../examples/lend-and-borrow-musdc/README.md)
+shows both paths.
 
 The [Lending SDK](../../../../packages/protocols/musdc-lending/README.md)
 provides market and account reads, calculations and direct supply, collateral,
 borrowing and repayment workflows. Its scope is the recorded market, and its
 documentation explains operation and release limits.
 
-This market does not participate in classic MUSD borrower positions, collateral
-ratios, Stability Pool, or redemptions. The SDK documentation above identifies
-implemented operations and their review and release limits.
+For classic MUSD troves, the Stability Pool or redemptions, use the
+[separate MUSD model](../../musd/README.md). Those positions and collateral
+ratios are outside this market.
 
 ## Quick links
 

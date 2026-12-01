@@ -1,14 +1,11 @@
 # Legacy troubleshooting record notes
 
-This review-only document records the pre-v0.4 contract retained for migration
-audit. Current structural schemas are indexed under `schema/v1/`; the semantic
-validator owns cross-record and evidence checks.
+For current issue records, follow the [troubleshooting index](../index.json)
+to the structural schemas and semantic checks. The notes below describe the
+pre-v0.4 records. They used record-kind schema version `1` and the validator
+then located at `scripts/validate-troubleshooting-knowledge.ts`.
 
-The issue records use record-kind schema version `1`. The dependency-free
-validator in `scripts/validate-troubleshooting-knowledge.ts` is the executable
-contract.
-
-Each issue requires:
+The historical records used the following fields and evidence requirements.
 
 - stable ID, category, status, severity, review status, and dates;
 - one scoped symptom and affected environment/version;

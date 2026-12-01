@@ -1,6 +1,8 @@
 # Agent Memory
 
-This document defines the **provider-neutral memory architecture and lifecycle** for Mezo Developer Kit (MDK).
+Use the [memory management guide](../../docs/guides/MEMORY_MANAGEMENT.md) to
+save a finding, look one up or retire an outdated entry. This page explains
+how the shared and local stores work and what an entry means at each stage.
 
 Memory preserves useful development context and reduces repeated investigation.
 Verified project facts belong in canonical knowledge, the manifest, detailed
@@ -248,6 +250,6 @@ Add more complex vector/database providers only after the memory schema, retriev
 
 ## 9. Core Rule
 
-**The repository is the durable project asset; memory providers are replaceable retrieval infrastructure.**
-
-Memory preserves useful context. Canonical knowledge preserves truth.
+When you verify a new procedure, update the guide or skill that owns it. If a
+future investigation would benefit from knowing where to look, keep a short
+memory entry linking to that procedure.

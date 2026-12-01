@@ -1,11 +1,10 @@
 # How Mezo's Bitcoin economy fits together
 
-Mezo is built around **borrowing against BTC while retaining exposure to
-Bitcoin**, and making the resulting activity support a wider Bitcoin economy.
-BTC supplies collateral, pays for transactions, and anchors voting power.
-MUSD supplies dollar liquidity. MEZO complements BTC by funding incentives and
-amplifying the influence of locked BTC. This is the starting point for
-understanding the products and bridges below.
+A borrower on Mezo can deposit BTC as collateral and borrow MUSD to spend or
+supply to a pool. They keep exposure to Bitcoin’s price and owe a debt against
+the collateral. A BTC holder can also lock BTC for voting power. That lock is
+a separate position. MEZO funds incentives and can boost the voting power of
+locked BTC.
 
 Mezo Earn adapts the **ve(3,3)** model used by Aerodrome: participants lock assets,
 vote on reward destinations, and receive revenue associated with their votes.

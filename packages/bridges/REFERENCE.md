@@ -8,14 +8,14 @@ A bridge has two independently observed sides. A confirmed **source transaction*
 tokens were sent or queued. **Destination completion** needs matching, confirmed destination
 evidence. Source success alone is not a delivered balance.
 
-| Task                                               | Entry point                                                |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| Observe an MUSD or MEZO NTT transfer               | `createNttDeliveryObserver`                                |
-| Prepare an MUSD or MEZO NTT source transfer        | `createNttTransferReader`, `createNttTransferWriter`       |
-| Complete or cancel an eligible NTT recovery action | `createNttRecoveryWriter`                                  |
-| Prepare a current Native source transfer           | `createNativeTransferReader`, `createNativeTransferWriter` |
-| Observe a current Native transfer                  | `createNativeCurrentDeliveryObserver`                      |
-| Inspect a covered historical Native transfer       | `createNativeDeliveryObserver`                             |
+| Task                                                                                                                 | Entry point                                                |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [Observe an MUSD or MEZO NTT transfer](#factory-and-inputs)                                                          | `createNttDeliveryObserver`                                |
+| Prepare an [MUSD](#private-musd-ntt-source-preparation) or [MEZO](#private-mezo-ntt-preparation) NTT source transfer | `createNttTransferReader`, `createNttTransferWriter`       |
+| [Complete or cancel an eligible NTT recovery action](#manual-ntt-recovery)                                           | `createNttRecoveryWriter`                                  |
+| [Prepare a current Native source transfer](#private-native-source-preparation)                                       | `createNativeTransferReader`, `createNativeTransferWriter` |
+| [Observe a current Native transfer](#current-native-delivery-and-governance-recovery)                                | `createNativeCurrentDeliveryObserver`                      |
+| [Inspect a covered historical Native transfer](#native-historical-observation)                                       | `createNativeDeliveryObserver`                             |
 
 An NTT **digest** identifies a message whose source and destination events must match. Native Bridge
 instead matches a **transfer tuple**: sequence, sender, recipient, tokens, amount and target chain.
@@ -33,6 +33,7 @@ On this page:
 - [Resume and failures](#resume-and-failures)
 - [Native historical observation](#native-historical-observation)
 - [Private MUSD NTT source preparation](#private-musd-ntt-source-preparation)
+- [Private MEZO NTT preparation](#private-mezo-ntt-preparation)
 - [Manual NTT recovery](#manual-ntt-recovery)
 - [Private Native source preparation](#private-native-source-preparation)
 - [Current Native delivery and governance recovery](#current-native-delivery-and-governance-recovery)

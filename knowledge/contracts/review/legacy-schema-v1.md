@@ -1,10 +1,10 @@
 # Superseded contract registry schema notes
 
-> Superseded by the v0.4 common schemas, `schema/v1/*.schema.json`, and the
-> semantic contract validator during contract schema migration. Retained as migration history;
-> do not use this file as the current structural contract.
+For current contract records, use the [module index](../index.json) and its
+listed schemas and checks. The notes below preserve the pre-migration registry
+layout, including the validator path used at the time.
 
-# Contract Registry And Evidence Record Contract
+## Historical registry and evidence records
 
 The machine-readable files in this directory use schema version `1`. The
 dependency-free validator in `scripts/validate-contract-knowledge.ts` is the

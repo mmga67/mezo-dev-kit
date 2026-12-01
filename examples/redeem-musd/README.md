@@ -1,27 +1,30 @@
 # Redeem MUSD for BTC collateral
 
-Redemption exchanges MUSD against the ordered trove queue; it is different from
-repaying your own borrowing position. Start with [redeemCollateral](redeem.ts).
-Supply a [write connection](../SETUP.md), operation ID, quote inputs, output
-bounds and an explicit `RedemptionOutputSimulator`.
+A redemption spends MUSD to receive BTC from borrowing positions in the
+protocol's ordered queue. To pay down your own position, use the
+[borrowing recipe](../borrow-musd/README.md). For a redemption, start with
+[redeemCollateral](redeem.ts). It takes a [write connection](../SETUP.md),
+operation ID, quote inputs, output limits and a `RedemptionOutputSimulator`.
 
-[redeemMusd](workflow.ts) shows the provided trace adapter. The application supplies
-requested MUSD base units, a maximum redemption rate scaled by 1e18, slippage in
-basis points and a request port supporting `debug_traceCall` with the required
-tracer/log behavior. A normal endpoint may lack it. Missing trace evidence stops
-the recipe; an empty successful `eth_call` does not prove BTC output.
+A quote can cover only part of the amount you request because the recipe
+limits how far it searches the queue. Before asking the user to commit, the
+app needs to know how much MUSD the exact call would spend and how much BTC
+the user would receive after fees. A successful `eth_call` that returns no
+data leaves those questions unanswered.
 
-The quote bounds queue discovery and may truncate the attempted amount.
-Simulation checks actual MUSD redeemed and net BTC received for the exact call.
-The function derives explicit minimums, prepares again and requests consent
-before submitting. TroveManager burns MUSD directly; this action has no token
-approval.
+The [complete example](workflow.ts) obtains those estimates with
+`debug_traceCall`. Supply a provider that supports the required tracer and
+logs, the requested amount in MUSD base units, the maximum redemption rate
+scaled by 1e18, and slippage in basis points. If the trace is missing, the
+recipe stops. Otherwise it uses the two estimated amounts to set minimums,
+prepares and simulates the final call, then asks for consent. TroveManager
+burns the MUSD directly, so redemption needs no separate token approval.
 
-The contract lacks minimum-received arguments, so application preflight bounds
-are not inclusion guarantees. Inspect `outcome.amounts`, gas and
-`boundsSatisfied` after reconciliation. Requested, helper-truncated, attempted
-and actual amounts can differ. A partial fill is not permission to automatically
-redeem the remainder.
+The contract has no minimum-received arguments. After confirmation, check
+`outcome.amounts`, gas and `boundsSatisfied` to see what the user actually
+spent and received. The request, the amount the queue search found, the
+amount attempted and the amount settled can all differ. If some MUSD remains,
+let the user decide whether to start another redemption.
 
 See the [Redemption reference](../../packages/protocols/musd-redemptions/REFERENCE.md)
-for exact fields, provider requirements and private release scope.
+for exact fields, provider requirements and release limits.

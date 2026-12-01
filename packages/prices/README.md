@@ -20,7 +20,8 @@ const freshness = evaluatePriceFreshness({
 console.log(freshness); // { status: "valid", ageSeconds: 5n }
 ```
 
-This checks age in Unix seconds; it does not select or fetch a price. Follow the
+The observation is five seconds old, exactly the maximum age you supplied, so
+its freshness status is `valid`. This calculation uses only the timestamps. Follow the
 [price observation recipes](../../examples/prices/README.md) for normalization and signer-free
 Skip reads, or the [API reference](REFERENCE.md) for inputs, outcomes and failure handling.
 

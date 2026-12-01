@@ -1,11 +1,15 @@
 # Missing historical Testnet RPC results
 
-Use logical issue resource
-`troubleshooting:issue-testnet-rpc-historical-data-gap` through the
-[troubleshooting module](../../knowledge/troubleshooting/index.json). The exact
-bounded observations and diagnostic procedure are projected in the
-[generated troubleshooting reference](../../knowledge/troubleshooting/generated/reference.md).
+If the Mezo Testnet RPC returns no receipt for an old deployment but the
+explorer shows the transaction, first confirm the chain ID and try a current
+block as a control. Then compare the same historical transaction and block
+on another eligible source. Record which source supplied each result. A
+missing RPC response leaves the transaction's history unresolved.
 
-This router makes no provider-retention or archive-support claim. Recheck the
-issue's review window and resolve endpoint/evidence facts through its linked
-Networks and Contracts resources.
+The [historical RPC case](../../knowledge/troubleshooting/generated/reference.md#testnet-rpc-historical-data-gap-2026-08-18)
+lists the affected observations, diagnostic steps and review date. Its findings
+apply to those blocks and that endpoint at the time of the check. They cannot
+establish a provider-wide retention policy.
+
+For structured retrieval, use `troubleshooting:issue-testnet-rpc-historical-data-gap`
+in the [troubleshooting module](../../knowledge/troubleshooting/index.json).

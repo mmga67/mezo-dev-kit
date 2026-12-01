@@ -36,8 +36,9 @@ Reconciliation checks pool events/state and actual wallet outcomes.
 
 The [mixed-route recovery example](examples/mixed-recovery.ts) composes two
 separately consented transactions. If the second cannot proceed, the first stays
-settled and its intermediate tokens remain in the wallet. Resume from retained
-intent and inclusion evidence; the helper never approves or submits for you.
+settled and its intermediate tokens remain in the wallet. Before resuming, use the saved intent and the first transaction’s inclusion
+evidence to identify the settled swap. Review the remaining swap with the user.
+The application handles any approval and submission.
 
 The [bounded atomic recipe](REFERENCE.md#bounded-atomic-mixed-swap) executes
 mUSDC → MUSD → mUSDT in one transaction. Its second-leg failure rolls back both

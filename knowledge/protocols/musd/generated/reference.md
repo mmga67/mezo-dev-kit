@@ -2,7 +2,7 @@
 
 # MUSD system reference
 
-This is a deterministic projection of indexed canonical knowledge, not an independent authority.
+Use the component table to find the contract role for a part of classic MUSD, such as the StabilityPool. The [system overview](../README.md) connects those roles to borrowing, redemption and Savings.
 
 - Module: `protocols/musd`
 - Support: `supported`

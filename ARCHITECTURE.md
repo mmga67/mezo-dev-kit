@@ -50,9 +50,9 @@ or code.
 
 ## Goals
 
-MDK provides a trustworthy, composable, agent-friendly environment for
-building on Mezo. Early releases focus on EVM development and a small number of
-evidence-backed, high-value workflows.
+MDK’s initial focus is a small set of EVM workflows backed by Mezo evidence.
+Use the [package map](#repository-areas) to find where a change belongs and the
+[dependency diagram](#dependency-direction) to see what that package can import.
 
 The architecture optimizes for:
 

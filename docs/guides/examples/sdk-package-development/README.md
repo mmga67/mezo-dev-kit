@@ -22,7 +22,7 @@ the disposable workspace has not run `pnpm install`. Its TypeScript and runtime
 source import the declared package name, so the package export map—not `src/`
 or a relative cross-package path—is what resolves.
 
-The demonstrations each start from a separate temporary copy and are removed
-afterward. The expected
-result is identical source, generated output, declarations, JavaScript, tests,
-boundary diagnostics, and built-consumer behavior.
+If you also run the agent exercise, compare its temporary copy with the one
+you built manually. Both should produce the same source, generated output,
+declarations and JavaScript. Their tests, boundary diagnostics and consumer
+behavior should agree. Remove the copies after the comparison.

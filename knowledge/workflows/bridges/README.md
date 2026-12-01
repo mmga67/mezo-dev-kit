@@ -1,8 +1,8 @@
 # Bridge routes and delivery
 
-A bridge transfer has work to complete on both its source and destination
-chains. Confirming the source transaction is only one step: delivery requires
-matching evidence that the intended transfer reached the destination.
+To find out whether a recipient received a bridge transfer, start with the
+source transaction and match it to evidence on the destination chain. The
+asset and direction determine what counts as a match.
 
 This directory explains MUSD transfers through Wormhole Native Token Transfers
 (NTT) and routes through the Mezo Native Bridge. Each route identifies its asset,

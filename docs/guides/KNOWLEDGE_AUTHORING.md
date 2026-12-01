@@ -1,8 +1,10 @@
 # MDK knowledge authoring
 
 Use this guide to add or update Mezo information, preserve its sources, and
-check the result. It covers manual maintenance with a working synthetic example,
-followed by an [optional coding-agent workflow](#request-coding-agent-work).
+check the result. To practise, [trace the fictional widget](#exercise-the-synthetic-teaching-module)
+from source to generated reference. For a real correction, go straight to
+[updating an existing fact](#update-an-existing-fact-manually). The [coding-agent
+workflow](#request-coding-agent-work) is optional.
 
 The [knowledge standard](../standards/knowledge-management.md) owns shared
 maintenance policy. The [documentation standard](../standards/documentation.md)

@@ -25,8 +25,9 @@ minimal-proxy parsing, and byte hashing.
 
 ## Representation contract
 
-The following is the canonical MDK primitive API contract. Protocol and
-application requirements are additional checks, not alternative encodings.
+Choose the parser for the source of the value. For example, use `parseUserAddress`
+for an address someone pasted into a form and `parseAddress` for an address
+returned by RPC. Apply the protocol’s own rules after parsing.
 
 | API                                 | Accepted input and result                                                                                                                                                                                              |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

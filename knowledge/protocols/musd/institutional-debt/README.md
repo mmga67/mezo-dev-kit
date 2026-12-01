@@ -1,13 +1,12 @@
 # Institutional MUSD debt
 
-Institutional MUSD debt connects assets held through Enclave custody with debt
-positions and collateral pledges. Custody activity and debt accounting are
-separate: an asset movement alone does not establish that a position's debt or
-pledge changed.
+An Enclave can move an asset while the associated institutional MUSD debt
+position stays the same. If you see a transfer, first identify the custody
+contract involved. To establish a change in debt or collateral pledged to a
+position, follow the debt-manager call and event and check the resulting state.
 
-This directory explains the roles, positions, fees, repayment, and health
-calculations on Mezo Mainnet. It helps you trace a position change through the
-matching debt-manager call, event, and resulting state.
+This directory explains how to trace one position on Mezo Mainnet, including
+the roles, fees, repayment and health calculations involved.
 
 ## Trace a position
 
@@ -27,8 +26,9 @@ into the classic borrower model.
 
 The [Institutional debt SDK](../../../../packages/protocols/musd-institutional-debt/README.md)
 reads selected positions and permissions at one block and provides calculations.
-The application chooses that selection. A successful read of a subset does not
-establish a complete inventory of institutional positions.
+If you already have a position ID, the [inspection recipe](../../../../examples/institutional-debt/README.md)
+shows how to read it. The application chooses which positions to request, so
+the returned set alone cannot establish the total number of positions.
 
 ## What a position record establishes
 

@@ -71,11 +71,18 @@ Catalog completeness describes the maintained modules, not complete coverage of
 Mezo. Published design, recorded deployments, and supported SDK operations have
 different scopes; a missing route or API does not mean Mezo lacks that function.
 
-From an MDK checkout, `pnpm context catalog` and `pnpm context find --query
-'<topic>'` provide offline discovery. Read individual records, fields, source
-files or interfaces using IDs from the results. See the
-[retrieval manual](../scripts/agents/CONTEXT.md) for commands, coverage and
-supporting memory lookup.
+From an MDK checkout, run `pnpm context catalog` to list the subjects you can
+search offline. For example, to find how the BTC/mUSDC market treats borrow
+shares, start with one result:
+
+```sh
+pnpm context find --module protocols/lending/musdc --query 'borrow shares' --compact --limit 1
+```
+
+Each match gives a module, resource and, where available, record ID. Use those
+IDs to read the full record and check its sources and limits. The [retrieval
+manual](../scripts/agents/CONTEXT.md) shows how to read a field, saved source
+file or interface and how to include supporting memory.
 
 ## Quick links
 

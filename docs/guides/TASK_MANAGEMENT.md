@@ -1,7 +1,9 @@
 # Local task management
 
-Significant MDK work uses an agreed task, issue or pull request. Human direction
-owns scope and priority; a task records the outcome, evidence and next action.
+Use a local task to record what someone should be able to do when the work is
+finished, how you’ll check it and who acts next. Significant MDK work needs an
+agreed task, issue or pull request. The person requesting the work sets its
+scope and priority.
 [CONTRIBUTING](../../CONTRIBUTING.md) owns contributor review and completion.
 This guide owns local task layout, naming and operation. Individual task records
 remain ignored under [the branch workflow](BRANCH_WORKFLOW.md).

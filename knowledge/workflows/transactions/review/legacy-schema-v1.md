@@ -1,11 +1,9 @@
 # Legacy transaction record notes
 
-This review-only document records the pre-v0.4 shape retained for migration
-audit. The current structural contract is indexed under `schema/v1/`; the
-semantic validator remains executable authority for cross-record behavior.
-
-The maintained JSON resources use record-kind schema version `1`; this is
-separate from knowledge layout version `0.4`.
+Use the [transaction index](../index.json) for the current structural schemas
+and the validator that checks relationships across records. These migration
+notes explain the earlier layout. The `1` in a JSON resource identifies its
+record format, while `0.4` identifies the knowledge layout.
 
 ## Index
 

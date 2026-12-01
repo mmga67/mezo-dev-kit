@@ -1,9 +1,8 @@
 # Organize an MDK application
 
-This guide offers one way to organize a growing application around features and
-explicit state owners. Adopt the parts that help, or keep your existing approach.
-It is optional guidance, not an MDK requirement, framework recommendation or
-reason to reorganize a working application. A small form can stay in one file.
+A small amount form can stay in one file. An account screen that loads balances
+and prices independently may benefit from splitting those responsibilities.
+Use the account example below wherever it fits your existing framework and layout.
 
 Start with one feature and identify what it displays, where its data comes from
 and which changes invalidate that data. The [browser integration guide](BROWSER_APPLICATIONS.md)

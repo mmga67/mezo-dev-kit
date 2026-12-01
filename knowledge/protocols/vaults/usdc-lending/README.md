@@ -30,20 +30,19 @@ explains the conversions and how the balances should reconcile.
 
 ## Check the claim and available liquidity
 
-For an exit, identify which claim is held and the conversion it requires. A
-preview estimates an amount under the selected state and rounding rules; funds
-also need to be available for the operation. A listed contract or a calculated
-share value alone cannot establish that a deposit or withdrawal will execute.
+Start an exit by checking what the wallet holds. A depositor who holds vault
+shares can preview their redemption directly. Someone whose wrapper receipts
+are staked must first unstake the receipts and unwrap them to recover vault
+shares. The [withdrawal example](../../../../examples/use-usdc-vault/README.md)
+follows that route. A preview uses the state and rounding rules at one block.
+Check available liquidity as well before treating the estimate as withdrawable.
 
 The [Vault SDK](../../../../packages/protocols/usdc-lending-vault/README.md)
 provides reads, previews and direct vault/wrapper workflows. It resolves the
 vault and gauge through the recorded contract relationships, alongside the
-registered adapter and wrapper. Use the same contract version and block when
-comparing the layers.
-
-The SDK documentation above identifies its reviewed reader and private transaction
-implementations, including their release limits. Each state observation is tied
-to a contract version and block.
+registered adapter and wrapper. Compare the layers at the same block and
+contract version. The package documentation gives the release limits for its
+reviewed reader and private transaction implementations.
 
 ## Quick links
 

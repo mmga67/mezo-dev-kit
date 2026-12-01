@@ -1,8 +1,10 @@
 # Checks and validators
 
 [Scripts manual](../README.md) · Run from the repository root after installing
-dependencies. Validators exit nonzero when their declared constraints fail.
-They read local source/evidence; they do not capture replacement live evidence.
+dependencies. For a documentation edit, run `pnpm check:docs`. For a knowledge
+change, use the [owning module’s checks](#select-knowledge-checks). A nonzero
+exit identifies a failed check against the local files. Collecting new evidence
+is a separate step.
 
 ## Repository checks
 
