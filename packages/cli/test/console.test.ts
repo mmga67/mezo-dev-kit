@@ -14,6 +14,9 @@ import { bundleDigest, digest, jsonText, record } from "../src/contracts.ts";
 import { runCommand } from "../src/command.ts";
 import { readOptional } from "../src/filesystem.ts";
 import { assertApplicationTarget } from "../src/console-workspace.ts";
+import { packageManifestDigest } from "../src/project.ts";
+
+const syntheticPackage = { name: "@mezo-dev-kit/synthetic", version: "0.0.0-private" };
 
 const temporary: string[] = [];
 afterEach(async () => {
@@ -48,6 +51,10 @@ async function fixture() {
   const base = fixtureBundle();
   const next = {
     ...base,
+    packages: base.packages.map((item) => ({
+      ...item,
+      manifestDigest: packageManifestDigest(syntheticPackage),
+    })),
     domains: [...base.domains, { id: "foundation", packages: [], resources: [] }],
     starter: Object.entries(starter).map(([path, content]) => ({
       path,
@@ -168,7 +175,7 @@ test("creation retries only the failed install stage and completes real guidance
     .fn()
     .mockRejectedValueOnce(new CliError("Unavailable", "Synthetic install failure"))
     .mockResolvedValue(undefined);
-  const { ui, messages } = scripted(["create", "continue", "retry", "exit"], [target]);
+  const { ui, messages } = scripted(["create", "essentials", "retry", "exit"], [target]);
   await runConsole({ cwd: root, sourceRoot, artifacts, offline: true }, ui, run);
   expect(run.mock.calls).toEqual([
     [target, ["install", "--offline"]],
@@ -180,21 +187,32 @@ test("creation retries only the failed install stage and completes real guidance
   expect((await runCommand(["doctor"], { cwd: target, sourceRoot })).exitCode).toBe(0);
 });
 
-test("an install failure retains a resumable project and never reports success", async () => {
-  const { root, sourceRoot, artifacts } = await fixture();
+test("resuming interrupted complete creation installs the saved selection", async () => {
+  const { root, sourceRoot, artifacts, bundle } = await fixture();
   const target = join(root, "new-app");
   const run = vi.fn().mockRejectedValue(new CliError("Unavailable", "Synthetic failure"));
-  const { ui, messages } = scripted(["create", "continue", "back", "exit"], [target]);
+  const { ui, messages } = scripted(["create", "complete", "back", "exit"], [target]);
   await runConsole({ cwd: root, sourceRoot, artifacts }, ui, run);
-  expect(await readOptional(target, "package.json")).not.toBeNull();
+  const manifest: unknown = JSON.parse(await readFile(join(target, "package.json"), "utf8"));
+  expect(manifest).toMatchObject({
+    dependencies: {
+      [syntheticPackage.name]: `file:./.mdk/artifacts/${digest(syntheticPackage.name)}.tgz`,
+    },
+  });
   expect(await readOptional(target, "mdk.lock.json")).toBeNull();
   expect(messages.some((message) => message.includes("Your project is ready"))).toBe(false);
+  const installed = join(target, "node_modules", syntheticPackage.name);
+  await write(installed, "package.json", jsonText(syntheticPackage));
+  await write(installed, "dist/index.js", "first");
   const resumed = vi.fn().mockResolvedValue(undefined);
   await runConsole(
     { cwd: target, sourceRoot },
     scripted(["finish", "continue", "exit"]).ui,
     resumed,
   );
+  expect(JSON.parse(await readFile(join(target, "mdk.lock.json"), "utf8"))).toMatchObject({
+    config: { domains: bundle.domains.map((item) => item.id), references: { mode: "all" } },
+  });
   expect((await runCommand(["doctor"], { cwd: target, sourceRoot })).exitCode).toBe(0);
 });
 
@@ -299,7 +317,7 @@ test("a corrupted artifact cannot create an application or start installation", 
   await write(root, "synthetic.tgz", "changed");
   const target = join(root, "new-app");
   const run = vi.fn();
-  const { ui, messages } = scripted(["create", "continue", "exit"], [target]);
+  const { ui, messages } = scripted(["create", "essentials", "exit"], [target]);
   await runConsole({ cwd: root, sourceRoot, artifacts }, ui, run);
   expect(run).not.toHaveBeenCalled();
   await expect(readFile(join(target, "package.json"))).rejects.toMatchObject({ code: "ENOENT" });

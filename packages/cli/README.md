@@ -3,8 +3,9 @@
 `@mezo-dev-kit/cli` sets up MDK guidance in an application, checks SDK
 compatibility, and makes the bundled documentation searchable offline. It can
 also create a TypeScript starter from a verified private artifact set.
-The starter includes foundation packages, TypeScript/foundation skills and
-project memory. Add domain capabilities later from the console.
+Choose **App essentials** for foundation packages, TypeScript guidance and project
+memory, or **Complete project** for every SDK, consumer skill and reference in
+the kit. Scripted creation accepts `mdk create ... --complete`.
 
 ## Start here
 

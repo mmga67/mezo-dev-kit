@@ -45,7 +45,8 @@ mdk init --set base          Initialize guidance for already installed packages
 mdk sets | skills           List this bundle's capability sets or portable skills
 mdk add <set> [<set> ...]    Install matching packages, skills and references together
 mdk add --skill <name>       Add skills (repeat --skill; combine with sets)
-mdk create <directory> --template typescript --artifacts <manifest.json>
+mdk create <directory> --template typescript --artifacts <manifest.json> [--complete]
+                            Use --complete for every bundled SDK, consumer skill and reference
 mdk sync [--locked] [--check]
 mdk upgrade --artifacts <manifest.json>  Upgrade this project from a prepared kit
 mdk upgrade --resume | --rollback       Recover an interrupted upgrade
@@ -85,7 +86,7 @@ export async function runCommand(
     sync: ["locked", "check", "dry-run"],
     upgrade: ["artifacts", "resume", "rollback", "dry-run"],
     doctor: [],
-    create: ["template", "artifacts", "dry-run"],
+    create: ["template", "artifacts", "dry-run", "complete"],
     recover: ["dry-run"],
     "docs search": [],
     "docs show": [],
@@ -143,7 +144,7 @@ export async function runCommand(
         resolve(project, subcommand),
         sourceRoot,
         resolve(context.cwd, values.artifacts),
-        retrieval.dryRun,
+        { dryRun: retrieval.dryRun, complete: values.complete === true },
       ),
     };
   }
@@ -342,6 +343,7 @@ function parseCliArguments(args: readonly string[]) {
       resume: { type: "boolean" },
       rollback: { type: "boolean" },
       all: { type: "boolean" },
+      complete: { type: "boolean" },
       project: { type: "string" },
       bundle: { type: "string" },
       domains: { type: "string" },

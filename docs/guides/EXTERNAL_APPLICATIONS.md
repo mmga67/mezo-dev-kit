@@ -24,8 +24,10 @@ The generated starter runs a deterministic fixture without an RPC connection.
 Its setup guide shows how to install the matching artifacts and verify the
 project. Keep MDK package and reference artifacts from the same compatible set.
 
-The starter includes four foundation packages and TypeScript, foundation and
-memory skills. From its `pnpm mdk` menu, choose **Add capabilities or skills**
+The default starter includes four foundation packages and TypeScript, foundation
+and memory skills. Choose **Complete project** during creation to install all
+SDKs, consumer skills and references in one setup. From the application's
+`pnpm mdk` menu, choose **Add capabilities or skills**
 to add a domain set such as borrowing, swaps or liquidity. The CLI previews and
 installs the selected packages and matching guidance together. Individual
 skills can be selected separately; their required domains are included.

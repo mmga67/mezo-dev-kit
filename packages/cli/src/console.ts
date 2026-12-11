@@ -93,14 +93,16 @@ export async function runConsole(
     if (
       !(await step("Prepare guidance", async () => {
         const initialized = await readOptional(project, "mdk.lock.json");
-        const bundle = await loadBundle(sourceRoot);
-        const result = await command(
-          initialized
-            ? ["sync", "--locked"]
-            : bundle.sets?.some((item) => item.id === "base")
-              ? ["init", "--set", "base"]
-              : ["init", "--domains", "typescript,foundation"],
-        );
+        const args = initialized ? ["sync", "--locked"] : ["init"];
+        if (!initialized && !(await readOptional(project, "mdk.config.json"))) {
+          const bundle = await loadBundle(sourceRoot);
+          args.push(
+            ...(bundle.sets?.some((item) => item.id === "base")
+              ? ["--set", "base"]
+              : ["--domains", "typescript,foundation"]),
+          );
+        }
+        const result = await command(args);
         if (result.exitCode !== 0)
           throw new CliError(
             "Conflict",
@@ -136,7 +138,12 @@ export async function runConsole(
     ui.write(
       `\nCreate ${target}\nTypeScript starter · local demo · AI guidance\n${workspace ? "Prepare private artifacts from this checkout, then create the project." : "Use the supplied private artifact set."}\nInstall dependencies, initialize guidance, and run project checks.`,
     );
-    if (!(await confirm("Create this project?"))) return;
+    const selection = await ui.select("Create this project with", [
+      choice("essentials", "App essentials (foundation packages, skills and project memory)"),
+      choice("complete", "Complete project (all bundled SDKs, consumer skills and references)"),
+      back,
+    ]);
+    if (selection === "back") return;
     if (workspace) {
       if (
         !(await step("Prepare private artifacts", async () => {
@@ -150,6 +157,7 @@ export async function runConsole(
     if (!artifacts)
       throw new CliError("Unavailable", "A matching private artifact manifest is required.");
     const args = ["create", target, "--template", "typescript", "--artifacts", artifacts];
+    if (selection === "complete") args.push("--complete");
     await command([...args, "--dry-run"]);
     await command(args);
     project = target;

@@ -43,9 +43,10 @@ pnpm cli
 
 1. Choose **Create a project**.
 2. Enter a new directory outside the MDK checkout, such as `../my-mezo-app`.
-3. Review the setup plan and apply it. The console prepares matching packages,
-   creates the application, installs dependencies and checks the result.
-   This can take a few minutes.
+3. Choose **App essentials** (the default) for the foundation SDKs, TypeScript
+   guidance and project memory. Choose **Complete project** for every SDK,
+   portable consumer skill and reference in the selected kit. The console
+   installs your selection and checks the project.
 4. Once setup passes, choose **Run the local demo**. It uses sample data and
    makes no live RPC requests. Open the displayed project folder in your editor
    when you are ready to change the application.
@@ -56,10 +57,8 @@ From the new application's directory, reopen its console with:
 pnpm mdk
 ```
 
-You now have an independent project with the **App essentials** set: EVM value
-helpers, network identities, contract lookup and Core reads, plus documentation
-and agent skills. Its optional project memory starts empty. Each application
-uses its own installed CLI; no global installation or PATH change is needed.
+Run `pnpm mdk sets` and `pnpm mdk skills` to see the project's selections.
+Each application uses its own installed CLI and starts with empty project memory.
 
 Use arrow keys and Enter, or enter a menu number. Escape goes back where a Back
 action is available; Ctrl+C exits. Use `pnpm cli --plain` for numbered prompts
@@ -502,7 +501,7 @@ can keep the human-readable output.
 | `mdk add <set> <set> --skill <name>`                                  | Combine sets and repeated skill selections in one installation           |
 | `mdk upgrade --artifacts <manifest>`                                  | Upgrade CLI, SDKs and managed guidance from a complete local kit         |
 | `mdk upgrade --resume` / `--rollback`                                 | Resume an interrupted upgrade or restore its prior installation          |
-| `mdk create <directory> --template typescript --artifacts <manifest>` | Create starter and verified artifact mapping                             |
+| `mdk create <directory> --template typescript --artifacts <manifest>` | Create App essentials; add `--complete` for the full kit                 |
 | `mdk sync`                                                            | Update compatible managed guidance and its lock                          |
 | `mdk sync --locked`                                                   | Restore the recorded bundle and configuration                            |
 | `mdk sync --check`                                                    | Fail on selected guidance drift without writing                          |
@@ -576,6 +575,10 @@ pnpm start
 pnpm check
 pnpm exec mdk doctor --json
 ```
+
+For a complete project, append `--complete` to both `create` commands above.
+After `pnpm install`, run `pnpm exec mdk init --offline` to apply the full
+selection saved in the new project's `mdk.config.json`.
 
 Creation verifies and copies tarballs into the project. Local dependency
 specifications and pnpm overrides keep transitive MDK dependencies on those

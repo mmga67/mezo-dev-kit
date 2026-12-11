@@ -17,6 +17,7 @@ import {
   CliError,
 } from "@mezo-dev-kit/cli";
 import type { ArtifactSet, ReferenceBundle } from "@mezo-dev-kit/cli";
+import { object } from "../lib/json.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporary = await mkdtemp(join(tmpdir(), "mdk-packed-proof-"));
@@ -34,6 +35,49 @@ function resultData(output: string): Record<string, unknown> {
   assert.ok(typeof value === "object" && value !== null && "data" in value);
   assert.ok(typeof value.data === "object" && value.data !== null);
   return value.data as Record<string, unknown>;
+}
+
+async function qualifyCompleteStarter(
+  project: string,
+  artifacts: string,
+  bundle: ReferenceBundle,
+): Promise<void> {
+  const target = join(temporary, "complete-project");
+  const create = [
+    "exec",
+    "mdk",
+    "create",
+    target,
+    "--template",
+    "typescript",
+    "--complete",
+    "--artifacts",
+    join(artifacts, "manifest.json"),
+    "--offline",
+    "--json",
+  ];
+  const preview = resultData(await pnpm(project, [...create, "--dry-run"]));
+  assert.ok(Array.isArray(preview.files) && preview.files.includes("mdk.config.json"));
+  assert.ok(!(await readdir(temporary)).includes("complete-project"));
+  await pnpm(project, create);
+  const manifest = object(
+    JSON.parse(await readFile(join(target, "package.json"), "utf8")),
+    "starter manifest",
+  );
+  assert.deepEqual(
+    Object.keys(object(manifest.dependencies, "runtime dependencies")).sort(),
+    bundle.packages.map((item) => item.name).sort(),
+  );
+  await pnpm(target, ["install", "--offline", "--ignore-scripts"]);
+  await pnpm(target, ["exec", "mdk", "init", "--offline"]);
+  assert.deepEqual(
+    (await readdir(join(target, ".agents/skills"))).sort(),
+    bundle.skills.map((skill) => skill.name).sort(),
+  );
+  for (const resource of bundle.resources)
+    await readFile(join(target, ".mdk/reference", resource.path));
+  await pnpm(target, ["check"]);
+  assert.deepEqual(resultData(await pnpm(target, ["exec", "mdk", "doctor", "--json"])).issues, []);
 }
 
 async function qualifyUpgrade(
@@ -268,6 +312,7 @@ try {
   await pnpm(project, ["install", "--offline", "--ignore-scripts"]);
   const consoleHelp = await pnpm(project, ["mdk", "console", "--help"]);
   assert.match(consoleHelp, /MDK guided console/);
+  await qualifyCompleteStarter(project, artifacts, bundle);
   const second = join(temporary, "created-by-installed-cli");
   await pnpm(project, [
     "exec",

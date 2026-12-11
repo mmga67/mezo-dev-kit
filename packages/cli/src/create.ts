@@ -1,6 +1,6 @@
 import { lstat, mkdir, mkdtemp, readdir, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { digest, jsonText, parseArtifactSet, record, textValue } from "./contracts.ts";
+import { digest, jsonText, parseArtifactSet, parseConfig, record, textValue } from "./contracts.ts";
 import { CliError, isMissing } from "./errors.ts";
 import { containedPath, parseJson, readRequired } from "./filesystem.ts";
 import { loadBundle, verifyResource } from "./references.ts";
@@ -10,7 +10,7 @@ export async function createProject(
   target: string,
   sourceRoot: string,
   manifestPath: string,
-  dryRun = false,
+  options: { readonly dryRun: boolean; readonly complete: boolean },
 ): Promise<{
   readonly project: string;
   readonly files: readonly string[];
@@ -71,6 +71,17 @@ export async function createProject(
       }),
     ),
   );
+  if (options.complete) {
+    const dependencies = record(manifest.dependencies, "dependencies");
+    for (const { name } of bundle.packages) dependencies[name] = overrides[name];
+    const config = parseConfig({
+      formatVersion: 1,
+      domains: bundle.domains.map((domain) => domain.id),
+      skillsDirectory: ".agents/skills",
+      references: { mode: "all" },
+    });
+    files.set("mdk.config.json", Buffer.from(jsonText(config)));
+  }
   for (const field of ["dependencies", "devDependencies"]) {
     const dependencies = record(manifest[field], field);
     for (const name of Object.keys(dependencies))
@@ -98,7 +109,7 @@ export async function createProject(
   const instructions = await readRequired(sourceRoot, bundle.template.path);
   verifyResource(instructions, bundle.template);
   files.set("AGENTS.md", instructions);
-  if (!dryRun) {
+  if (!options.dryRun) {
     const stage = await mkdtemp(join(parent, ".mdk-create-"));
     try {
       for (const [path, bytes] of files) {
@@ -130,7 +141,12 @@ export async function createProject(
   return {
     project: target,
     files: [...files.keys()].sort(),
-    next: ["pnpm install", "pnpm mdk init --set base", "pnpm start", "pnpm check"],
-    dryRun,
+    next: [
+      "pnpm install",
+      options.complete ? "pnpm mdk init" : "pnpm mdk init --set base",
+      "pnpm start",
+      "pnpm check",
+    ],
+    dryRun: options.dryRun,
   };
 }

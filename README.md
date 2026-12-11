@@ -30,7 +30,9 @@ pnpm install --frozen-lockfile
 pnpm cli
 ```
 
-Choose **Create a project**, enter `../my-mezo-app`, and review the setup plan.
+Choose **Create a project** and enter `../my-mezo-app`. Select **App essentials**
+for the foundation SDKs or **Complete project** for every SDK, consumer skill
+and reference in the kit.
 MDK builds the packages, installs your application, and checks its setup. This
 can take a few minutes. Choose **Run the local demo** to try the starter with
 sample data; it needs no RPC connection or wallet.

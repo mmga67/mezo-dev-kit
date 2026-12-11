@@ -14,6 +14,9 @@ compatibility promises. Earlier history remains available in Git.
 
 ### Added
 
+- The CLI can create a project with every bundled SDK, consumer skill and
+  reference. Choose **Complete project** in the console or pass `--complete`
+  to `mdk create`. See the [setup guide](docs/guides/MDK_CLI.md#guided-setup).
 - Project upgrades from complete private kits through the MDK console and
   `mdk upgrade`, with previews, staged CLI execution and interrupted-install
   recovery. Capability and skill selections can be combined in a checkbox

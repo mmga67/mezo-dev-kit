@@ -10,7 +10,8 @@ The console also offers **Check setup**, **Browse documentation**, **Add
 capabilities or skills**, and an optional AI-assistant prompt. Use
 `pnpm mdk console --plain` if you prefer numbered prompts. The base setup
 includes the foundation packages, TypeScript and foundation skills, and a
-project memory skill.
+project memory skill. Complete setup includes every SDK, consumer skill and
+reference in the kit. Run `pnpm mdk skills` to inspect the selected skills.
 
 ## Restore a cloned application
 
@@ -25,7 +26,8 @@ pnpm check
 ```
 
 If you are initializing a new project manually with the foundation packages
-already installed, use `pnpm mdk init --set base`. To inspect an existing
+already installed, use `pnpm mdk init --set base` for App essentials or
+`pnpm mdk init` for a project created with `--complete`. To inspect an existing
 installation, run `pnpm mdk doctor --json`.
 
 ## Add a capability or look up a reference

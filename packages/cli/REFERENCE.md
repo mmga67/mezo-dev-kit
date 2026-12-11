@@ -136,6 +136,13 @@ and synchronizing guidance. Both commands receive the injectable pnpm execution
 and metadata ports. Other commands do not implicitly install dependencies. The console previews and
 confirms additions before invoking the same command.
 
+`create --complete` declares each SDK in the verified bundle as a direct
+dependency and writes `mdk.config.json` with all bundled domains and reference
+mode `all`. After installation, `init` uses that configuration to install every
+portable consumer skill and bundled reference. Omitting the flag creates the
+essentials starter. The create result's `next` field gives the initialization
+command for the chosen starter.
+
 Project commands that mutate files are `init`, `create`, `add`, `upgrade`, `sync`, `docs fetch`,
 `memory save` and `recover`. Their
 `--dry-run` path does not write or fetch. Local search/show and diagnostics do not implicitly
